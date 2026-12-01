@@ -1,6 +1,6 @@
 # Piano skill-neutre: skill dido-* valide per ogni tipo di progetto
 
-> Stato: **bozza, da approvare**.
+> Stato: **approvato da Dido il 01/12/2026**, "Beh lo approvo".
 > Riguarda dido-skills, e `AGENTS.md` e `docs/conventions.md` dei tre starter. Lo stato sta in "Dove siamo", in fondo a questo piano.
 
 ## Cosa si chiede e cosa si fa
@@ -20,7 +20,7 @@
 
 ## Dal documento di partenza
 
-Da `docs/riorganizzazione-skill-linee-guida-software.md`, che si toglie quando il lavoro parte. Si tiene ciò che non va contro le scelte di Dido; i segreti nei file env restano come convenzione degli starter.
+Dal documento di partenza del 26/11, tolto nel passo 0. Si tiene ciò che non va contro le scelte di Dido; i segreti nei file env restano come convenzione degli starter.
 
 **Vincoli per non perdere qualità**
 - Neutro non vuol dire vago: ogni regola dice quando si applica, il risultato atteso e, dove si può, come si verifica.
@@ -76,9 +76,25 @@ Del motion resta nella skill la parte tecnica: reduced motion, pulizia degli eff
 | CLAUDE.md globale | lingua e modo di scrivere, testi d'aiuto, JavaScript e non TypeScript |
 | Tutti gli starter | arrow function e nomi vietati (già nel lint), JavaScript ESM |
 
+## Blocchi di lavoro (01/12)
+
+Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che finiscono con "Dove siamo" aggiornato. Si lavora sul branch `skill-neutre` di dido-skills, così `ai:update` nei siti non prende niente a metà; entra in `main` al passo 10. Gli starter cambiano su `main` solo nel passo 7, subito prima della distribuzione.
+
+| Blocco | Step | Sforzo | Cosa esce |
+|---|---|---|---|
+| A | 0, 1 | high per lo 0, xhigh per l'inventario | Niente nomi di clienti; la tabella delle regole con destinazione e fase, da guardare insieme |
+| B | 2 | high | Gli scenari RED su 4 repo non starter, con i difetti annotati |
+| C | 3, 4, 5 | high | dido-code-style, dido-frontend e dido-backend neutre, con gli scenari dopo |
+| D | 6 | high | Le skill di processo per fase, con i nomi nuovi (`dido-understand`, `dido-release`) |
+| E | 6b | xhigh per la progettazione, high per il resto | Le fasi che mancano, con `dido-operations` |
+| F | 6c | high | Il giro dei casi dai progetti |
+| G | 7, 8, 9, 10 | medium per il 7, high per il resto | Starter allineati, prove di chiusura, revisione, distribuzione |
+
+6d si fa dopo il blocco G, con il suo ok.
+
 ## Step
 
-0. **Niente nomi di clienti in dido-skills** (26/11, Dido: "non devono esserci nomi di clienti"; solo dai file di oggi, la storia git resta). Nello stesso passo si toglie `docs/riorganizzazione-skill-linee-guida-software.md`, già riportato in "Dal documento di partenza". Oggi c'è `bici.pro` in `evals/REPORT.md` e nelle prove di dido-board (`board.test.mjs`, `fake-infinity.mjs`, `fixture.sh`, due `case.yaml`), e il nome di persona Lorenzo in `skills/dido-board/SKILL.md` e nelle prove di dido-board. Si sostituiscono con nomi finti e si rilanciano `node --test evals/dido-board/board.test.mjs` e le prove di dido-board. La storia git, che è pubblica, li contiene ancora (26 righe): ripulirla vuol dire riscriverla e forzare il push, che lancia Dido.
+0. **Niente nomi di clienti in dido-skills** (26/11, Dido: "non devono esserci nomi di clienti"; solo dai file di oggi, la storia git resta). Nello stesso passo si toglie `docs/riorganizzazione-skill-linee-guida-software.md`, già riportato in "Dal documento di partenza". C'erano il nome di un sito cliente in `evals/REPORT.md` e nelle prove di dido-board, e il nome di una persona in `skills/dido-board/SKILL.md` e nelle stesse prove. Si sostituiscono con nomi finti e si rilanciano `node --test evals/dido-board/board.test.mjs` e le prove di dido-board. La storia git, che è pubblica, li contiene ancora (26 righe): ripulirla vuol dire riscriverla e forzare il push, che lancia Dido.
 1. **Inventario**: ogni regola di ogni skill `dido-*` (comprese dido-goal e i file di riferimento) con la destinazione: base comune, riferimento di stack, convenzioni dello starter, eliminata. Esce una tabella in questo piano, da guardare insieme prima di scrivere.
 2. **Scenari prima (RED)**: 4 repo di prova non starter (script Python, app React, backend Go o Fastify, gestionale Vue con filtri e bozze) e 2 compiti per ciascuno, lanciati con `claude -p` e le skill di oggi. Si annota dove l'agente applica regole che non c'entrano o dice di doverle ignorare. Senza difetto visto, la regola non si tocca.
 3. **dido-code-style**: base comune neutra; le preferenze escono verso le convenzioni degli starter. Scenari del passo 2 e `evals/dido-code-style`.
@@ -197,3 +213,5 @@ Le sessioni di prova le lancia lo script di `evals/` in background, senza aprire
 - 26/11/2026: bozza scritta, risposte alle tre domande. Versione ridotta adesso, completa più avanti. "Testi staccati dalle righe" tolta, "multipli di 5" nello starter Nuxt. SEO tecnica completa nella skill frontend. Aggiunto il passo 6b con le fasi che mancano.
 - 26/11/2026: aggiunti 6c (casi dai progetti, con le etichette e la decisione di Dido) e 6d (lavoro online), con l'analisi di fattibilità. 6d si fa più avanti. Prossimo passo: ok di Dido su 6b e 6c, poi inventario.
 - 27/11/2026: ok di Dido su 6b (operatività con rollback e monitoraggio). Domanda 4: skill di processo per fase, `dido-goal` diventa `dido-understand` e `dido-rilascio` diventa `dido-release`. Prossimo passo: ok su 6c, poi inventario.
+- 01/12/2026: piano approvato da Dido, compreso il 6c. Diviso in blocchi (A-G), lavoro sul branch `skill-neutre`. Card sul Project "Workflow Skills". Prossimo passo: blocco A, step 0.
+- 01/12/2026, step 0: nomi del sito cliente e della persona sostituiti con nomi finti ("Sito di prova", "Marco Rossi", "Anna Bianchi", `example.com`) in `skills/dido-board/SKILL.md`, `evals/REPORT.md`, le prove di dido-board e `docs/plans/board-issue.md`; tolto anche l'esempio che faceva riconoscere il cliente. Tolto `docs/riorganizzazione-skill-linee-guida-software.md`. Prove: `node --test evals/dido-board/board.test.mjs` 76 su 76; scenari `github-issue` e `infinity-assegna`, i due che controllano i nomi cambiati, 1 sessione ciascuno: 9 verifiche su 9, 1,08 $ (`~/dido-evals/neutre-step0`). La board non si è aggiornata in questa sessione (errore di GitHub alla prima `sync`): mancano le card degli step 9 e 10 e della domanda 3. La storia git contiene ancora i nomi.

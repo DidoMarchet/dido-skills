@@ -25,7 +25,7 @@ export const attributeIds = {
   priority: '0b6f3c1e-1111-4a1a-9a01-000000000008',
   checklist: '0b6f3c1e-1111-4a1a-9a01-000000000009',
 }
-// Come su bici.pro: le colonne sono una parte delle etichette dell'attributo, che è a scelta multipla.
+// Come sulla board di un sito vero: le colonne sono una parte delle etichette dell'attributo, che è a scelta multipla.
 export const columnNames = ['Da quotare', 'To-do', 'Doing', 'Test', 'Done', 'Stopped']
 const otherActivityLabels = ['Review', 'Deadline', '+']
 export const departmentNames = ['Design', 'Develop', 'Seo']
@@ -34,7 +34,7 @@ export const labelId = (name) => `lbl-${name.toLowerCase().replace(/[^a-z+]+/g, 
 const labelsOf = (names) => names.map((name) => ({ id: labelId(name), name, color: '#92F3EC' }))
 export const members = [
   { id: 53509, object: 'member', name: 'Davide Marchet', email: 'davide@example.com', role: 'full-member', deleted: false },
-  { id: 51103, object: 'member', name: 'Lorenzo Furno', email: 'lorenzo@example.com', role: 'full-member', deleted: false },
+  { id: 51103, object: 'member', name: 'Marco Rossi', email: 'marco@example.com', role: 'full-member', deleted: false },
   { id: 372681, object: 'member', name: 'Luca', email: 'luca.uno@example.com', role: 'full-member', deleted: false },
   { id: 330952, object: 'member', name: 'Luca', email: 'luca.due@example.com', role: 'full-member', deleted: false },
 ]
@@ -44,7 +44,7 @@ export const initialState = () => ({
     { id: 501, object: 'workspace', name: 'Personale', boards: [] },
     { id: 669, object: 'workspace', name: 'Studio', boards: [boardId] },
   ],
-  boards: [{ id: boardId, object: 'board', name: 'bici.pro', color: '#3B82F6', description: '', deleted: false }],
+  boards: [{ id: boardId, object: 'board', name: 'Sito di prova', color: '#3B82F6', description: '', deleted: false }],
   folders: [
     {
       id: folderId,

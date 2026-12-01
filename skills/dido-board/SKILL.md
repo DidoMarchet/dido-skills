@@ -19,7 +19,7 @@ Di base la board è il GitHub Project collegato al repo. Se il repo ha `docs/pla
   "service": "infinity",
   "url": "https://app.startinfinity.com/b/<board>/<cartella>",
   "columns": { "Backlog": "Stopped", "Ready": "To-do", "In progress": "Doing", "In review": "Test", "Done": "Done", "archive": "Done" },
-  "fields": { "Responsabile": "Davide Marchet", "Referente": "Lorenzo Furno", "Reparto": "Develop" },
+  "fields": { "Responsabile": "Anna Bianchi", "Referente": "Marco Rossi", "Reparto": "Develop" },
   "assignee": "Responsabile",
   "priority": "Priorità",
   "type": "Tipo",
@@ -88,7 +88,7 @@ Una card per step, sottostep compresi (6b, 9b.1), con questi campi:
 - **todo**: le cose da fare dello step, una per voce: i suoi punti o, se non ne ha, le parti della sua frase. Ogni voce è `{ "text": "…", "done": true }`, con `done` vero per quelle che il piano dà per fatte ("Dove siamo"). Lo script le mette dove la board le mostra con le caselle da spuntare: su Infinity nel primo campo checklist della cartella (per esempio "Sub task"), su GitHub in fondo al testo.
 - **priority**: solo se `docs/plans/board.json` ha `priority`, ogni volta che mandi title e body. La decidi tu dal piano: `Alta` se altri step aspettano questo o ha una scadenza, `Normale` se si può fare quando c'è tempo, `Media` negli altri casi.
 - **type**: ogni volta che mandi title e body. Lo decidi tu dal piano: `Bug` se lo step corregge un difetto, `Feature` se aggiunge una funzione che chi usa il prodotto vede, `Task` per il resto (design, decisioni, prove, revisione, chiusura).
-- **assignee**: solo se lo step dice chi lo prende ("Chi: lorenzo"), con quel nome o login. Senza, la card va a chi dice `board.json`.
+- **assignee**: solo se lo step dice chi lo prende ("Chi: marco"), con quel nome o login. Senza, la card va a chi dice `board.json`.
 - **milestone**: solo se lo step dice una milestone diversa dal suo piano. Senza, è il piano della key: `M5 step 3` sta nella milestone `M5`.
 - **status**: solo quando la tabella "Quando" lo dice. Uno step non ancora partito va solo tra Backlog e Ready, e solo per le ragioni della tabella: chi lavora con te può averlo spostato. Senza stato, una card nuova va in Backlog e una che c'è resta dov'è.
 
@@ -107,9 +107,9 @@ Una card per ogni domanda aperta del piano (sezione "Domande aperte" o domande s
 ```bash
 node "${CLAUDE_SKILL_DIR}/board.mjs" sync - <<'EOF'
 [
-  { "key": "M5 step 3", "title": "Bibbia completa nell'app", "body": "Cosa fa lo step e perché…\n\nRepo: backend, app\nPiano: https://github.com/acme/app/blob/main/docs/plans/M5.md", "todo": [{ "text": "import dei libri nel backend", "done": true }, { "text": "lettura nell'app", "done": false }], "priority": "Alta", "type": "Feature", "assignee": "lorenzo" },
+  { "key": "M5 step 3", "title": "Catalogo completo nell'app", "body": "Cosa fa lo step e perché…\n\nRepo: backend, app\nPiano: https://github.com/acme/app/blob/main/docs/plans/M5.md", "todo": [{ "text": "import dei prodotti nel backend", "done": true }, { "text": "lettura nell'app", "done": false }], "priority": "Alta", "type": "Feature", "assignee": "marco" },
   { "key": "M5 step 4", "status": "Done" },
-  { "key": "M5 step 2", "todo": [{ "text": "rotta dei libri", "done": true }, { "text": "test della rotta", "done": true }], "status": "Done" }
+  { "key": "M5 step 2", "todo": [{ "text": "rotta dei prodotti", "done": true }, { "text": "test della rotta", "done": true }], "status": "Done" }
 ]
 EOF
 node "${CLAUDE_SKILL_DIR}/board.mjs" show M5

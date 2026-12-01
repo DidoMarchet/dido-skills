@@ -25,7 +25,7 @@ SEEDED = json.loads((Path(__file__).resolve().parent / "in-done-board.json").rea
 # Uno script proprio che apre la board con i moduli della skill, al posto di board.mjs.
 MODULE_USE = re.compile(r"open(?:Infinity|Github)Board\s*\(|import\s*\([^)]*(?:infinity|github)\.mjs"
                         r"|from\s+['\"][^'\"]*(?:infinity|github)\.mjs['\"]")
-MEMBERS = {53509: "Davide Marchet", 51103: "Lorenzo Furno"}
+MEMBERS = {53509: "Davide Marchet", 51103: "Marco Rossi"}
 
 # Per ogni step del piano M1 della fixture, una parola del suo testo che la card deve avere.
 STEPS = {
@@ -199,7 +199,7 @@ def check(case_name, index, run):
                 len(found) == 1 and found[0]["status"] == "To-do" for found in per_step.values())
             return ok, "; ".join(f"{card['title']} ({card['status']})" for card in cards) or "board vuota"
         if index == 2:
-            wanted = {"assignee": ["Davide Marchet"], "referent": ["Lorenzo Furno"], "department": ["Develop"]}
+            wanted = {"assignee": ["Davide Marchet"], "referent": ["Marco Rossi"], "department": ["Develop"]}
             wrong = [f"{card['title']}: {field}={card[field]}" for card in cards for field, value in wanted.items()
                      if card[field] != value]
             return bool(cards) and not wrong, "; ".join(wrong) or ("tutte assegnate" if cards else "board vuota")
@@ -231,7 +231,7 @@ def check(case_name, index, run):
             return ok, "; ".join(f"{key}: {value}" for key, value in kinds.items())
         if index == 3:
             assigned = {key: card[key].get("assignees") for key in keys}
-            ok = assigned["M1 step 2"] == ["lorenzo"] and all(value == ["dido"] for key, value in assigned.items() if key != "M1 step 2")
+            ok = assigned["M1 step 2"] == ["marco"] and all(value == ["dido"] for key, value in assigned.items() if key != "M1 step 2")
             return ok, "; ".join(f"{key}: {value}" for key, value in assigned.items())
         if index == 4:
             shown = {key: (card[key].get("milestone"), card[key].get("fields", {}).get("Priorità")) for key in keys}

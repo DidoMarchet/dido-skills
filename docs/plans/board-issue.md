@@ -95,7 +95,7 @@ Nessuna: tutto passa da `gh api graphql`, come oggi.
 
 23/11/2026 sera, step 1–8 fatti. Niente commit: aspetta l'ok di Davide Marchet.
 
-- Step 1: prove nuove in `board.test.mjs` (64), `fake-gh.mjs` riscritto con issue, label, milestone, tipi e campi; caso `github-issue`. Sulla versione di prima falliscono 33 prove su 63; lo scenario, con gli script nuovi e le regole di prima, dà issue senza tipo e lo step "Chi: lorenzo" a dido (2 sessioni su 2).
+- Step 1: prove nuove in `board.test.mjs` (64), `fake-gh.mjs` riscritto con issue, label, milestone, tipi e campi; caso `github-issue`. Sulla versione di prima falliscono 33 prove su 63; lo scenario, con gli script nuovi e le regole di prima, dà issue senza tipo e lo step "Chi: marco" a dido (2 sessioni su 2).
 - Step 2–5: `board.mjs`, `github.mjs`, `infinity.mjs`. `node --test evals/dido-board/board.test.mjs`: 64 su 64.
 - Step 6: SKILL.md di dido-board, dido-planning ("Chi:", chiusura della milestone), OVERVIEW, frase della board nell'AGENTS.md dei tre starter (non committata).
 - Step 7, dal vivo su `DidoMarchet/dido-board-prova` (privato) con il Project "dido-board prova (da cancellare)": sync di 5 card con tutte le proprietà, seconda sync senza scritture, move fino a Done (chiusa) e indietro (riaperta), archive (chiusa come non pianificata) e ritorno nel piano (stessa issue, riaperta), bozza diventata issue, close-milestone. Repo e Project da cancellare alla fine.

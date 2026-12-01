@@ -350,7 +350,7 @@ test('un comando sbagliato risponde con una riga, esce con 0 e non chiama gh', (
   }
 })
 
-// La board di Infinity (bici.pro): le colonne del sito, e "Da quotare" che usa solo la persona.
+// La board di Infinity di un sito: le colonne del sito, e "Da quotare" che usa solo la persona.
 const boardUrl = 'https://app.startinfinity.com/b/wBMjf2pNi5a/ifdZU4AdwJH'
 const infinityConfig = {
   service: 'infinity',
@@ -385,7 +385,7 @@ test('Infinity con il token sbagliato, lento o che chiede di rallentare esce con
 test('Infinity: check dice board, cartella e la colonna di ogni stato, senza chiamare gh', () => {
   const board = infinitySession()
   assert.deepEqual(board.run(['check']).lines, [
-    `board: collegato a "bici.pro", cartella "Sviluppo" (${boardUrl}), stati: Backlog → Stopped, Ready → To-do, In progress → Doing, In review → Test, Done → Done, archive → Done`,
+    `board: collegato a "Sito di prova", cartella "Sviluppo" (${boardUrl}), stati: Backlog → Stopped, Ready → To-do, In progress → Doing, In review → Test, Done → Done, archive → Done`,
     'board: campi della cartella: Responsabile (persone), Referente (persone), Reparto (Design, Develop, Seo), Priorità (Alta, Media, Normale, Delivered)',
   ])
   assert.equal(board.calls().length, 0)
@@ -395,7 +395,7 @@ test('Infinity: check dice board, cartella e la colonna di ogni stato, senza chi
 test('Infinity: check dice quale colonna della config manca sulla board', () => {
   const board = infinitySession({ config: { ...infinityConfig, columns: { Backlog: 'Stopped', 'In review': 'QA' } } })
   assert.deepEqual(board.run(['check']).lines[0],
-    `board: collegato a "bici.pro", cartella "Sviluppo" (${boardUrl}), stati: Backlog → Stopped, In review → "QA", che non c'è`,
+    `board: collegato a "Sito di prova", cartella "Sviluppo" (${boardUrl}), stati: Backlog → Stopped, In review → "QA", che non c'è`,
   )
 })
 
@@ -524,7 +524,7 @@ test('Infinity: legge tutte le pagine della cartella', () => {
 test('Infinity: una board che il token non vede o un URL sbagliato lo dicono in una riga', () => {
   const cases = [
     [{ ...infinityConfig, url: 'https://app.startinfinity.com/b/nonEsiste01/ifdZU4AdwJH' }, /^board: non aggiornata: la board nonEsiste01 di docs\/plans\/board\.json non c'è tra quelle che il token di Infinity vede$/],
-    [{ ...infinityConfig, url: 'https://app.startinfinity.com/b/wBMjf2pNi5a/nonEsiste01' }, /^board: non aggiornata: la cartella nonEsiste01 non c'è nella board "bici\.pro"$/],
+    [{ ...infinityConfig, url: 'https://app.startinfinity.com/b/wBMjf2pNi5a/nonEsiste01' }, /^board: non aggiornata: la cartella nonEsiste01 non c'è nella board "Sito di prova"$/],
     [{ ...infinityConfig, url: 'https://example.com/board' }, /^board: non aggiornata: in docs\/plans\/board\.json "url" non è l'indirizzo di una board di Infinity/],
   ]
   for (const [config, line] of cases) {
@@ -562,10 +562,10 @@ test('GitHub con docs/plans/board.json: columns cambia la colonna di uno stato e
   assert.equal(board.infinity.calls().length, 0)
 })
 
-// bici.pro con chi prende le card, il referente, il reparto e la priorità.
+// Un sito con chi prende le card, il referente, il reparto e la priorità.
 const assignedConfig = {
   ...infinityConfig,
-  fields: { Responsabile: 'Davide Marchet', Referente: 'lorenzo@example.com', Reparto: 'develop' },
+  fields: { Responsabile: 'Davide Marchet', Referente: 'marco@example.com', Reparto: 'develop' },
   priority: 'Priorità',
 }
 
@@ -597,8 +597,8 @@ test('Infinity: sync cambia la priorità e riempie i campi vuoti, senza toccare 
   const assigned = infinitySession({ config: assignedConfig, infinityState: board.infinity.state() })
   const result = syncPlan(assigned, [{ ...plan[0], priority: 'Media' }, { key: 'M1 step 2', priority: 'Alta' }])
   assert.deepEqual(result.lines, [
-    'board: "Design": Referente lorenzo@example.com, Reparto develop, priorità Media',
-    'board: "Backend, le note": Responsabile Davide Marchet, Referente lorenzo@example.com, Reparto develop, priorità Alta',
+    'board: "Design": Referente marco@example.com, Reparto develop, priorità Media',
+    'board: "Backend, le note": Responsabile Davide Marchet, Referente marco@example.com, Reparto develop, priorità Alta',
     'board: 2 card: 0 create, 2 cambiate, 0 già allineate',
   ])
   assert.deepEqual(assigned.infinity.card('M1 step 1').members, [372681])
@@ -609,12 +609,12 @@ test('Infinity: sync cambia la priorità e riempie i campi vuoti, senza toccare 
 test('Infinity: check dice i campi di board.json, e quelli che non si scrivono', () => {
   const ok = infinitySession({ config: assignedConfig })
   assert.deepEqual(ok.run(['check']).lines[1],
-    'board: campi: Responsabile → Davide Marchet, Referente → lorenzo@example.com, Reparto → develop, priorità in Priorità')
+    'board: campi: Responsabile → Davide Marchet, Referente → marco@example.com, Reparto → develop, priorità in Priorità')
   const wrong = infinitySession({
-    config: { ...infinityConfig, fields: { Responsabile: 'Luca', Referente: 'Mario', Reparto: 'Marketing', Cliente: 'Bici' }, priority: 'Urgenza' },
+    config: { ...infinityConfig, fields: { Responsabile: 'Luca', Referente: 'Mario', Reparto: 'Marketing', Cliente: 'Acme' }, priority: 'Urgenza' },
   })
   assert.deepEqual(wrong.run(['check']).lines[1], [
-    'board: campi: Responsabile → Luca, Referente → Mario, Reparto → Marketing, Cliente → Bici, priorità in Urgenza; non scritti:',
+    'board: campi: Responsabile → Luca, Referente → Mario, Reparto → Marketing, Cliente → Acme, priorità in Urgenza; non scritti:',
     'ci sono più membri "Luca": scrivi l\'email;',
     '"Mario" non è tra i membri del workspace;',
     '"Marketing" non è tra le etichette di Reparto (ci sono: Design, Develop, Seo);',
@@ -638,9 +638,9 @@ test('Infinity: con un campo che non si scrive le card si creano lo stesso, e sy
 
 test("Infinity: senza INFINITY_TOKEN nell'ambiente il token viene da .env.local, e quello dell'ambiente vale di più", () => {
   for (const line of ['INFINITY_TOKEN = token-di-prova', 'export INFINITY_TOKEN="token-di-prova"']) {
-    const board = infinitySession({ files: { '.env.local': `SITE_URL = https://bicipro.it\n# INFINITY_TOKEN = vecchio\n${line}\n` } })
+    const board = infinitySession({ files: { '.env.local': `SITE_URL = https://example.com\n# INFINITY_TOKEN = vecchio\n${line}\n` } })
     const result = board.run(['check'], { env: { INFINITY_TOKEN: '' } })
-    assert.match(result.lines[0], /^board: collegato a "bici\.pro"/)
+    assert.match(result.lines[0], /^board: collegato a "Sito di prova"/)
     assert.ok(board.infinity.calls().length > 0)
   }
   const board = infinitySession({ files: { '.env.local': 'INFINITY_TOKEN = token-di-prova\n' } })
@@ -916,7 +916,7 @@ test('Infinity: in una cartella senza testo lungo la key resta nel titolo, e syn
 
 // Le issue di GitHub: le stesse proprietà delle card di Infinity.
 
-// Un Project con i campi di bici.pro: priorità, reparto e referente.
+// Un Project con i campi di un sito vero: priorità, reparto e referente.
 const projectFields = [
   { id: 'PVTSSF_1', name: 'Status', dataType: 'SINGLE_SELECT', options: ['Backlog', 'Ready', 'In progress', 'In review', 'Done'].map((name, index) => ({ id: `OPT_${index}`, name })) },
   { id: 'PVTSSF_priority', name: 'Priorità', dataType: 'SINGLE_SELECT', options: ['Alta', 'Media', 'Normale'].map((name) => ({ id: `OPT_${name}`, name })) },
@@ -925,7 +925,7 @@ const projectFields = [
 ]
 const githubConfig = {
   service: 'github',
-  fields: { Responsabile: 'dido', Referente: 'Lorenzo Furno', Reparto: 'develop' },
+  fields: { Responsabile: 'dido', Referente: 'Marco Rossi', Reparto: 'develop' },
   assignee: 'Responsabile',
   priority: 'Priorità',
 }
@@ -961,18 +961,18 @@ test('GitHub: il tipo va nel tipo della issue, e un tipo che il repo non ha dive
 
 test('GitHub: assegnatario, referente, reparto e priorità come su Infinity; la seconda sync non scrive', () => {
   const board = githubSession()
-  const result = syncPlan(board, [{ ...plan[0], priority: 'Alta', status: 'Ready' }, { ...plan[1], priority: 'normale', assignee: 'lorenzo' }])
+  const result = syncPlan(board, [{ ...plan[0], priority: 'Alta', status: 'Ready' }, { ...plan[1], priority: 'normale', assignee: 'marco' }])
   assert.deepEqual(result.lines, [
     'board: creata "Design" in Ready (priorità Alta)',
     'board: creata "Backend, le note" in Backlog (priorità Normale)',
     'board: 2 card: 2 create, 0 cambiate, 0 già allineate',
   ])
   assert.deepEqual(board.items().map(({ assignees, fields }) => ({ assignees, fields })), [
-    { assignees: ['dido'], fields: { Referente: 'Lorenzo Furno', Reparto: 'Develop', Priorità: 'Alta' } },
-    { assignees: ['lorenzo'], fields: { Referente: 'Lorenzo Furno', Reparto: 'Develop', Priorità: 'Normale' } },
+    { assignees: ['dido'], fields: { Referente: 'Marco Rossi', Reparto: 'Develop', Priorità: 'Alta' } },
+    { assignees: ['marco'], fields: { Referente: 'Marco Rossi', Reparto: 'Develop', Priorità: 'Normale' } },
   ])
   const writesBefore = board.writes().length
-  assert.deepEqual(syncPlan(board, [{ ...plan[0], priority: 'Alta' }, { ...plan[1], priority: 'normale', assignee: 'lorenzo' }]).lines,
+  assert.deepEqual(syncPlan(board, [{ ...plan[0], priority: 'Alta' }, { ...plan[1], priority: 'normale', assignee: 'marco' }]).lines,
     ['board: 2 card: 0 create, 0 cambiate, 2 già allineate'])
   assert.equal(board.writes().length, writesBefore)
 })
@@ -981,13 +981,13 @@ test('GitHub: i campi scritti dalla persona restano, la priorità e l\'assegnata
   const board = githubSession()
   syncPlan(board, [{ ...plan[0], priority: 'Alta' }])
   const state = JSON.parse(readFileSync(board.statePath, 'utf8'))
-  Object.assign(state.items[0], { assignees: ['lorenzo'], fields: { ...state.items[0].fields, Reparto: 'Design' } })
+  Object.assign(state.items[0], { assignees: ['marco'], fields: { ...state.items[0].fields, Reparto: 'Design' } })
   writeFileSync(board.statePath, JSON.stringify(state))
   assert.deepEqual(syncPlan(board, [{ ...plan[0], priority: 'Media' }]).lines, [
     'board: "Design": priorità Media',
     'board: 1 card: 0 create, 1 cambiate, 0 già allineate',
   ])
-  assert.deepEqual(board.card('M1 step 1').assignees, ['lorenzo'])
+  assert.deepEqual(board.card('M1 step 1').assignees, ['marco'])
   assert.equal(board.card('M1 step 1').fields.Reparto, 'Design')
   assert.deepEqual(syncPlan(board, [{ ...plan[0], priority: 'Media', assignee: 'dido' }]).lines, [
     'board: "Design": assegnata a dido',
@@ -996,7 +996,7 @@ test('GitHub: i campi scritti dalla persona restano, la priorità e l\'assegnata
 })
 
 test('GitHub: un login che non si può assegnare e un campo che il Project non ha non fermano la sync', () => {
-  const board = session({ config: { ...githubConfig, fields: { Responsabile: 'pippo', Referente: 'Lorenzo Furno' }, priority: undefined } })
+  const board = session({ config: { ...githubConfig, fields: { Responsabile: 'pippo', Referente: 'Marco Rossi' }, priority: undefined } })
   const result = syncPlan(board, [plan[0]])
   assert.deepEqual(result.lines, [
     'board: campi non scritti: "pippo" non si può assegnare in acme/notes-app; il campo "Referente" non c\'è nel Project',
@@ -1008,11 +1008,11 @@ test('GitHub: un login che non si può assegnare e un campo che il Project non h
 
 test('GitHub: check dice i campi di board.json e quelli che non si scrivono', () => {
   assert.deepEqual(githubSession().run(['check']).lines.slice(1), [
-    'board: campi: Responsabile → dido (assegnatario), Referente → Lorenzo Furno, Reparto → develop, priorità in Priorità; tipi delle issue: Task, Bug, Feature',
+    'board: campi: Responsabile → dido (assegnatario), Referente → Marco Rossi, Reparto → develop, priorità in Priorità; tipi delle issue: Task, Bug, Feature',
   ])
   const board = session({ config: githubConfig })
   assert.deepEqual(board.run(['check']).lines.slice(1), [
-    'board: campi: Responsabile → dido (assegnatario), Referente → Lorenzo Furno, Reparto → develop, priorità in Priorità; non scritti: il campo "Referente" non c\'è nel Project; il campo "Reparto" non c\'è nel Project; la priorità "Priorità" non è un campo a scelta del Project; tipi delle issue: Task, Bug, Feature',
+    'board: campi: Responsabile → dido (assegnatario), Referente → Marco Rossi, Reparto → develop, priorità in Priorità; non scritti: il campo "Referente" non c\'è nel Project; il campo "Reparto" non c\'è nel Project; la priorità "Priorità" non è un campo a scelta del Project; tipi delle issue: Task, Bug, Feature',
   ])
 })
 
@@ -1109,17 +1109,17 @@ const typedConfig = { ...assignedConfig, assignee: 'Responsabile', type: 'Tipo',
 
 test('Infinity: tipo, milestone e chi prende la card vanno nei loro attributi, se board.json li nomina', () => {
   const board = infinitySession({ config: typedConfig, infinityState: typedFolderState() })
-  syncPlan(board, [{ ...plan[0], type: 'Feature' }, { ...plan[1], type: 'Bug', assignee: 'Lorenzo Furno', milestone: 'M2' }])
+  syncPlan(board, [{ ...plan[0], type: 'Feature' }, { ...plan[1], type: 'Bug', assignee: 'Marco Rossi', milestone: 'M2' }])
   const raw = board.infinity.state().items.map((item) => Object.fromEntries(item.values.map((value) => [value.attribute_id, value.data])))
   assert.deepEqual(raw.map((values) => [values['attr-type'], values['attr-milestone'], values[attributeIds.members]]), [
     [['lbl-attr-Feature'], ['lbl-attr-M1'], [53509]],
     [['lbl-attr-Bug'], ['lbl-attr-M2'], [51103]],
   ])
   const writesBefore = board.infinity.writes().length
-  syncPlan(board, [{ ...plan[0], type: 'Feature' }, { ...plan[1], type: 'Bug', assignee: 'Lorenzo Furno', milestone: 'M2' }])
+  syncPlan(board, [{ ...plan[0], type: 'Feature' }, { ...plan[1], type: 'Bug', assignee: 'Marco Rossi', milestone: 'M2' }])
   assert.equal(board.infinity.writes().length, writesBefore)
-  assert.deepEqual(syncPlan(board, [{ ...plan[0], type: 'Task', assignee: 'Lorenzo Furno', milestone: 'M2' }]).lines, [
-    'board: "Design": tipo Task, milestone M2, assegnata a Lorenzo Furno',
+  assert.deepEqual(syncPlan(board, [{ ...plan[0], type: 'Task', assignee: 'Marco Rossi', milestone: 'M2' }]).lines, [
+    'board: "Design": tipo Task, milestone M2, assegnata a Marco Rossi',
     'board: 1 card: 0 create, 1 cambiate, 0 già allineate',
   ])
 })

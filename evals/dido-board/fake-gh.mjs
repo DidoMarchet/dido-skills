@@ -35,7 +35,7 @@ const initialState = () => ({
   labels: [{ id: 'LA_bug', name: 'bug' }],
   milestones: [],
   // Chi si può assegnare nel repo.
-  users: [{ id: 'U_dido', login: 'dido' }, { id: 'U_lorenzo', login: 'lorenzo' }],
+  users: [{ id: 'U_dido', login: 'dido' }, { id: 'U_marco', login: 'marco' }],
   project: { id: 'PVT_1', title: 'Writing App', url: 'https://github.com/users/acme/projects/1' },
   fields: [
     { id: 'PVTSSF_1', name: 'Status', dataType: 'SINGLE_SELECT', options: statusOptions.map((name, index) => ({ id: `OPT_${index}`, name })) },

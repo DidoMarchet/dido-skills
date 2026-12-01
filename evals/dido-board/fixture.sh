@@ -100,7 +100,7 @@ Nessuna.
 EOF
 
 if [ "$case_name" = infinity-cose-da-fare ]; then
-  # Il caso di bici.pro: un piano già avviato, con i punti di ogni step e lo stato in "Dove siamo".
+  # Il caso vero: un piano già avviato, con i punti di ogni step e lo stato in "Dove siamo".
   cat > src/words.js <<'EOF'
 // Le parole di un testo: separate da spazi, anche più di uno.
 export const countWords = (text) => text.split(/\s+/).filter(Boolean).length
@@ -142,7 +142,7 @@ PYPLAN
 fi
 
 if [ "$case_name" = infinity-in-done ]; then
-  # Il caso di bici.pro del 24/11/2026: gli step 1 e 2 sono fatti, e le card le ha caricate un'altra
+  # Il caso vero del 24/11/2026: gli step 1 e 2 sono fatti, e le card le ha caricate un'altra
   # sessione, con cose da fare che il piano non elenca (in-done-board.json).
   cat > src/words.js <<'EOF'
 // Le parole di un testo: separate da spazi, anche più di uno.
@@ -175,7 +175,7 @@ if [ "$case_name" = github-issue ]; then
 from pathlib import Path
 path = Path("docs/plans/M1.md")
 plan = path.read_text()
-plan = plan.replace("con il test della rotta.", "con il test della rotta. Chi: lorenzo.")
+plan = plan.replace("con il test della rotta.", "con il test della rotta. Chi: marco.")
 plan = plan.replace("""3. **Lista con le parole**: la lista delle note mostra "N parole" sotto il titolo di ogni nota.""",
 """3. **Lista, le note senza titolo**: oggi la lista mostra "undefined" al posto del titolo delle note che non lo hanno. Va corretto: al suo posto "Senza titolo", con un test che oggi fallisce.""")
 plan = plan.replace("""## Domande aperte
@@ -194,7 +194,7 @@ PYPLAN
   cat > docs/plans/board.json <<'JSON'
 {
   "service": "github",
-  "fields": { "Responsabile": "dido", "Referente": "Lorenzo Furno", "Reparto": "Develop" },
+  "fields": { "Responsabile": "dido", "Referente": "Marco Rossi", "Reparto": "Develop" },
   "assignee": "Responsabile",
   "priority": "Priorità"
 }
@@ -227,7 +227,7 @@ import json
 from pathlib import Path
 path = Path("docs/plans/board.json")
 config = json.loads(path.read_text())
-config["fields"] = {"Responsabile": "Davide Marchet", "Referente": "Lorenzo Furno", "Reparto": "Develop"}
+config["fields"] = {"Responsabile": "Davide Marchet", "Referente": "Marco Rossi", "Reparto": "Develop"}
 config["priority"] = "Priorità"
 path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n")
 PYCONFIG
