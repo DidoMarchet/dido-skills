@@ -1,0 +1,70 @@
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-m);
+  background: var(--color-cream);
+}
+
+.logo {
+  font-size: var(--title-m);
+  text-decoration: none;
+}
+
+.toggle {
+  padding: var(--space-s) var(--space-m);
+  font: inherit;
+  color: var(--color-white);
+  background: var(--color-ink);
+  border: 0;
+  border-radius: var(--radius);
+  transition: background-color var(--duration) var(--ease);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    background: var(--color-crust);
+  }
+}
+
+/* Su mobile il menu sta sotto l'header e compare quando è aperto. */
+.nav {
+  display: none;
+  position: absolute;
+  inset: 100% 0 auto;
+  background: var(--color-cream);
+}
+
+.navOpen {
+  display: block;
+}
+
+.list {
+  margin: 0;
+  padding: var(--space-m);
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: var(--space-s) 0;
+  text-decoration: none;
+}
+
+@media (min-width: 900px) {
+  .toggle {
+    display: none;
+  }
+
+  .nav {
+    display: block;
+    position: static;
+  }
+
+  .list {
+    display: flex;
+    gap: var(--space-l);
+    padding: 0;
+  }
+}

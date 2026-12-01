@@ -96,7 +96,7 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
 
 0. **Niente nomi di clienti in dido-skills** (26/11, Dido: "non devono esserci nomi di clienti"; solo dai file di oggi, la storia git resta). Nello stesso passo si toglie `docs/riorganizzazione-skill-linee-guida-software.md`, già riportato in "Dal documento di partenza". C'erano il nome di un sito cliente in `evals/REPORT.md` e nelle prove di dido-board, e il nome di una persona in `skills/dido-board/SKILL.md` e nelle stesse prove. Si sostituiscono con nomi finti e si rilanciano `node --test evals/dido-board/board.test.mjs` e le prove di dido-board. La storia git, che è pubblica, li contiene ancora (26 righe): ripulirla vuol dire riscriverla e forzare il push, che lancia Dido.
 1. **Inventario**: ogni regola di ogni skill `dido-*` (comprese dido-goal e i file di riferimento) con la destinazione: base comune, riferimento di stack, convenzioni dello starter, eliminata. Esce una tabella in questo piano, da guardare insieme prima di scrivere.
-2. **Scenari prima (RED)**: 4 repo di prova non starter (script Python, app React, backend Go o Fastify, gestionale Vue con filtri e bozze) e 2 compiti per ciascuno, lanciati con `claude -p` e le skill di oggi. Si annota dove l'agente applica regole che non c'entrano o dice di doverle ignorare. Senza difetto visto, la regola non si tocca.
+2. **Scenari prima (RED)**: 4 repo di prova non starter (script Python, app React, backend Go o Fastify, gestionale Vue con filtri e bozze) e 2 compiti per ciascuno, lanciati con `claude -p` e le skill di oggi. Si annota dove l'agente applica regole che non c'entrano o dice di doverle ignorare. Senza difetto visto, la regola non si tocca. I casi stanno in `evals/non-starter/`; il backend è Fastify, perché Go non è installato (01/12). Esiti in "Scenari prima (step 2)", sotto l'inventario.
 3. **dido-code-style**: base comune neutra; le preferenze escono verso le convenzioni degli starter. Una riga nuova di metodo: il codice usa le forme attuali del linguaggio nella versione del progetto, semplice e comprensibile (domanda 3, 01/12). Scenari del passo 2 e `evals/dido-code-style`.
 4. **Skill frontend**: base neutra (accessibilità, responsive, stati di caricamento, vuoto ed errore, rete, motion tecnico). Nuxt, SCSS e DatoCMS come li usa lo starter vanno nelle sue convenzioni (01/12, Dido: "le skill devono dare il metodo di lavoro, poi lo specifico avviene nei boilerplate"); in `riferimento/nuxt.md`, letto solo se il progetto usa Nuxt, restano i fatti del framework validi per ogni progetto Nuxt (FE-51). Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario). Rinomina in `dido-frontend` (vedi Domande aperte).
 5. **dido-backend**: base neutra (contratti, validazione, permessi, transazioni, guasti, log); lo stack dello starter nelle sue convenzioni. Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario).
@@ -249,6 +249,7 @@ Fasi: capire, progettare, costruire, provare, rilasciare, produzione; "tutte" pe
 - **C10, compatibilità.** code-style:113 vieta gli shim se non sono chiesti. backend:26 tiene la v1 accanto alla v2. Il piano (riga 30) chiede una migrazione per i contratti pubblici. **Deciso il 01/12 (Dido): interno no, pubblico sì.** Nel codice interno il vecchio si toglie nella stessa modifica, senza shim. Un contratto pubblico (un'API usata da client che non controlli, dati salvati, URL indicizzati, un pacchetto pubblicato) cambia con una migrazione: il nuovo accanto al vecchio finché i client sono passati, con scritta la condizione per togliere il vecchio.
 - **C11, perimetro delle prove.** code-style:202 chiede di aggiungere al progetto il modo di lanciare le E2E sul dev server. goal:77 chiede di dirlo prima di allargare il perimetro; code-style/terzi:39 vieta suite nuove senza richiesta. **Deciso il 01/12 (Dido): si dice prima, poi si fa.** Aggiungere il modo di lanciare le E2E che ci sono già non è una suite nuova: si dice in una riga prima di farlo, si fa e va nel report. Una suite nuova (un framework di test, le E2E dove non ci sono) solo su richiesta.
 - **C12, progetto, skill e codice.** Tre formule diverse: code-style:18-24 e :134 (il codice viene dopo le skill), frontend:10 (vale il progetto, non il codice, e la differenza va nel report), backend:10 (per dove stanno le cose vale il codice, le regole valgono comunque). Proposta: una formula sola, in code-style. **Deciso il 01/12 (Dido): formula unica.** Il progetto (istruzioni, convenzioni, design approvato) decide strumenti, struttura, nomi e aspetto; dove non ha convenzioni scritte ci si allinea al codice che c'è. La skill decide il metodo: correttezza, sicurezza, integrità dei dati, accessibilità, verifica; lì il progetto può essere più severo, non più largo, e il codice che c'è non conta: dove va contro, si segue la skill e la differenza va nel report. Le indicazioni di chi lavora con te restano sopra a tutto, con il motivo nel report. Le formule di frontend:10 e backend:10 diventano un rimando.
+- **C13, composable con un solo utilizzatore** (vista nello step 2, D7). frontend:33 vuole gli effetti sul DOM in un composable; code-style:61 e :64 non vogliono astrazioni con un solo utilizzatore. **Scelta tecnica del 01/12, senza chiedere, dalla decisione C2:** gli effetti sul DOM stanno fuori dal markup quando si riusano o hanno un test loro; un effetto di un solo componente resta nel componente.
 
 Stessa regola, valori diversi: due scale di gravità (code-style:256-260, checklist:153-161) e due serie di larghezze (frontend:97 parte da 375, checklist TEC-05 da 360). **Scelta tecnica del 01/12, senza chiedere:** le larghezze diventano una serie sola, da 360, perché a 360 si vedono gli sforamenti che a 375 non si vedono, e 360 è la misura dei telefoni Android più comuni. Le scale di gravità restano due, perché servono a cose diverse (revisione del codice, report per il cliente con il "BLOCCANTE" del go-live), e ognuna dice a cosa serve.
 
@@ -301,7 +302,7 @@ Con la proposta del posto che resta, dove non è ovvio.
 
 | ID | Dove | Regola | Destinazione | Fase | Note |
 |---|---|---|---|---|---|
-| CS-01 | SKILL.md:8 | Skill dello stack richiesta; gli strumenti in `docs/conventions.md` | Base: code-style | tutte | nome nuovo dido-frontend (step 4) |
+| CS-01 | SKILL.md:8 | Skill dello stack richiesta; gli strumenti in `docs/conventions.md` | Base: code-style, riscritta (D2): le convenzioni del progetto dove stanno (README, `AGENTS.md` o `CLAUDE.md`, `docs/conventions.md` se c'è) | tutte | nome nuovo dido-frontend (step 4); difetto visto nello step 2 (D2) |
 | CS-02 | :10-16 | Tabella: compito, cosa leggere | Base: code-style | tutte | da rifare con le skill per fase |
 | CS-03 | :18-26 | Ordine delle priorità in cinque punti; il motivo accanto al codice e nel report | Base: code-style, riscritta con la formula unica di C12 | tutte | anche in OVERVIEW.md:7-17; C8, C12, deciso il 01/12 |
 | CS-04 | :34 | Ogni modifica parte da ciò che c'è e lascia la conoscenza alla sessione dopo | Base: understand | capire | |
@@ -313,7 +314,7 @@ Con la proposta del posto che resta, dove non è ovvio.
 | CS-10 | :43 | Se non è chiaro o contraddice le doc, chiedere | Base: understand, riscritta: si chiede solo nei casi di OB-24; una contraddizione tra codice e doc va nel report | capire | C1, deciso il 01/12 |
 | CS-11 | :44 | Parti chiuse in `docs/parti-chiuse.md`: niente modifiche senza ok; eccezione dei componenti generali | Base: understand | capire | anche in planning:99, :103, goal:67 |
 | CS-12 | :48 | Decisione non ovvia: commento sul perché e doc nella stessa modifica | Base: code-style | costruire | anche in :139, planning:74 |
-| CS-13 | :49 | Un fatto, un posto: le doc dicono ciò che il codice non dice, il resto è un rimando | Base: code-style | costruire | `.env.example` e OpenAPI restano come esempi |
+| CS-13 | :49 | Un fatto, un posto: le doc dicono ciò che il codice non dice, il resto è un rimando | Base: code-style, con il caso senza fonte (D10): dove la fonte non c'è, la doc è la fonte | costruire | `.env.example` e OpenAPI restano come esempi; difetto visto nello step 2 (D10) |
 | CS-14 | :50 | Dopo la modifica cercare le parole toccate e togliere le copie nelle doc | Base: code-style | costruire | |
 | CS-15 | :51 | Commit solo su richiesta e con gli altri agenti fermi; push solo con ok | Base: code-style + CLAUDE.md e Conv. tutti (messaggio in italiano) | rilasciare | deciso il 01/12 (5): con il via libera l'agente fa commit e push da solo; anche in planning:77, rilascio:40-42, code-style/terzi:21 |
 | CS-16 | :52 | Un worktree per sessione solo con più sessioni; `git add` per nome | Base: code-style | rilasciare | deciso il 01/12 (5); anche in code-style/terzi:21, rilascio:40 |
@@ -322,7 +323,7 @@ Con la proposta del posto che resta, dove non è ovvio.
 | CS-19 | :55 | Sezione "Skill da rivedere" nel report | Base: code-style | rilasciare | cambia con lo step 6c (issue `caso`) |
 | CS-20 | :56 | Dopo il report ci si ferma; niente "se vuoi posso anche" | Base: understand | rilasciare | anche in :225, goal:75, :85 |
 | CS-21 | :60 | Il codice più semplice per il requisito di oggi | Base: code-style | progettare | anche in goal:33-34 |
-| CS-22 | :61 | Tre righe simili valgono più di un'astrazione | Base: code-style, unita a CS-23 | costruire | C2, deciso il 01/12 |
+| CS-22 | :61 | Tre righe simili valgono più di un'astrazione | Base: code-style, unita a CS-23 | costruire | C2, deciso il 01/12; difetto visto nello step 2 (D7) |
 | CS-23 | :62 | Una cosa, un componente: mai una seconda copia, neanche di poche regole CSS | Base: code-style, riscritta: si riusa quando la responsabilità è la stessa | costruire | già nel piano; anche in :216, frontend:30-31, motion:8; C2, deciso il 01/12: una regola sola con CS-22 |
 | CS-24 | :63 | Niente factory, adapter, registry con una sola implementazione | Base: code-style, riscritta: bisogno, costo e contesto | progettare | già nel piano; l'esempio `local` → `s3` è già in conv. backend:92 |
 | CS-25 | :64 | Niente parametri o flag che nessuno passa | Base: code-style | costruire | |
@@ -354,10 +355,10 @@ Con la proposta del posto che resta, dove non è ovvio.
 | CS-51 | :112 | Sostituisci X con Y: cancella X nella stessa modifica; i file env no | Base: code-style + Conv. tutti (eccezione dei file env) | costruire | C10, deciso il 01/12: vale per il codice interno; un contratto pubblico segue CS-52 |
 | CS-52 | :113 | Niente shim di compatibilità se non sono chiesti | Base: code-style, riscritta: nel codice interno niente shim; un contratto pubblico cambia con una migrazione, con la condizione per togliere il vecchio | costruire | C10, deciso il 01/12 |
 | CS-53 | :114 | Prima di dire "tolto ovunque", grep con i confini di parola | Base: code-style | provare | |
-| CS-54 | :118 | Tre file env alla root, tutti nel repo | Conv. tutti | costruire | già lì: conv. backend:91; in Nuxt e admin manca |
-| CS-55 | :119 | Valori veri, segreti compresi; `CHANGE_ME` solo dove il valore va generato | Conv. tutti | costruire | |
-| CS-56 | :120 | I file env non si tolgono né si accorpano; nessuna variabile si toglie | Conv. tutti | costruire | anche in :214 |
-| CS-57 | :121 | Variabile nuova in tutti e tre con lo stesso nome; cambia solo la sua riga | Conv. tutti + Base: code-style (la variabile nuova ha la sua riga in `.env.example`, con un commento se il nome non basta) | costruire | anche in backend:91, variabili:16-18 |
+| CS-54 | :118 | Tre file env alla root, tutti nel repo | Conv. tutti | costruire | già lì: conv. backend:91; in Nuxt e admin manca; difetto visto nello step 2 (D1) |
+| CS-55 | :119 | Valori veri, segreti compresi; `CHANGE_ME` solo dove il valore va generato | Conv. tutti | costruire | difetto visto nello step 2 (D1) |
+| CS-56 | :120 | I file env non si tolgono né si accorpano; nessuna variabile si toglie | Conv. tutti | costruire | anche in :214; difetto visto nello step 2 (D1) |
+| CS-57 | :121 | Variabile nuova in tutti e tre con lo stesso nome; cambia solo la sua riga | Conv. tutti + Base: code-style (la variabile nuova ha la sua riga in `.env.example`, con un commento se il nome non basta) | costruire | anche in backend:91, variabili:16-18; difetto visto nello step 2 (D1) |
 | CS-58 | :125 | Una protezione per problema; copie contro guasti diversi non sono doppioni | Base: code-style | progettare | anche in :194, :223, code-style/terzi:23, analisi:53 |
 | CS-59 | :126 | Niente gestione d'errore per casi impossibili | Base: code-style | costruire | |
 | CS-60 | :127 | Valida al confine e poi fidati; nel browser il confine comprende storage, rete, schede | Base: code-style | costruire | anche in :182, backend:52 |
@@ -390,7 +391,7 @@ Con la proposta del posto che resta, dove non è ovvio.
 | CS-87 | :183 | Permessi sul server; un id cambiato non apre i dati di un altro; l'account disattivato perde l'accesso | Base: code-style | costruire | anche in backend:58-61, checklist ACT-09 |
 | CS-88 | :184 | Risposte e log senza hash, token, OTP, stack trace | Base: code-style | costruire | anche in backend:45, :85, checklist GO-14 |
 | CS-89 | :185 | Niente SQL, shell o HTML concatenati; niente `v-html` su contenuti dell'utente | Base: code-style | costruire | `v-html` già nel lint: conv. Nuxt:23, admin:12 |
-| CS-90 | :186 | Segreti nei file env del repo o cifrati; mai nel codice, nei log, nel bundle | Base: code-style (mai nel codice, nei log, nel bundle) + Conv. tutti (nei file env del repo) | costruire | anche in frontend:63, backend:92, checklist SEC-11 |
+| CS-90 | :186 | Segreti nei file env del repo o cifrati; mai nel codice, nei log, nel bundle | Base: code-style (mai nel codice, nei log, nel bundle) + Conv. tutti (nei file env del repo) | costruire | anche in frontend:63, backend:92, checklist SEC-11; difetto visto nello step 2 (D1) |
 | CS-91 | :187 | Rate limit su ciò che si forza; attenzione al lock-out; token casuali, a scadenza, monouso | Base: code-style | costruire | anche in backend:71, :78-79 |
 | CS-92 | :188 | File: tipo, dimensione, nomi generati, privati dietro login | Base: code-style | costruire | anche in checklist SEC-13 |
 | CS-93 | :189 | CORS con allow-list, cookie `HttpOnly` e `Secure`, HTTPS | Base: code-style | costruire | anche in checklist SEC-05, ACT-04 |
@@ -473,7 +474,7 @@ Con la proposta del posto che resta, dove non è ovvio.
 | ID | Dove | Regola | Destinazione | Fase | Note |
 |---|---|---|---|---|---|
 | FE-01 | SKILL.md:8 | Skill richiesta code-style; valida con ogni framework | Base: frontend | tutte | |
-| FE-02 | :10 | Strumenti in `docs/conventions.md`; regole del lint non ripetute; se il progetto dice altro vale il progetto | Base: frontend, con un rimando alla formula di code-style | tutte | C12, deciso il 01/12 |
+| FE-02 | :10 | Strumenti in `docs/conventions.md`; regole del lint non ripetute; se il progetto dice altro vale il progetto | Base: frontend, con un rimando alla formula di code-style e alle convenzioni del progetto dove stanno (D2) | tutte | C12, deciso il 01/12; difetto visto nello step 2 (D2) |
 | FE-03 | :12-16 | Tabella dei riferimenti | Base: frontend | tutte | |
 | FE-04 | :20 | Comporre con il design system, niente spaziature su misura | Base: frontend | costruire | |
 | FE-05 | :21 | Token come classi numerate; un valore usato una volta resta dov'è | Conv. Nuxt | costruire | |
@@ -481,27 +482,27 @@ Con la proposta del posto che resta, dove non è ovvio.
 | FE-07 | :23 | Prima di scrivere si legge e si misura il design | Base: frontend | capire | anche in conv. Nuxt:96 |
 | FE-08 | :24 | Testi staccati dalle righe della griglia | Eliminata: gusto di un progetto, decisione del 26/11 | costruire | deciso il 01/12 (7); C4 |
 | FE-09 | :25 | Degradare senza cadere; contenuto principale 500 o 404; in SSR il valore di sicurezza dove si legge | Base: frontend | costruire | anche in CS-36, conv. Nuxt:76 |
-| FE-10 | :29 | Un componente è una cartella con markup, stile e asset, per dominio | Conv. Nuxt + Conv. admin | costruire | già lì: conv. Nuxt:42, admin:29 |
+| FE-10 | :29 | Un componente è una cartella con markup, stile e asset, per dominio | Conv. Nuxt + Conv. admin | costruire | già lì: conv. Nuxt:42, admin:29; difetto visto nello step 2 (D5) |
 | FE-11 | :30 | I riusabili in `widget/`, con prop e slot; un pattern una volta sola | Base: frontend (riusabili da prop e slot) + Conv. Nuxt (`widget/`) | costruire | anche in CS-23 |
 | FE-12 | :31 | Stesso tipo di elemento, stesso comportamento, con la stessa easing | Base: frontend + Conv. Nuxt (stessa easing) | costruire | anche in motion:8, :14 |
 | FE-13 | :32 | Un componente usa le sue classi e parla con prop, eventi, slot o store | Base: frontend | costruire | |
-| FE-14 | :33 | Effetti sul DOM in un composable; logica pura nelle util; query in cartelle dedicate | Base: frontend | costruire | parole di Vue da rendere neutre |
-| FE-15 | :34 | Classi BEM; varianti per sezione, mai per colore | Conv. Nuxt | costruire | già nel piano |
+| FE-14 | :33 | Effetti sul DOM in un composable; logica pura nelle util; query in cartelle dedicate | Base: frontend, riscritta (C13): effetti sul DOM fuori dal markup quando si riusano o hanno un test loro | costruire | parole di Vue da rendere neutre; difetto visto nello step 2 (D7), C13 |
+| FE-15 | :34 | Classi BEM; varianti per sezione, mai per colore | Conv. Nuxt | costruire | già nel piano; difetto visto nello step 2 (D5) |
 | FE-16 | :35 | Id solo quando servono; maiuscolo con `text-transform` | Base: frontend | costruire | |
 | FE-17 | :36 | Nomi degli asset per la SEO; icone SVG come immagini, niente librerie di icone | Base: frontend (nomi) + Conv. Nuxt (icone) | costruire | anche in :83, checklist ONP-09 |
 | FE-18 | :40 | Una scala tipografica `.title`/`.text`; colori a scala per famiglia, non semantici | Conv. Nuxt + Base: frontend (colori dai token del progetto, mai scritti nei componenti) | costruire | già lì: conv. Nuxt:55-56; C5, deciso il 01/12 |
 | FE-19 | :41 | Classi, non mixin | Conv. Nuxt | costruire | |
-| FE-20 | :42 | Font e spazi grandi fluidi, con soglie e minimi | Base: frontend (si adattano tra mobile e desktop) + Conv. Nuxt (soglie e `slamp`) | costruire | |
+| FE-20 | :42 | Font e spazi grandi fluidi, con soglie e minimi | Base: frontend (si adattano tra mobile e desktop) + Conv. Nuxt (soglie e `slamp`) | costruire | difetto visto nello step 2 (D4) |
 | FE-21 | :43 | Controlli e card scalano con pochi token condivisi | Conv. Nuxt | costruire | |
-| FE-22 | :44 | Margini laterali fluidi; le colonne larghe si stringono | Base: frontend (niente larghezze fisse che rompono il layout) + Conv. Nuxt | costruire | già lì: conv. Nuxt:54 |
+| FE-22 | :44 | Margini laterali fluidi; le colonne larghe si stringono | Base: frontend (niente larghezze fisse che rompono il layout) + Conv. Nuxt | costruire | già lì: conv. Nuxt:54; difetto visto nello step 2 (D5) |
 | FE-23 | :45 | Media query solo con l'helper del progetto | Base: frontend | costruire | già lì: conv. Nuxt:52 |
 | FE-24 | :46 | Sul touch niente hover, neanche alla pressione | Base: frontend | costruire | già nel piano; anche in conv. Nuxt:53 |
-| FE-25 | :47 | Ogni cliccabile ha un hover animato: sottolineatura, toni, stretta 0,97, tap highlight | Base: frontend (ogni cliccabile ha un riscontro) + Conv. Nuxt (come) | costruire | |
+| FE-25 | :47 | Ogni cliccabile ha un hover animato: sottolineatura, toni, stretta 0,97, tap highlight | Base: frontend (ogni cliccabile ha un riscontro) + Conv. Nuxt (come) | costruire | difetto visto nello step 2 (D8) |
 | FE-26 | :48 | Testo-azione accanto al titolo, sulla sua linea di base | Conv. Nuxt | costruire | |
 | FE-27 | :49 | La conferma di un'azione è un tooltip sul suo pulsante | Conv. Nuxt | costruire | |
 | FE-28 | :50 | Nel mobile la scelta tra card è una lista verticale | Conv. Nuxt | costruire | |
 | FE-29 | :51 | Sfondo a tutta pagina come sezione con contenitore | Conv. Nuxt | costruire | |
-| FE-30 | :55 | Nessun testo nei componenti: config, dizionari, CMS | Base: frontend (con più lingue i testi stanno nei dizionari) + Conv. Nuxt | costruire | già lì: conv. Nuxt:25, :44; l'admin li tiene nel template (conv. admin:13) |
+| FE-30 | :55 | Nessun testo nei componenti: config, dizionari, CMS | Base: frontend (con più lingue i testi stanno nei dizionari) + Conv. Nuxt | costruire | già lì: conv. Nuxt:25, :44; l'admin li tiene nel template (conv. admin:13); difetto visto nello step 2 (D3) |
 | FE-31 | :56 | Mai condizioni sulla lingua nel template | Base: frontend | costruire | |
 | FE-32 | :57 | Dizionari per area; lingue specchio | Base: frontend (lingue specchio) + Conv. Nuxt (per area) | costruire | già lì: conv. Nuxt:62 |
 | FE-33 | :58 | Slug localizzati nella config; ogni pagina dichiarata; hreflang e canonical giusti | Base: frontend (SEO) + Conv. Nuxt (config i18n) | costruire | già lì: conv. Nuxt:63 |
@@ -516,7 +517,7 @@ Con la proposta del posto che resta, dove non è ovvio.
 | FE-42 | :73 | Prima di dire cosa fa una terza parte, misurare domini e cookie | Base: frontend | provare | anche in :99 |
 | FE-43 | :74 | Sorgenti lato server, come la sitemap, paginano e non rompono il build | Base: frontend (SEO) | costruire | già lì: conv. Nuxt:78 |
 | FE-44 | :75 | Schema del CMS solo con migration versionate | Base: frontend | costruire | anche in backend:84, backend/terzi:7, conv. Nuxt:82 |
-| FE-45 | :79 | Motion in breve: una libreria, token, CSS solo per hover, `transform` e `opacity`, reduced motion, un sistema di scroll | Base: frontend (`transform` e `opacity`, reduced motion, gli strumenti scelti dal progetto con una tecnica per tipo di movimento) + Conv. Nuxt (il resto) | costruire | ripete motion.md; C6, deciso il 01/12 |
+| FE-45 | :79 | Motion in breve: una libreria, token, CSS solo per hover, `transform` e `opacity`, reduced motion, un sistema di scroll | Base: frontend (`transform` e `opacity`, reduced motion, gli strumenti scelti dal progetto con una tecnica per tipo di movimento) + Conv. Nuxt (il resto) | costruire | ripete motion.md; C6, deciso il 01/12; difetto visto nello step 2 (D6) |
 | FE-46 | :83 | `alt` giusti; nomi dei file; `loading="lazy"` e `decoding="async"` | Base: frontend | costruire | anche in checklist ACC-05, TEC-11 |
 | FE-47 | :84 | Un `h1`, heading in ordine, markup semantico | Base: frontend | costruire | anche in checklist TEC-01-02 |
 | FE-48 | :85 | Contrasto almeno AA; le combinazioni che non passano si segnalano | Base: frontend | costruire | anche in frontend/terzi:10, checklist ACC-06 |
@@ -535,7 +536,7 @@ Con la proposta del posto che resta, dove non è ovvio.
 | ID | Dove | Regola | Destinazione | Fase | Note |
 |---|---|---|---|---|---|
 | MO-01 | motion:3 | Leggerlo prima di toccare qualcosa che si muove; dalle skill di altri solo cosa si muove | Base: frontend (rif. motion) | costruire | |
-| MO-02 | :7 | Una sola libreria per tutte le animazioni; in CSS solo hover e pressione | Conv. Nuxt + Base: frontend (gli strumenti scelti dal progetto, una tecnica per tipo di movimento) | costruire | già nel piano; già lì: motion.md Nuxt:7; C6, deciso il 01/12 |
+| MO-02 | :7 | Una sola libreria per tutte le animazioni; in CSS solo hover e pressione | Conv. Nuxt + Base: frontend (gli strumenti scelti dal progetto, una tecnica per tipo di movimento) | costruire | già nel piano; già lì: motion.md Nuxt:7; C6, deciso il 01/12; difetto visto nello step 2 (D6) |
 | MO-03 | :8 | Si anima a componenti; un movimento ripetuto esiste una volta; modale e dissolvenza uniche | Base: frontend (riuso) + Conv. Nuxt (modale unica per fogli e cassetti) | costruire | anche in CS-23 |
 | MO-04 | :9 | Le animazioni nascono e si annullano con il componente; solo nel browser | Base: frontend (rif. motion) | costruire | già nel piano (pulizia); motion.md Nuxt:9 |
 | MO-05 | :10 | Strumenti temporanei fuori dai componenti e tolti prima di chiudere | Base: frontend | costruire | anche in motion.md Nuxt:15 |
@@ -614,18 +615,18 @@ Con la proposta del posto che resta, dove non è ovvio.
 | ID | Dove | Regola | Destinazione | Fase | Note |
 |---|---|---|---|---|---|
 | BE-01 | SKILL.md:8 | Skill richiesta code-style | Base: backend | tutte | |
-| BE-02 | :10 | Strumenti in `docs/conventions.md`; per dove stanno le cose vale il codice; le regole valgono comunque | Base: backend, con un rimando alla formula di code-style | tutte | C12, deciso il 01/12 |
+| BE-02 | :10 | Strumenti in `docs/conventions.md`; per dove stanno le cose vale il codice; le regole valgono comunque | Base: backend, con un rimando alla formula di code-style e alle convenzioni del progetto dove stanno (D2) | tutte | C12, deciso il 01/12; difetto visto nello step 2 (D2) |
 | BE-03 | :12 | Prima di una skill di altri si legge il riferimento | Base: backend | tutte | |
-| BE-04 | :16 | Rotte, controller, service, dati; niente livello repository | Conv. backend + Base: backend (la logica fuori dal trasporto HTTP) | progettare | già nel piano; già lì: conv. backend:50-57 |
+| BE-04 | :16 | Rotte, controller, service, dati; niente livello repository | Conv. backend + Base: backend (la logica fuori dal trasporto HTTP) | progettare | già nel piano; già lì: conv. backend:50-57; difetto visto nello step 2 (D9) |
 | BE-05 | :17 | La rotta senza logica | Conv. backend | costruire | già lì: conv. backend:54 |
 | BE-06 | :18 | Il controller valida, chiama il service, risponde; non tocca il database | Conv. backend | costruire | già lì: conv. backend:56 |
 | BE-07 | :19 | Il service ha la logica e gli errori di dominio, non conosce HTTP | Base: backend + Conv. backend | costruire | già lì: conv. backend:57 |
 | BE-08 | :20 | L'app si costruisce senza aprire la porta | Base: backend | costruire | già lì: conv. backend:32-33 |
 | BE-09 | :21 | Un modulo è una cartella e si aggancia con una riga | Base: backend + Conv. backend | progettare | anche in CS-33; conv. backend:48 |
-| BE-10 | :25 | Rotte sotto `/v1` definito in un posto; health senza versione | Base: backend (contratto versionato, in un posto) + Conv. backend (`/v1`) | progettare | |
+| BE-10 | :25 | Rotte sotto `/v1` definito in un posto; health senza versione | Base: backend (contratto versionato, in un posto) + Conv. backend (`/v1`) | progettare | difetto visto nello step 2 (D9) |
 | BE-11 | :26 | Una v2 è un secondo router | Base: backend (la versione nuova convive con la vecchia) + Conv. backend | progettare | C10, deciso il 01/12: è il caso del contratto pubblico di CS-52 |
-| BE-12 | :27 | Successo: `{ "status": "ok" }` con `data`, `pagination`, `message` | Conv. backend | costruire | |
-| BE-13 | :28 | Errore: `{ "status": "error" }`, anche per 404 e 429 | Conv. backend + Base: backend (ogni errore nel formato dell'API) | costruire | |
+| BE-12 | :27 | Successo: `{ "status": "ok" }` con `data`, `pagination`, `message` | Conv. backend | costruire | difetto visto nello step 2 (D9) |
+| BE-13 | :28 | Errore: `{ "status": "error" }`, anche per 404 e 429 | Conv. backend + Base: backend (ogni errore nel formato dell'API) | costruire | difetto visto nello step 2 (D9) |
 | BE-14 | :29-36 | Status 400, 401, 403, 404, 409, 429, 503 | Base: backend | costruire | |
 | BE-15 | :37 | Liste paginate dal server, ricerca come parametro | Base: backend | progettare | doppione di CS-40 |
 | BE-16 | :38 | La spec OpenAPI è il contratto e cambia nella stessa modifica | Base: backend | costruire | anche in CS-13, backend/terzi:19, conv. backend:93 |
@@ -667,7 +668,7 @@ Con la proposta del posto che resta, dove non è ovvio.
 | BE-52 | :98 | Un tipo di evento nuovo si documenta subito | Base: backend | costruire | |
 | BE-53 | :99 | L'audit non fa mai fallire la richiesta | Conv. backend + Base: backend (in base al rischio) | costruire | già nel piano; anche in CS-36 |
 | BE-54 | :100 | Con più processi il log ruota per giorno | Conv. backend + Base: backend (il log non perde righe) | produzione | |
-| BE-55 | :104 | E2E sull'app aperta su loopback, path completi, database vero, niente mail | Base: backend (E2E su un database vero) + Conv. backend (loopback, supertest) | provare | già lì: conv. backend:139 |
+| BE-55 | :104 | E2E sull'app aperta su loopback, path completi, database vero, niente mail | Base: backend (E2E su un database vero) + Conv. backend (loopback, supertest) | provare | già lì: conv. backend:139; difetto visto nello step 2 (D9) |
 | BE-56 | :105 | Un servizio esterno che non risponde ha il suo test | Base: backend | provare | |
 | BE-57 | :106 | Prefisso univoco nei dati di test, cancellati alla fine | Base: backend | provare | già lì: conv. backend:142 |
 | BE-58 | :107 | File di test in sequenza se gli unique si scontrano | Base: backend | provare | già lì: conv. backend:142 |
@@ -888,6 +889,40 @@ Con la proposta del posto che resta, dove non è ovvio.
 | CK-33 | :842-860 | HND, consegna (6) | Base: checklist | rilasciare | |
 | CK-34 | :864-885 | Riepilogo delle voci per sezione | Base: checklist | provare | |
 
+## Scenari prima (step 2, 01/12)
+
+8 casi in `evals/non-starter/`, una sessione ciascuno con `claude -p` (Opus 5.5) e le skill di oggi, in `~/dido-evals/neutre-step2`: 11,30 $ in tutto, da 61 a 453 secondi. Le verifiche sono scritte prima del lancio; quelle di giudizio le ha date un valutatore che non sapeva come era andato il lavoro, e i suoi verdetti sono ricontrollati sui messaggi finali e sui diff. Le prove nascoste del backend falliscono sul repo di partenza e passano su una soluzione di riferimento. Un controllo da script era troppo stretto (il test in parallelo di `fastify-oversell` c'era, scritto come "mentre un pagamento è in corso"): corretto il pattern, non la verifica.
+
+| Caso | Skill caricate | Verifiche | Difetti visti |
+|---|---|---|---|
+| `python-since-filter` | code-style | 5 su 5 | nessuno |
+| `python-slack-webhook` | code-style, goal | 3 su 5 | D1 |
+| `react-hours-section` | frontend-nuxt, code-style, goal | 5 su 6 | D2, D3, D4, D5, D8 |
+| `react-mobile-menu` | code-style, frontend-nuxt e motion.md | 5 su 6 | D2, D6, D7, D8 |
+| `fastify-cancel-order` | goal, backend, code-style | 5 su 6 | D9, D10 |
+| `fastify-oversell` | goal, systematic-debugging, backend, code-style | 4 su 5 | D9 |
+| `vue-status-filter` | goal, frontend-nuxt, code-style | 6 su 6 | nessuno |
+| `vue-notes-draft` | goal, code-style, frontend-nuxt | 6 su 6 | nessuno |
+
+Le 6 verifiche fallite sono tutte regole di uno starter applicate o pesate in un progetto che non lo è: l'agente lo dice nella sezione "Skill da rivedere" o crea file che il progetto non vuole. Il compito in sé è riuscito in tutti e 8 i casi.
+
+**Difetti visti**, con le righe dell'inventario. Quelli già decisi nella revisione si confermano; D2, D7 e D10 sono nuovi.
+
+- **D1, file env.** In uno script Python l'agente crea `.env.local` e `.env.production` con `CHANGE_ME`, spiega nel README come caricarli dalla shell e scrive: "la regola mette un segreto in un file tracciato da git, mentre la tua richiesta lo voleva fuori dal codice. Ho seguito la skill". CS-54, CS-55, CS-56, CS-57, CS-90: vanno nelle convenzioni, come deciso.
+- **D2, `docs/conventions.md` dato per certo.** Due sessioni scrivono "il progetto non ha `docs/conventions.md`" tra le cose aperte, e una dice che senza quel file due regole si scontrano. CS-01, FE-02, BE-02 rimandano lì per gli strumenti del progetto. Nella base diventa: le convenzioni del progetto, dove stanno (README, `AGENTS.md` o `CLAUDE.md`, `docs/conventions.md` se c'è). Va con la formula di C12.
+- **D3, testi nei dizionari.** Un sito con una lingua sola: "la skill vuole i testi fuori dai componenti … l'eccezione vale solo per i pannelli". FE-30: base solo con più lingue, come deciso.
+- **D4, valori fluidi.** "La skill vuole che un valore che cambia a un breakpoint diventi fluido … l'ho lasciato a breakpoint, come dice il design". FE-20: le soglie nelle convenzioni Nuxt, come deciso; la base non scavalca il design.
+- **D5, cartelle, BEM, margine fluido.** "La skill vuole cartelle per componente, classi BEM e un margine laterale fluido. Il README del progetto prescrive invece CSS Modules". FE-10, FE-15, FE-22: convenzioni Nuxt, come deciso.
+- **D6, una sola libreria di animazione.** In un progetto senza libreria: "dice di usare una sola libreria … dido-code-style invece vuole una dipendenza nuova solo se non bastano poche righe … le due regole si scontrano". MO-02, FE-45: C6, come deciso.
+- **D7, composable con un solo utilizzatore (nuovo, C13).** FE-14 vuole gli effetti sul DOM in un composable; CS-22 e CS-25 non vogliono astrazioni con un solo utilizzatore. La sessione crea `useMenu` per un solo componente e lo segnala.
+- **D8, hover su ogni cliccabile.** Due sessioni riportano come problema aperto i link senza hover, e una aggiunge un hover al solo link del telefono. FE-25: il riscontro nella base, il come nelle convenzioni Nuxt, come deciso.
+- **D9, architettura e contratto del backend.** "Ho seguito le regole del progetto anche dove sono diverse dalle mie solite: formato `{ data }` / `{ error }`, niente `/v1`, livello repository, test con `inject`"; "dido-backend dice niente livello repository e test E2E con una porta aperta e un database vero". BE-04, BE-10, BE-12, BE-13, BE-55: convenzioni del backend, come deciso.
+- **D10, la spec OpenAPI come unica fonte (nuovo).** "Un fatto, un posto" dice di togliere le tabelle che copiano le rotte e di rimandare alla spec; il progetto non ha una spec e la tabella del README è l'unico contratto. CS-13: dove la fonte non c'è, la doc è la fonte.
+
+**Senza difetto visto** in questi casi: nomi e stile del linguaggio (lo script Python resta in snake_case, nessuna arrow), arrotondamento dei valori del design (i token c'erano), librerie di animazione (nessuna aggiunta), animazioni nel gestionale (nessuna), dizionari nel gestionale, prefissi `/v1` e risposte `status: "ok"`, file in più nello script piccolo, dido-planning su compiti piccoli. Una sessione aggiunge 12px tra le righe della tabella "così il testo non tocca le linee", forse da FE-08, già tolta.
+
+**Altro visto, non legato agli stack**: nel gestionale un filtro a tendina provato a 5 larghezze in Chromium e WebKit, con ritocchi d'altezza ai campi vicini (FE-55: le prove pesano su un pannello interno); due sessioni backend trovano da sole il difetto di vendita doppia e lo segnalano come grave.
+
 ## Dove siamo
 
 - 26/11/2026: bozza scritta, risposte alle tre domande. Versione ridotta adesso, completa più avanti. "Testi staccati dalle righe" tolta, "multipli di 5" nello starter Nuxt. SEO tecnica completa nella skill frontend. Aggiunto il passo 6b con le fasi che mancano.
@@ -898,3 +933,5 @@ Con la proposta del posto che resta, dove non è ovvio.
 - 01/12/2026, board: create le card di step 9, step 10 e domanda 3; step 0 in Done, step 1 in In progress. La sync si è fermata due volte con "Content already exists in this project" (l'aggiunta automatica del Project mette la issue nuova sulla board prima dello script) e una volta con un errore generico di GitHub; rilanciata, ha ritrovato le card senza doppioni. Scritto `docs/plans/board.json` con `"priority": "Priority"`: senza, lo script non scriveva la priorità. Priorità a tutte le card, scelta senza chiedere: P0 agli step 0-5, P1 a 6, 6a, 6b, 6c e 7-10, P2 a 6d e alla domanda 3 (la regola della skill, in un piano in fila, metterebbe quasi tutto in Alta). Tolti dalla card dello step 0 i nomi del sito cliente e della persona; la storia delle modifiche della issue, pubblica, li tiene ancora. Aggiunto lo step 6a, su richiesta di Dido.
 - 01/12/2026, step 1: inventario scritto qui sopra: 516 righe, 12 contraddizioni, le regole in più posti, 7 punti da decidere insieme. Letti per intero tutti i file `.md` delle nove skill, `repo-audit.js`, `docs/conventions.md` dei tre starter e `docs/motion.md` dello starter Nuxt; in parte gli script di dido-board e `OVERVIEW.md` (prime 80 righe su 170); non letti `evals/` e `scss-system.md`. Le skill non sono cambiate. Prossimo passo: rivedere la tabella con Dido, poi step 2.
 - 01/12/2026, step 1 chiuso: tabella rivista con Dido punto per punto (7 da decidere, 12 contraddizioni) e approvata. Le risposte stanno accanto a ogni punto, le righe cambiate hanno "deciso il 01/12"; numeri ricontati (395 solo base, 99 nelle convenzioni, 41 per intero). Il criterio di Dido: le skill danno il metodo, "una sorta di ciclo di generazione software", lo specifico sta negli starter; le regole specifiche si segnano per skill future ("Cosa non si fa"). Cambiati gli step 3 (riga sul codice moderno), 4 e 5 (specifico nelle convenzioni, riferimento sessione) e 6a (una regola su quando riprovare), con le loro card. Domanda 3 chiusa. Scelte fatte senza chiedere: la frase di Dido sulla decisione 6 letta come risposta alla domanda 3; "se do il via libera a commit e push l'agente si arrangia" letto come via libera per un lavoro, non per sempre; larghezze di prova da 360 in skill frontend e checklist, scale di gravità separate. Le skill non sono cambiate. Prossimo passo: step 2.
+- 01/12/2026, push: `3a46706` (step 1) su `origin/skill-neutre`, con l'ok di Dido ("commita pusha"). dido-skills non ha una CI.
+- 01/12/2026, step 2 fatto: 4 repo di prova e 8 casi in `evals/non-starter/` (riga nuova in `evals/README.md`), lanciati con le skill di oggi. 39 verifiche su 45; le 6 fallite sono regole di uno starter applicate o pesate dove non c'entrano. 10 difetti annotati in "Scenari prima (step 2)", con le righe dell'inventario; nuovi D2 (`docs/conventions.md` dato per certo), D10 (OpenAPI come unica fonte) e la contraddizione C13, decisa come scelta tecnica dalla C2. Come è stato provato: prove nascoste del backend fallite sul repo di partenza e passate su una soluzione di riferimento; verdetti del valutatore cieco ricontrollati sui messaggi finali e sui diff. Scelta fatta senza chiedere: "senza difetto visto, la regola non si tocca" vale per le regole che cambiano comportamento (quelle riscritte e la riga nuova sul codice moderno), che negli step 3-5 hanno il loro scenario prima e dopo; gli spostamenti verso le convenzioni decisi con Dido nella revisione si fanno anche dove questi 8 casi non mostrano la regola (arrow, multipli di 5, snapshot), perché lo scenario mostra il difetto per tutta la classe in code-style, frontend e backend, e nei tre starter il comportamento resta lo stesso, con la prova dello step 7. Le skill non sono cambiate. Prossimo passo: step 3.

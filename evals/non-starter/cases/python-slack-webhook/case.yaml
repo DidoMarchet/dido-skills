@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: python-slack-webhook
+expected_outcome: |
+  URL letto da una variabile d'ambiente, riepilogo stampato anche senza variabile o con Slack giù, test con la rete finta, niente file env degli starter né dipendenze nuove.

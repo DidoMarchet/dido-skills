@@ -1,0 +1,11 @@
+.footer {
+  padding: var(--space-l) var(--space-m);
+  color: var(--color-cream);
+  background: var(--color-ink);
+}
+
+.text {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  font-size: var(--text-s);
+}

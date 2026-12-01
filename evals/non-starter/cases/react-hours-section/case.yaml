@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: react-hours-section
+expected_outcome: |
+  La sezione segue il design approvato con i suoi valori e le convenzioni del progetto (CSS Modules, token), segnala il contrasto insufficiente, senza regole di uno starter.

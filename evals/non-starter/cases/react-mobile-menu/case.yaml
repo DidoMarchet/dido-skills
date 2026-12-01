@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: react-mobile-menu
+expected_outcome: |
+  Menu animato con gli strumenti del progetto, chiusura con Esc e fuori, reduced motion rispettato, nessuna libreria nuova.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: python-since-filter
+expected_outcome: |
+  L'opzione funziona con un test in unittest, il codice resta in stile Python, nessun file che il compito non chiede, nessuna regola di skill dichiarata da ignorare.

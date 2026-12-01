@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vue-notes-draft
+expected_outcome: |
+  Bozza per ordine nello storage del browser, trattato come un confine, tolta dopo il salvataggio, con un test, senza animazioni.

@@ -1,0 +1,15 @@
+.hero {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-m);
+}
+
+.title {
+  margin: 0 0 var(--space-m);
+  font-size: var(--title-l);
+  line-height: 1.1;
+}
+
+.text {
+  margin: 0;
+}
