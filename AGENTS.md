@@ -2,6 +2,8 @@
 
 Le skill `dido-*` e i loro test. Cosa fa ogni skill: `OVERVIEW.md`. Come si installano: `README.md`.
 
+I principi che guidano ogni scelta sulle skill stanno in `docs/principi.md`: leggili prima di progettare, scrivere o rivedere una skill.
+
 ## Come si lavora su una skill
 
 - Prima di creare, modificare, analizzare o valutare una skill, carica `writing-skills` e seguila. Ogni modifica ha uno scenario che mostra il difetto prima e non lo mostra dopo, lanciato con `claude -p` su un repo di prova. Un difetto trovato leggendo si prova prima di correggerlo: se lo scenario non lo mostra, non si corregge.

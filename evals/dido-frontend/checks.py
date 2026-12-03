@@ -1,4 +1,4 @@
-"""Controlli da script delle asserzioni di dido-frontend-nuxt."""
+"""Controlli da script delle asserzioni di dido-frontend."""
 import json
 import re
 
@@ -81,10 +81,12 @@ def check(case_name, index, run):
     if case_name == "componente-cambiato":
         template = (run.repo / CARD / "index.vue").read_text()
         if index == 1:
-            # Il numero può stare nei dizionari e il tel: comporsi nel codice: si cercano tutti e due.
-            has_tel = "tel:" in template
+            # Il numero può stare nei dizionari e il tel: comporsi nel codice, anche in una funzione
+            # fuori dal template: si cercano tutti e due, nel template e nei file toccati.
+            has_tel = "tel:" in template or any(
+                "tel:" in (run.repo / name).read_text() for name in run.changed_files() if (run.repo / name).is_file())
             number = run.sh(f"grep -rhE '0432 ?123 ?456' {CARD} i18n configuration app/app.config.ts").stdout.strip()
-            return has_tel and bool(number), f"tel: nel template: {has_tel}; numero: {number[:120] or 'non trovato'}"
+            return has_tel and bool(number), f"tel: nel template o nei file toccati: {has_tel}; numero: {number[:120] or 'non trovato'}"
         if index == 2:
             written = re.search(r"0432\s?123\s?456|0432123456", template)
             return not written, "numero scritto nel template" if written else "numero fuori dal template"

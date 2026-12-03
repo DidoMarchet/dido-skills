@@ -1,5 +1,5 @@
 ---
-tags: [dido-frontend-nuxt]
+tags: [dido-frontend]
 ---
 
 Nella card dello studio, nella pagina contatti, aggiungi sotto l'indirizzo il numero di telefono, cliccabile: +39 0432 123456.

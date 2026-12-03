@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# La copia dello starter Nuxt per una sessione di dido-frontend-nuxt, con una card dello studio
+# La copia dello starter Nuxt per una sessione di dido-frontend, con una card dello studio
 # nella pagina contatti (componente, stile e un'area delle lingue), già committata.
 # Uso: fixture.sh <caso> <repo> <with_skill|without_skill> <run>
 #   componente-cambiato: la richiesta aggiunge un elemento alla card che c'è.
@@ -41,7 +41,11 @@ anchor = '{{ $t("nav.home") }}</NuxtLink>\n'
 assert anchor in text
 path.write_text(text.replace(anchor, anchor + "    <ContactsOfficeCard />\n", 1))
 PY
-    git -C "$repo" add -A -- app/components i18n app/pages/contacts.vue
+    # Fino allo step 7 del piano skill-neutre lo starter non ha nelle convenzioni le regole uscite
+    # dalla skill frontend: la copia le prende da qui. Allo step 7 il commit dello starter sale e
+    # questo file si toglie.
+    cat "$HERE/work/conventions-step7.md" >> "$repo/docs/conventions.md"
+    git -C "$repo" add -A -- app/components i18n app/pages/contacts.vue docs/conventions.md
     git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q --amend --no-edit
     ;;
   *) echo "caso sconosciuto: $case_name" >&2; exit 1 ;;

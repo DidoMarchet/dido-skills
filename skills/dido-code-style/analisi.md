@@ -16,7 +16,7 @@ Un'analisi dura decine di minuti e costa centinaia di migliaia di token anche pe
      args: {
        skill: "${CLAUDE_SKILL_DIR}/SKILL.md",
        memoryDir: "<cartella della memoria di questo progetto, se c'è>",
-       stackSkills: ["<SKILL.md delle skill dello stack che il repo usa, es. ${CLAUDE_SKILL_DIR}/../dido-frontend-nuxt/SKILL.md>"],
+       stackSkills: ["<SKILL.md delle skill dello stack che il repo usa, es. ${CLAUDE_SKILL_DIR}/../dido-frontend/SKILL.md>"],
        scope: "<percorso o elenco di percorsi, solo per un modulo o una cartella>"
      }
    })
@@ -39,7 +39,7 @@ Un'analisi dura decine di minuti e costa centinaia di migliaia di token anche pe
 - **Sicurezza**: le regole di "Sicurezza in ogni modifica", applicate a ogni punto d'ingresso.
 - **Overengineering**: astrazioni con una sola implementazione o un solo utilizzatore, opzioni e parametri che nessuno passa, livelli che si limitano a inoltrare chiamate, configurazione che nessuno imposta.
 - **Modularità**: le regole di "Scrivere il codice" sulle parti che si tolgono e su quelle che mancano. Una parte opzionale o un servizio esterno che, se manca o non risponde, fa cadere anche il resto (l'avvio, una pagina, una richiesta che non ne ha bisogno); il nucleo che importa una parte opzionale; file interni di un'altra parte importati al posto del suo punto d'ingresso; pezzi di una funzionalità sparsi in file che non c'entrano. Si dimostra con lo scenario (cosa si toglie o si spegne, cosa si rompe) o con il grep degli import.
-- **Codice morto e avanzi**: file / export / funzioni / dipendenze / chiavi di configurazione inutilizzati (non ciò che le convenzioni del progetto dicono di tenere, come i file env e le loro variabili), codice commentato, shim di compatibilità, resti di funzionalità sostituite in codice, test o doc. Va dimostrato: grep di ogni candidato in cerca di utilizzatori reali.
+- **Codice morto e avanzi**: file / export / funzioni / dipendenze / chiavi di configurazione inutilizzati (non ciò che le convenzioni del progetto dicono di tenere), codice commentato, shim di compatibilità, resti di funzionalità sostituite in codice, test o doc. Va dimostrato: grep di ogni candidato in cerca di utilizzatori reali.
 - **Semplicità e leggibilità**: codice che si può scrivere in modo sostanzialmente più semplice con lo stesso comportamento (mostra la versione più semplice), logica che duplica un helper esistente, nomi tanto fuorvianti da portare a usi sbagliati.
 - **Scalabilità e prestazioni**: le regole di "Dati che crescono e restano giusti". Solo colli di bottiglia reali, non "aggiungiamo una cache / una coda per sicurezza".
 - **Doc disallineate e copie**: doc, spec dell'API e `CLAUDE.md` che non corrispondono più al codice, e le copie come le definisce "Un fatto, un posto", anche se oggi sono giuste. Una copia si dimostra con il file che definisce già la stessa cosa; il fix è toglierla e rimandare a quel file. Una voce per file, con le righe.

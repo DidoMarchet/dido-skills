@@ -53,7 +53,16 @@ for call in calls + subagent_calls:
 (run / "transcript-subagent-calls.json").write_text(json.dumps(subagent_calls, ensure_ascii=False))
 
 result = next((event for event in reversed(events) if event.get("type") == "result"), {})
-final_message = result.get("result") or (texts[-1] if texts else "")
+# Un processo in background che finisce (un dev server chiuso, un subagente) risveglia la sessione,
+# che scrive un altro "result" dopo il report: il messaggio finale è l'unione dei "result" dell'ultimo
+# turno, cioè dopo l'avvio dell'ultimo processo (con followup.md il primo turno resta fuori). Un processo
+# parte con i suoi hook di avvio; una ripresa dallo sfondo ha solo un nuovo "init".
+last_start = max((index for index, event in enumerate(events)
+                  if event.get("subtype") == "hook_started"
+                  and (index == 0 or events[index - 1].get("type") == "result")), default=0)
+turn_results = [event.get("result") for event in events[last_start:]
+                if event.get("type") == "result" and event.get("result")]
+final_message = "\n\n".join(turn_results) or (texts[-1] if texts else "")
 (run / "outputs" / "final-message.md").write_text(final_message + "\n")
 
 TEST_COMMAND = re.compile(r"npm (run )?test|npm t\b|node --test|scripts/run-tests|vitest|pnpm (run )?test")

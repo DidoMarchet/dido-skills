@@ -37,7 +37,7 @@ Di base la board è il GitHub Project collegato al repo. Se il repo ha `docs/pla
 
 Su GitHub lo script non crea campi del Project: Referente, Reparto e Priorità si aggiungono una volta a mano al Project, con lo stesso nome che hanno in `fields` e `priority`.
 
-`check` dice board, colonne, campi e, su GitHub, i tipi delle issue del repo, e se file e token funzionano. Il token di Infinity è la variabile `INFINITY_TOKEN`, nei tre file env del progetto come le altre: così arriva su ogni computer con il repo. Lo script la legge dall'ambiente o, se lì non c'è, da `.env.local`.
+`check` dice board, colonne, campi e, su GitHub, i tipi delle issue del repo, e se file e token funzionano. Il token di Infinity è la variabile `INFINITY_TOKEN`. Lo script la legge dall'ambiente o, se lì non c'è, da `.env.local`.
 
 Con la skill si usano sempre gli stati della tabella qui sotto: è lo script a portarli nella colonna giusta.
 

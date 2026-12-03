@@ -15,3 +15,4 @@ Chi rivede un testo cambia solo la prosa che gli è chiesta, senza fatti nuovi e
 - Codice e nomi nuovi (variabili, funzioni, file, chiavi, variabili d'ambiente) in inglese; commenti, doc e commit in italiano. I nomi che ci sono restano, in qualunque lingua.
 - JavaScript ESM, non TypeScript: `.ts` solo dove lo impone uno strumento. Gli esempi di una skill si riscrivono in JavaScript.
 - Funzioni con le arrow (`const name = (args) => {}`) come predefinito, anche nelle callback; `function` solo se usa `this` o è un generatore. Restano i metodi di classe, quelli abbreviati negli oggetti e il codice che uno strumento genera.
+- Un sito nuovo parte dal proprio starter, mai dallo starter ufficiale di un servizio (un CMS, un framework).

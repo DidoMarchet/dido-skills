@@ -88,7 +88,7 @@ Prima di seguire una skill che non è `dido-*` (database, ORM, container, deploy
 
 ## Configurazione e segreti
 
-- Ogni variabile d'ambiente ha lo stesso nome in tutti i file env (locale, produzione, esempio). Se mancano in produzione, bloccano l'avvio solo quelle che servono a tutta l'app (database, segreto dei token, CORS). Senza quelle di un servizio opzionale (mail, store condiviso, un'API di terzi) l'app parte, il servizio resta spento e il log lo dice.
+- Delle variabili d'ambiente, se mancano in produzione bloccano l'avvio solo quelle che servono a tutta l'app (database, segreto dei token, CORS). Senza quelle di un servizio opzionale (mail, store condiviso, un'API di terzi) l'app parte, il servizio resta spento e il log lo dice.
 - I segreti di configurazione salvati nel database, come la password del server di posta, sono cifrati. L'API dice solo se ci sono (`hasPassword: true`), mai il valore.
 - La configurazione che cambia a runtime si risolve a ogni uso (database, poi env, poi default). Una cache la renderebbe vecchia negli altri processi.
 

@@ -39,7 +39,6 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - **Forma**: arrow function (`function` solo se usa `this` o è un generatore; i metodi negli oggetti e il codice scritto da uno strumento restano come sono), nomi interi che dicono cos'è la cosa, niente `console.log` di debug.
 - **Lint**: i problemi nuovi si correggono, avvisi compresi; quelli che c'erano già restano. Una regola si spegne solo per una riga, con il motivo, o nella config del progetto.
 - **Togli il vecchio**: chi sostituisce X con Y cancella X nella stessa modifica (codice, test, doc, configurazione), senza shim di compatibilità. Niente codice morto.
-- **File env**: tre file nel repo (`.env.example`, `.env.local`, `.env.production`) con i valori veri. Non si tolgono, non si accorpano, nessuna variabile si toglie. Una variabile nuova va in tutti e tre, ed è l'unica riga che cambia (più un commento, se il nome non basta).
 - **Una protezione per problema**: niente controlli doppi "per sicurezza"; si valida al confine e poi ci si fida.
 - **Modifiche minime**: un fix tocca le righe rotte. Niente refactor "già che ci sono".
 - **Commenti** sul perché, non sul cosa.
@@ -70,7 +69,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - **Revisione ricevuta**: si controlla sul codice prima di applicarla; se è sbagliata si risponde con il motivo.
 - **"Analizza il repo"**: più agenti leggono tutto e altri provano a smentire ogni problema. Anche la gravità Bassa (overengineering, codice morto, copie nelle doc). Costa molto: si avvisa prima.
 
-## dido-frontend-nuxt: frontend
+## dido-frontend: frontend
 
 - **Valori**: dal design, misurati e non a memoria, arrotondati a un token o a un multiplo di 5; font a multipli di 2 o 4. Le regole della skill valgono sopra il layout: una differenza dal design dovuta a loro non è un errore.
 - **Design system**: classi e token che ci sono. Token solo per i valori ricorrenti, una scala tipografica sola, colori a scala per famiglia. Font e spazi grandi fluidi tra mobile e desktop, margine laterale fluido.
@@ -82,7 +81,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - **Dati**: il CMS e le API da un composable ciascuno, mai dai componenti. SEO, canonical e hreflang da un composable solo. Lo schema del CMS cambia solo con migration.
 - **Configurazione** divisa per area; nel bundle client solo valori pubblici; si indicizza solo la produzione.
 - **Terze parti**: per tutto il sito un plugin, per una pagina un composable più un componente. Si tolgono cancellando i loro file. Prima di dire cosa fanno, si misurano domini e cookie.
-- **Chiamate a un backend con sessione** (`riferimento/chiamate-al-backend.md`): URL con il prefisso di versione, access token solo in memoria, un refresh alla volta anche tra le schede, cosa fare con 401, 400, 403 e 409.
+- **Chiamate a un backend con sessione** (`riferimento/sessione.md`): URL con il prefisso di versione, access token solo in memoria, un refresh alla volta anche tra le schede, cosa fare con 401, 400, 403 e 409.
 - **Motion** (`riferimento/motion.md`, letto solo quando si tocca qualcosa che si muove): una libreria sola, a componenti, easing e durate dai token, apertura e chiusura nella stessa sequenza, solo `transform` e `opacity`, un solo sistema di scroll, reduced motion sempre rispettato.
 - **Foto**: mai visibili mentre arrivano, mai zoom all'hover.
 - **Accessibilità e SEO**: un `<h1>`, contrasto AA, `:focus-visible`, `alt` giusti, l'esito di un'azione annunciato spostando il focus.

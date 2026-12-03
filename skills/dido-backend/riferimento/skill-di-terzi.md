@@ -26,8 +26,7 @@ Le eccezioni che valgono per ogni stack stanno in `dido-code-style/riferimento/s
 - Nessuna azione sulla piattaforma di deploy (deploy, stop, riavvio) senza conferma, e i token non si stampano.
 - I limiti noti delle immagini e del deploy hanno il loro piano nei limiti noti del progetto: non si propone di cambiarli mentre si lavora su altro.
 
-## File env e doc
+## Doc
 
-- I tre file env stanno nel repo con i valori veri: le regole del tipo "`.env` nel `.gitignore`", "niente segreti in git" o "niente password nelle stringhe di connessione" non valgono per loro.
 - Le doc con uno schema fisso tengono etichette in grassetto e separatori: decisioni (contesto, decisione, perché, conseguenze) e limiti (stato, rischio, mitigazione, fix).
 - Le doc in Markdown non passano da linter di stile o di prosa con correzione automatica.

@@ -27,6 +27,23 @@ git -C "$dest" remote remove origin
       echo "${dir#.}" >> "$dest/.git/info/exclude"
     done
 
+# Una skill rinominata in skills/ ha ancora il nome vecchio nello starter fissato: la copia prende
+# il nome nuovo, nelle cartelle e nelle doc, come farà ai:update nei siti.
+renamed=("dido-frontend-nuxt:dido-frontend")
+for pair in "${renamed[@]}"; do
+  old="${pair%%:*}"; new="${pair#*:}"
+  [ -d "$dest/.agents/skills/$old" ] || continue
+  git -C "$dest" mv ".agents/skills/$old" ".agents/skills/$new"
+  if [ -L "$dest/.claude/skills/$old" ]; then
+    git -C "$dest" rm -q ".claude/skills/$old"
+    ln -s "../../.agents/skills/$new" "$dest/.claude/skills/$new"
+  fi
+  git -C "$dest" grep -l "$old" -- '*.md' ':!.agents' | while read -r file; do
+    sed -i '' "s/$old/$new/g" "$dest/$file"
+    git -C "$dest" add -- "$file"
+  done
+done
+
 for skill_dir in "$dest"/.agents/skills/dido-*; do
   name="$(basename "$skill_dir")"
   if [ "$config" = with_skill ]; then

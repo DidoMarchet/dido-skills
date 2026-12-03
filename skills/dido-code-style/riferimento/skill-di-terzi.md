@@ -1,6 +1,6 @@
 # Skill di terzi: cosa vale qui
 
-Le skill di terzi danno conoscenza (un'API, una diagnosi, un controllo), ma spesso con abitudini di altri progetti. Dove dicono altro valgono le skill `dido-*`, le istruzioni e le convenzioni del progetto e le frasi qui sotto. Sono scritte per argomento, non per skill: valgono anche se una skill cambia nome o viene tolta. Le eccezioni di uno stack stanno nel file `riferimento/skill-di-terzi.md` della sua skill (dido-frontend-nuxt, dido-backend).
+Le skill di terzi danno conoscenza (un'API, una diagnosi, un controllo), ma spesso con abitudini di altri progetti. Dove dicono altro valgono le skill `dido-*`, le istruzioni e le convenzioni del progetto e le frasi qui sotto. Sono scritte per argomento, non per skill: valgono anche se una skill cambia nome o viene tolta. Le eccezioni di uno stack stanno nel file `riferimento/skill-di-terzi.md` della sua skill (dido-frontend, dido-backend).
 
 ## Esempi
 

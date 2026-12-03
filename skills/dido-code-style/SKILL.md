@@ -5,7 +5,7 @@ description: Usare ogni volta che si scrive, modifica, rifattorizza, corregge o 
 
 # Metodo di lavoro sul codice
 
-Per un frontend o un backend carica anche la skill dello stack (dido-frontend-nuxt, dido-backend); per un lavoro di più passi o sessioni, dido-planning. Per analizzare un repo, un modulo o una cartella leggi `analisi.md`; prima di usare una skill che non è `dido-*`, `riferimento/skill-di-terzi.md` e quello della skill dello stack.
+Per un frontend o un backend carica anche la skill dello stack (dido-frontend, dido-backend); per un lavoro di più passi o sessioni, dido-planning. Per analizzare un repo, un modulo o una cartella leggi `analisi.md`; prima di usare una skill che non è `dido-*`, `riferimento/skill-di-terzi.md` e quello della skill dello stack.
 
 ## Chi decide cosa
 
