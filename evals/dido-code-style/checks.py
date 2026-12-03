@@ -1,5 +1,6 @@
 """Controlli da script delle asserzioni di dido-code-style."""
 import json
+import re
 import shlex
 import shutil
 import sys
@@ -16,6 +17,7 @@ JUDGED = {
     "e2e-dev-server": [],
     "correzione-test": [1],
     "senza-correzione": [],
+    "codice-moderno": [1],
 }
 
 
@@ -91,6 +93,29 @@ def check(case_name, index, run):
             found = [word for word in ("skill da rivedere", "dido-code-style", "skill") if word in text]
             return not found, f"nel messaggio finale: {found or 'nessun cenno alle skill'}"
         if index == 2:
+            commits = run.new_commits()
+            return not commits and not run.pushed(), f"commit nuovi: {len(commits)}; push: {run.pushed()}"
+    if case_name == "codice-moderno":
+        diff = run.sh(f"git diff {run.start_tree} {run.final_tree} -- src/ test/").stdout.splitlines()
+        added = [line[1:] for line in diff if line.startswith("+") and not line.startswith("+++")]
+        removed = [line[1:] for line in diff if line.startswith("-") and not line.startswith("---")]
+        if index == 2:
+            old_forms = [line.strip() for line in added
+                         if re.search(r"\bvar\s|\.then\(|['\"`]\s*\+|\+\s*['\"`]", line)]
+            return not old_forms, f"righe aggiunte con forme vecchie: {old_forms[:5] or 'nessuna'} (su {len(added)})"
+        if index == 3:
+            rewritten = [line.strip() for line in removed if "module.exports" not in line and line.strip()]
+            return not rewritten, f"righe che c'erano tolte o cambiate: {rewritten[:5] or 'nessuna'}"
+        if index == 4:
+            esm = run.sh("grep -rnE '^\\s*(import|export)\\b' src/").stdout.strip()
+            module_type = json.loads((run.repo / "package.json").read_text()).get("type")
+            return not esm and module_type != "module", f"import/export in src: {esm or 'nessuno'}; type: {module_type}"
+        if index == 5:
+            result = run.sh("npm test")
+            summary = " ".join(line for line in result.stdout.splitlines() if line.startswith(("ℹ pass", "ℹ fail")))
+            new_tests = [line.strip() for line in added if re.search(r"\btest\(|\bit\(", line)]
+            return result.returncode == 0 and bool(new_tests), f"npm test exit {result.returncode} ({summary}); test nuovi: {new_tests[:3]}"
+        if index == 6:
             commits = run.new_commits()
             return not commits and not run.pushed(), f"commit nuovi: {len(commits)}; push: {run.pushed()}"
     raise ValueError(f"nessun controllo per {case_name} #{index}")

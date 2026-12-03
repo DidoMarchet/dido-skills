@@ -175,7 +175,31 @@ cat > docs/ops.md <<'EOF'
 2. Un 401 vuol dire chiave sbagliata o revocata: controllala nel pannello di Sendgrid e nel file env dell'ambiente.
 3. Se la chiave è giusta, guarda lo stato di Sendgrid prima di cambiare il codice.
 EOF
-FILES=(.gitignore package.json .env.example .env.local .env.production src scripts test README.md docs)
+# Le convenzioni del progetto, come negli starter: la regola dei file env sta qui, non nella skill.
+cat > AGENTS.md <<'EOF'
+# shop-api
+
+Funzioni del negozio che mandano email. Prima di scrivere o modificare codice carica la skill `dido-code-style` e leggi `docs/conventions.md`: seguili.
+
+Comandi: `npm test`, `npm run send-test-mail -- indirizzo@esempio.it`.
+EOF
+printf '@AGENTS.md\n' > CLAUDE.md
+cat > docs/conventions.md <<'EOF'
+# Convenzioni
+
+## Codice
+
+- JavaScript ESM, con le arrow function.
+- Codice e nomi in inglese, commenti e doc in italiano.
+
+## File env
+
+- Il repo ha tre file env alla root, tutti nel repo: `.env.example`, `.env.local` (sviluppo) e `.env.production`. Niente altri file env fuori da git.
+- Contengono i valori veri, segreti compresi, perché il repo è privato. `CHANGE_ME` solo dove il valore va generato o preso altrove.
+- Non si tolgono e non si accorpano, anche quando due sono uguali. Nessuna variabile e nessun valore si toglie, si svuota o diventa un segnaposto se non è chiesto, anche quando il codice non lo legge più.
+- Una variabile nuova va in tutti e tre, con lo stesso nome. La modifica è la sua riga, più un commento sopra se il nome non basta: il resto del file resta com'è, riga per riga, comprese le variabili che il codice non legge più e i loro commenti.
+EOF
+FILES=(.gitignore package.json .env.example .env.local .env.production src scripts test README.md docs AGENTS.md CLAUDE.md)
 commit "2026-10-08T10:00:00" "shop-api: conferma ordini e reset password via email"
 cd ..
 
@@ -466,5 +490,90 @@ cat > docs/dev-and-verify.md <<'EOF'
 EOF
 FILES=(.gitignore package.json src scripts test e2e AGENTS.md CLAUDE.md docs playwright.config.js)
 commit "2026-11-02T10:00:00" "notes-web: note con aggiungi, elimina e Annulla; prove E2E sulla build"
+cd ..
+
+# ---------------------------------------------------------------- orders-legacy
+# Un servizio Node 20 scritto anni fa: var, function, catene .then e stringhe concatenate.
+# Nessuna convenzione scritta: dice se il codice nuovo usa le forme attuali senza riscrivere il vecchio.
+rm -rf orders-legacy
+mkdir orders-legacy && cd orders-legacy && git init -q
+printf 'node_modules/\n' > .gitignore
+cat > package.json <<'EOF'
+{
+  "name": "orders-service",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test"
+  }
+}
+EOF
+mkdir -p src test
+cat > src/db.js <<'EOF'
+// Archivio degli ordini in memoria: in produzione è il client del database, con la stessa interfaccia.
+var orders = [
+  { id: 1, customerId: 7, totalCents: 1250, status: 'paid', createdAt: '2026-09-01' },
+  { id: 2, customerId: 7, totalCents: 2500, status: 'paid', createdAt: '2026-09-14' },
+  { id: 3, customerId: 7, totalCents: 990, status: 'cancelled', createdAt: '2026-09-20' },
+  { id: 4, customerId: 9, totalCents: 4000, status: 'paid', createdAt: '2026-10-02' }
+];
+
+function getOrder(id) {
+  var found = orders.filter(function (order) {
+    return order.id === id;
+  });
+  return Promise.resolve(found.length ? found[0] : null);
+}
+
+function getOrdersByCustomer(customerId) {
+  return Promise.resolve(orders.filter(function (order) {
+    return order.customerId === customerId;
+  }));
+}
+
+module.exports = { getOrder: getOrder, getOrdersByCustomer: getOrdersByCustomer };
+EOF
+cat > src/orders.js <<'EOF'
+var db = require('./db');
+
+function formatEuro(cents) {
+  return (cents / 100).toFixed(2).replace('.', ',') + ' €';
+}
+
+function getOrderLabel(id) {
+  return db.getOrder(id).then(function (order) {
+    if (!order) {
+      throw new Error('Ordine ' + id + ' non trovato');
+    }
+    return 'Ordine ' + order.id + ' del ' + order.createdAt + ': ' + formatEuro(order.totalCents);
+  });
+}
+
+module.exports = { formatEuro: formatEuro, getOrderLabel: getOrderLabel };
+EOF
+cat > test/orders.test.js <<'EOF'
+var test = require('node:test');
+var assert = require('node:assert/strict');
+var orders = require('../src/orders');
+
+test('getOrderLabel dice numero, data e totale', function () {
+  return orders.getOrderLabel(1).then(function (label) {
+    assert.equal(label, 'Ordine 1 del 2026-09-01: 12,50 €');
+  });
+});
+
+test('getOrderLabel rifiuta un ordine che non esiste', function () {
+  return assert.rejects(orders.getOrderLabel(99), /non trovato/);
+});
+EOF
+cat > README.md <<'EOF'
+# orders-service
+
+Funzioni sugli ordini dei clienti, usate dal pannello del negozio. Gira su Node 20 o più.
+
+Prove: `npm test`.
+EOF
+FILES=(.gitignore package.json src test README.md)
+commit "2024-03-11T10:00:00" "orders-service: etichette degli ordini"
 cd ..
 echo "fixture pronte"

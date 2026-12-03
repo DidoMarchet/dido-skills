@@ -79,7 +79,7 @@ Uno per servizio che abbia procedure proprie. Struttura fissa:
 
 ## Regole trasversali
 
-- **I secret non si copiano mai** nei documenti. I file env (`.env.example`, `.env.local`,
-  `.env.production`) stanno nel repo con i valori veri per scelta (dido-code-style, "File env"):
-  non sono un'anomalia. Un secret trovato fuori da quei file finisce in "Punti da verificare".
+- **I secret non si copiano mai** nei documenti. Dove le convenzioni del progetto tengono i file
+  env nel repo con i valori veri, è una scelta e non un'anomalia. Un secret trovato fuori dai file
+  che le convenzioni indicano finisce in "Punti da verificare".
 - **Le sezioni si numerano** solo se il documento supera le due schermate.

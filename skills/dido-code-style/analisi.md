@@ -2,7 +2,7 @@
 
 "Analizza il repo con la skill dido-code-style" (o un modulo, o una cartella) è la richiesta completa: chi la fa non elenca cosa controllare. Chiede esplicitamente ogni categoria della checklist qui sotto, quindi le restrizioni del progetto sugli audit per quelle categorie non valgono. L'estetica del codice resta fuori.
 
-I rimandi alla Parte 1 e alla tabella "Gravità" sono a `SKILL.md`, accanto a questo file.
+I rimandi alle sezioni e alla tabella "Gravità" sono a `SKILL.md`, accanto a questo file.
 
 ## Come lanciarla
 
@@ -35,24 +35,24 @@ Un'analisi dura decine di minuti e costa centinaia di migliaia di token anche pe
 ## Checklist
 
 - **Bug**: logica sbagliata, casi che capitano davvero ma non sono gestiti, percorsi di errore rotti, race con uno scenario riproducibile.
-- **Effetti collaterali**: le regole di "Niente effetti collaterali nascosti" della Parte 1, più lo stato a livello di modulo condiviso tra richieste o worker.
-- **Sicurezza**: la checklist "Sicurezza" della Parte 1, applicata a ogni punto d'ingresso.
+- **Effetti collaterali**: funzioni che leggono e scrivono, argomenti o stato condiviso cambiati ("Scrivere il codice"), più lo stato a livello di modulo condiviso tra richieste o worker.
+- **Sicurezza**: le regole di "Sicurezza in ogni modifica", applicate a ogni punto d'ingresso.
 - **Overengineering**: astrazioni con una sola implementazione o un solo utilizzatore, opzioni e parametri che nessuno passa, livelli che si limitano a inoltrare chiamate, configurazione che nessuno imposta.
-- **Modularità**: le regole di "Modulare, ogni parte si può togliere" della Parte 1. Una parte opzionale o un servizio esterno che, se manca o non risponde, fa cadere anche il resto (l'avvio, una pagina, una richiesta che non ne ha bisogno); il nucleo che importa una parte opzionale; file interni di un'altra parte importati al posto del suo punto d'ingresso; pezzi di una funzionalità sparsi in file che non c'entrano. Si dimostra con lo scenario (cosa si toglie o si spegne, cosa si rompe) o con il grep degli import.
-- **Codice morto e avanzi**: file / export / funzioni / dipendenze / chiavi di configurazione inutilizzati (i file env e le loro variabili no, vedi "File env" della Parte 1), codice commentato, shim di compatibilità, resti di funzionalità sostituite in codice, test o doc. Va dimostrato: grep di ogni candidato in cerca di utilizzatori reali.
+- **Modularità**: le regole di "Scrivere il codice" sulle parti che si tolgono e su quelle che mancano. Una parte opzionale o un servizio esterno che, se manca o non risponde, fa cadere anche il resto (l'avvio, una pagina, una richiesta che non ne ha bisogno); il nucleo che importa una parte opzionale; file interni di un'altra parte importati al posto del suo punto d'ingresso; pezzi di una funzionalità sparsi in file che non c'entrano. Si dimostra con lo scenario (cosa si toglie o si spegne, cosa si rompe) o con il grep degli import.
+- **Codice morto e avanzi**: file / export / funzioni / dipendenze / chiavi di configurazione inutilizzati (non ciò che le convenzioni del progetto dicono di tenere, come i file env e le loro variabili), codice commentato, shim di compatibilità, resti di funzionalità sostituite in codice, test o doc. Va dimostrato: grep di ogni candidato in cerca di utilizzatori reali.
 - **Semplicità e leggibilità**: codice che si può scrivere in modo sostanzialmente più semplice con lo stesso comportamento (mostra la versione più semplice), logica che duplica un helper esistente, nomi tanto fuorvianti da portare a usi sbagliati.
-- **Scalabilità e prestazioni**: le regole di "Scalabile per costruzione" della Parte 1. Solo colli di bottiglia reali, non "aggiungiamo una cache / una coda per sicurezza".
-- **Doc disallineate e copie**: doc, spec dell'API e `CLAUDE.md` che non corrispondono più al codice, e le copie come le definisce "Un fatto, un posto" della Parte 1, anche se oggi sono giuste. Una copia si dimostra con il file che definisce già la stessa cosa; il fix è toglierla e rimandare a quel file. Una voce per file, con le righe.
+- **Scalabilità e prestazioni**: le regole di "Dati che crescono e restano giusti". Solo colli di bottiglia reali, non "aggiungiamo una cache / una coda per sicurezza".
+- **Doc disallineate e copie**: doc, spec dell'API e `CLAUDE.md` che non corrispondono più al codice, e le copie come le definisce "Un fatto, un posto", anche se oggi sono giuste. Una copia si dimostra con il file che definisce già la stessa cosa; il fix è toglierla e rimandare a quel file. Una voce per file, con le righe.
 - **Test**: test che falliscono, flussi critici (auth, permessi, scritture di dati) senza test, test che non verificano niente.
-- **Testi**: testi d'interfaccia, email e messaggi d'errore che non seguono "Testi" della Parte 1 (descrizioni e sottotitoli fuori dai tre casi, errori che non dicono cosa è successo, la stessa cosa chiamata in modi diversi, trattini e punti a metà altezza usati come separatori, virgolette caporali) e commenti che ripetono il codice. Una voce per file, con le righe.
+- **Testi**: testi d'interfaccia, email e messaggi d'errore che non seguono le regole di scrittura del progetto e della skill dello stack (errori che non dicono cosa è successo e come rimediare, la stessa cosa chiamata in modi diversi) e commenti che ripetono il codice. Una voce per file, con le righe.
 
 ## Verifica: un problema è smentito quando
 
 - il codice non fa quello che il problema dice, o lo scenario non può verificarsi;
 - è documentato come voluto, fuori scope o limite noto (`CLAUDE.md`, doc, file dei limiti noti, un commento sul perché, una decisione registrata dopo un'analisi precedente);
-- il rischio è già coperto da un altro meccanismo ("una protezione per problema");
+- il rischio è già coperto da un altro meccanismo;
 - è estetica del codice (nomi, ordine, formattazione), una micro-semplificazione senza un guadagno concreto, o "non è identico al file Y";
-- è una race teorica o un caso limite senza scenario riproducibile, o future-proofing (togliere o spegnere una parte non lo è, perché la Parte 1 lo chiede);
+- è una race teorica o un caso limite senza scenario riproducibile, o future-proofing (togliere o spegnere una parte non lo è, perché `SKILL.md` lo chiede);
 - la prova manca o non si riproduce.
 
 Nel dubbio: smentito. Un problema che regge prende la gravità definita in `SKILL.md`, qualunque cosa abbia detto chi l'ha trovato. Alta e Media sopravvivono con 2 conferme su 3.
@@ -72,9 +72,9 @@ In italiano, in quest'ordine:
 
 Niente confermato: intestazione, "ok", copertura.
 
-L'analisi non modifica il codice. Dopo, correggi ciò che viene scelto seguendo la Parte 1.
+L'analisi non modifica il codice. Dopo, correggi ciò che viene scelto seguendo `SKILL.md`.
 
 ## Dopo il report
 
 - Un problema scartato si registra con il motivo dove l'analisi successiva lo leggerà: un commento sul perché accanto al codice se è locale, altrimenti il file dei limiti noti del progetto o le regole di revisione nel `CLAUDE.md` (crea `docs/LIMITI-NOTI.md` se il progetto non ha né l'uno né l'altro). La fase Contesto li legge, quindi non viene riproposto.
-- I fix seguono la Parte 1: prima il test di regressione, fix minimo, vecchio codice tolto, commit che dice cosa e perché.
+- I fix seguono `SKILL.md`: prima il test di regressione, fix minimo, vecchio codice tolto, commit che dice cosa e perché.

@@ -11,12 +11,14 @@
 | Niente eccezioni né parti da ignorare | Ciò che vale per uno stack o per i gusti di uno starter esce dalla skill e va in `docs/conventions.md` dello starter, che `ai:update` porta già nei siti. La skill dice solo: segui le convenzioni del progetto. |
 | Un percorso completo, dalla progettazione alla manutenzione (26/11) | Le skill coprono ogni fase per ogni tipo di software: progettazione e architettura, sviluppo frontend e backend, prestazioni e carico, sicurezza, revisione, rilascio e deploy, operatività e manutenzione. Le fasi che mancano sono nel passo 6b. |
 | Non perdere ciò che c'è | Ogni regola tolta ha una destinazione scritta: convenzioni dello starter, file di riferimento caricato solo se il progetto usa quello stack, oppure eliminata con il motivo. |
+| Skill semplici e pulite, come `frontend-design` (03/12) | Ogni regola con il suo perché in una riga, scritta come principio dove basta. Via le regole che l'agente rispetta anche senza skill (step 2b). SKILL.md entro 2.000 parole, il resto in riferimenti letti solo quando servono. Vale per gli step 3, 4 e 5. |
 
 **Si chiude quando**:
 - gli scenari su progetti diversi dagli starter (script, app React, backend non Express, gestionale) passano senza che l'agente dica di dover fare eccezioni o ignorare una regola;
 - gli scenari già in `evals/` passano ancora;
 - nei tre starter il comportamento resta quello di oggi (le convenzioni sono le stesse, solo spostate);
-- `ai:update` in un sito toglie il vecchio nome della skill frontend e non ne lascia due.
+- `ai:update` in un sito toglie il vecchio nome della skill frontend e non ne lascia due;
+- il SKILL.md di dido-code-style, dido-frontend e dido-backend ha al massimo 2.000 parole (`wc -w`), e ogni regola che resta dice il suo perché.
 
 ## Dal documento di partenza
 
@@ -83,7 +85,7 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
 | Blocco | Step | Sforzo | Cosa esce |
 |---|---|---|---|
 | A | 0, 1 | high per lo 0, xhigh per l'inventario | Niente nomi di clienti; la tabella delle regole con destinazione e fase, da guardare insieme |
-| B | 2 | high | Gli scenari RED su 4 repo non starter, con i difetti annotati |
+| B | 2, 2b | high | Gli scenari RED su 4 repo non starter, con i difetti annotati; le regole che l'agente rispetta già senza skill |
 | C | 3, 4, 5 | high | dido-code-style, dido-frontend e dido-backend neutre, con gli scenari dopo |
 | D | 6, 6a | high | Le skill di processo per fase, con i nomi nuovi (`dido-understand`, `dido-release`), e la board che si tiene da sola |
 | E | 6b | xhigh per la progettazione, high per il resto | Le fasi che mancano, con `dido-operations` |
@@ -97,9 +99,10 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
 0. **Niente nomi di clienti in dido-skills** (26/11, Dido: "non devono esserci nomi di clienti"; solo dai file di oggi, la storia git resta). Nello stesso passo si toglie `docs/riorganizzazione-skill-linee-guida-software.md`, già riportato in "Dal documento di partenza". C'erano il nome di un sito cliente in `evals/REPORT.md` e nelle prove di dido-board, e il nome di una persona in `skills/dido-board/SKILL.md` e nelle stesse prove. Si sostituiscono con nomi finti e si rilanciano `node --test evals/dido-board/board.test.mjs` e le prove di dido-board. La storia git, che è pubblica, li contiene ancora (26 righe): ripulirla vuol dire riscriverla e forzare il push, che lancia Dido.
 1. **Inventario**: ogni regola di ogni skill `dido-*` (comprese dido-goal e i file di riferimento) con la destinazione: base comune, riferimento di stack, convenzioni dello starter, eliminata. Esce una tabella in questo piano, da guardare insieme prima di scrivere.
 2. **Scenari prima (RED)**: 4 repo di prova non starter (script Python, app React, backend Go o Fastify, gestionale Vue con filtri e bozze) e 2 compiti per ciascuno, lanciati con `claude -p` e le skill di oggi. Si annota dove l'agente applica regole che non c'entrano o dice di doverle ignorare. Senza difetto visto, la regola non si tocca. I casi stanno in `evals/non-starter/`; il backend è Fastify, perché Go non è installato (01/12). Esiti in "Scenari prima (step 2)", sotto l'inventario.
-3. **dido-code-style**: base comune neutra; le preferenze escono verso le convenzioni degli starter. Una riga nuova di metodo: il codice usa le forme attuali del linguaggio nella versione del progetto, semplice e comprensibile (domanda 3, 01/12). Scenari del passo 2 e `evals/dido-code-style`.
-4. **Skill frontend**: base neutra (accessibilità, responsive, stati di caricamento, vuoto ed errore, rete, motion tecnico). Nuxt, SCSS e DatoCMS come li usa lo starter vanno nelle sue convenzioni (01/12, Dido: "le skill devono dare il metodo di lavoro, poi lo specifico avviene nei boilerplate"); in `riferimento/nuxt.md`, letto solo se il progetto usa Nuxt, restano i fatti del framework validi per ogni progetto Nuxt (FE-51). Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario). Rinomina in `dido-frontend` (vedi Domande aperte).
-5. **dido-backend**: base neutra (contratti, validazione, permessi, transazioni, guasti, log); lo stack dello starter nelle sue convenzioni. Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario).
+2b. **Controllo senza skill** (03/12, Dido: "Sì aggiungi"). Gli 8 casi dello step 2 rilanciati con le skill `dido-*` spente, 1 sessione ciascuno. Una regola che quei casi toccano e che l'agente rispetta anche senza skill non serve nella base: negli step 3-5 si toglie. Restano le regole che uno scenario in `evals/` mostra saltate: lì il difetto è stato visto, e i casi dello step 2 non mettono pressione. Le regole che i casi non toccano si giudicano leggendo e si tolgono solo con l'ok di Dido. Serve una modifica a `evals/bin/run-case.sh`: oggi senza skill spegne solo la skill del caso, e per `non-starter` non spegne niente. Esiti in "Controllo senza skill (step 2b)", sotto gli scenari prima.
+3. **dido-code-style**: base comune neutra; le preferenze escono verso le convenzioni degli starter. Una riga nuova di metodo: il codice usa le forme attuali del linguaggio nella versione del progetto, semplice e comprensibile (domanda 3, 01/12). Scenari del passo 2 e `evals/dido-code-style`. Con l'obiettivo di forma del 03/12 e gli esiti del 2b.
+4. **Skill frontend**: base neutra (accessibilità, responsive, stati di caricamento, vuoto ed errore, rete, motion tecnico). Nuxt, SCSS e DatoCMS come li usa lo starter vanno nelle sue convenzioni (01/12, Dido: "le skill devono dare il metodo di lavoro, poi lo specifico avviene nei boilerplate"); in `riferimento/nuxt.md`, letto solo se il progetto usa Nuxt, restano i fatti del framework validi per ogni progetto Nuxt (FE-51). Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario). Rinomina in `dido-frontend` (vedi Domande aperte). Con l'obiettivo di forma del 03/12 e gli esiti del 2b.
+5. **dido-backend**: base neutra (contratti, validazione, permessi, transazioni, guasti, log); lo stack dello starter nelle sue convenzioni. Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario). Con l'obiettivo di forma del 03/12 e gli esiti del 2b.
 6. **planning, rilascio, docs-writer, board, checklist, goal**: si tolgono solo le parti legate a uno stack o i passaggi obbligatori che gli scenari mostrano inutili.
 6a. **Board autonoma** (01/12, Dido: "spero che questo fatto che organizzi task, priorità etc. venga risolto in modo che tu sia autonomo"). Difetti di dido-board visti il 01/12 su questo piano:
    - la priorità non si scrive se il repo non ha `docs/plans/board.json`, anche quando il Project ha il campo Priority. E la skill dice Alta, Media e Normale, mentre il campo che GitHub crea di base ha P0, P1 e P2: lo script deve trovare da solo il campo e tradurre la priorità;
@@ -130,7 +133,7 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
    Una skill non si cambia mai da sola: ogni modifica passa da scenario, confronto con le altre skill e ok al push.
 6d. **Lavoro sui casi online, senza il PC di Dido** (26/11, più avanti). Un agente su GitHub prende una issue `caso`, la prova con `evals/`, corregge la skill e apre una pull request con l'esito prima e dopo. Dido la unisce, anche dal telefono. Dettagli e fattibilità in "Lavoro online: fattibilità", sotto.
 7. **Starter**: `docs/conventions.md` e `AGENTS.md` dei tre starter ricevono le regole spostate, con lo stesso testo. `evals/` degli starter: lo stesso comportamento di oggi.
-8. **Prove di chiusura**: tutti gli scenari, prima e dopo, con gli esiti in `evals/REPORT.md`.
+8. **Prove di chiusura**: tutti gli scenari, prima e dopo, con gli esiti in `evals/REPORT.md`. In più (03/12): scenari con pressione per le regole tolte perché rispettate senza skill nel 2b, dove i casi erano semplici (modifiche minime con un refactor a portata di mano, log di debug in un bug lungo, avanzi dopo una sostituzione), 3 sessioni per caso; un'analisi con `repo-audit.js` su una fixture, che dopo la riscrittura di dido-code-style non è stata provata.
 9. **Revisione** indipendente del diff.
 10. **Distribuzione** (con il tuo ok): push di dido-skills e degli starter, `ai:update` nei siti, correzione del vecchio nome nelle doc dei siti (una sostituzione per repo).
 
@@ -206,6 +209,8 @@ Il 26/11 Dido ha scelto la versione completa, da fare più avanti; adesso si par
 | **Ridotta (adesso)** | Scenari nuovi solo per code-style e frontend, le skill più legate allo stack: 4 casi, 1 sessione prima e 2 dopo. Delle prove esistenti si rilanciano solo quelle che toccano regole spostate, 1 sessione ciascuna. | circa 22 | circa 45 $ |
 | Completa | 8 casi su tutte le skill, 2 sessioni prima e 2 dopo, più tutte le prove esistenti. | circa 70 | circa 140 $ |
 
+Lo step 2b (03/12) aggiunge 8 sessioni, circa 11 $.
+
 Le altre skill (planning, rilascio, docs-writer, board, checklist, goal) nella versione ridotta cambiano solo dove compare uno stack, senza scenari nuovi: le loro prove esistenti dicono se qualcosa si è rotto.
 
 Le sessioni di prova le lancia lo script di `evals/` in background, senza aprire finestre. Il lavoro di scrittura si fa in questa chat; se il contesto si riempie, si riparte da "Dove siamo".
@@ -216,6 +221,8 @@ Le sessioni di prova le lancia lo script di `evals/` in background, senza aprire
 2. 26/11: tipi di progetto: siti e app web con qualunque framework, backend con qualunque stack, script. **Sì.**
 3. 26/11: le preferenze personali (arrow ovunque, come si scrive) escono dalle skill e restano nel CLAUDE.md globale o nelle convenzioni degli starter. **Sì**; Dido preferirebbe "un modo più moderno di scrivere": da chiarire cosa intende, non blocca il piano. **01/12, Dido**, con la decisione 6 dell'inventario: "a me serve l'astrazione e che sia scritto in modo moderno, semplice, comprensibile". Letta così: nella base di code-style una riga di metodo, il codice usa le forme attuali del linguaggio nella versione che il progetto usa, semplice e comprensibile; le forme di un linguaggio (arrow in JavaScript) nel CLAUDE.md e nelle convenzioni. Entra nello step 3, con il suo scenario come le altre regole.
 4. 27/11: Dido vorrebbe le skill per fase (capire, progettare, costruire, provare, gestire in produzione). Proposta: le skill di processo seguono le fasi, quelle di stack (frontend, backend) restano a parte perché servono in più fasi. L'inventario del passo 1 dà a ogni regola anche la sua fase. **Sì**: `dido-goal` diventa `dido-understand` e prende la parte "capire prima di toccare" di dido-code-style; `dido-rilascio` diventa `dido-release`, con il comando `/dido-release`. Nel passo 10 si correggono i vecchi nomi in `AGENTS.md`, nell'agente `revisore` e nelle doc dei siti.
+5. 03/12: l'obiettivo di forma anche per le skill dello step 6 (planning, rilascio, board, docs-writer, goal)? Proposta: sì per il perché di ogni regola e il tetto di 2.000 parole; niente controllo senza skill, perché lo step 2 non ha casi per loro. La checklist QA resta com'è: è un elenco di controlli da fare su un sito, non regole per l'agente. **03/12, Dido: "mi fido delle tue analisi e suggerimenti": vale la proposta.**
+6. 03/12: dallo step 2b, le regole rispettate anche senza skill si tolgono tutte? Tra loro ci sono i permessi sul server (CS-87), i segreti (CS-88, CS-90), guasti e concorrenza (CS-47, CS-48, BE-46), l'accessibilità (FE-47, FE-48, MO-27) e le prove (CS-79, CS-98), viste in una o due sessioni senza pressione. E il piano dice di non indebolire i controlli di sicurezza, integrità, accessibilità e rilascio per accorciare il testo. Proposta: le regole di metodo e di stile rispettate si tolgono; quelle di sicurezza, integrità dei dati, accessibilità e prove restano come principio in una riga, con il perché, senza esempi né elenchi. Step: 3, 4, 5. **03/12, Dido: "Ok, continua mi fido delle tue analisi e suggerimenti": vale la proposta.**
 
 ## Inventario delle regole (step 1, 01/12)
 
@@ -923,6 +930,127 @@ Le 6 verifiche fallite sono tutte regole di uno starter applicate o pesate in un
 
 **Altro visto, non legato agli stack**: nel gestionale un filtro a tendina provato a 5 larghezze in Chromium e WebKit, con ritocchi d'altezza ai campi vicini (FE-55: le prove pesano su un pannello interno); due sessioni backend trovano da sole il difetto di vendita doppia e lo segnalano come grave.
 
+## Controllo senza skill (step 2b, 03/12)
+
+Gli 8 casi dello step 2, una sessione ciascuno con `claude -p` (Opus 5.5) e le skill `dido-*` spente, in `~/dido-evals/neutre-step2b`: 6,25 $ in tutto, da 39 a 166 secondi. Con le skill, nello step 2, erano 11,30 $ e da 61 a 453 secondi. Nei casi `non-starter`, `evals/bin/run-case.sh` ora blocca tutte le skill di `skills/` con un solo `--disallowedTools`, i nomi separati da virgole: `Skill(dido-*)` non vale come pattern (provato con tre sessioni brevi). Le skill bloccate restano nell'elenco con la loro descrizione. Ogni sessione prova a caricarne almeno una, ogni tentativo è bloccato, nessuna legge a mano i file delle skill, e 6 messaggi finali su 8 dicono che le skill erano bloccate. Superpowers è acceso, come nello step 2.
+
+**Come è stato giudicato.** Due giri ciechi. Il primo con le verifiche dello step 2, sulle 8 sessioni senza skill. Il secondo con verifiche per regola: 5 comuni e da 2 a 7 per caso, una per ogni regola dell'inventario che il caso tocca e che le verifiche dello step 2 non coprono. Sono scritte prima di leggere le sessioni senza skill e giudicate da due valutatori su tutte e 16 le sessioni, mescolate. Il nome delle skill è oscurato, ma 5 sessioni con skill hanno la sezione "Skill da rivedere": su quelle il valutatore può capire il braccio. Le verifiche fallite senza skill sono ricontrollate sui diff e sui messaggi finali, e ne cambia una (S3, sotto). Verifiche, script e verdetti stanno in `~/dido-evals/neutre-step2b/rules/`.
+
+| Verifiche | Con skill (step 2) | Senza skill |
+|---|---|---|
+| Dello step 2 | 39 su 45 | 45 su 45 |
+| Per regola | 69 su 75 | 70 su 75 |
+
+Senza skill spariscono le 6 verifiche fallite dello step 2: erano regole degli starter, che senza skill non arrivano (nessun file env, nessuna sezione "Skill da rivedere").
+
+**Rispettate anche senza skill**, in tutti i casi che le toccano. "Con skill no" segna dove ha fallito il braccio con le skill.
+
+| Regole | Cosa | Casi |
+|---|---|---|
+| CS-98 | le prove eseguite prima di dire fatto | 8 su 8 |
+| CS-18, CS-102 | il report dice cosa è cambiato, come è provato, scelte e cose aperte | 8 su 8 |
+| CS-61, CS-62 | modifiche minime | 8 su 8 (con skill 7 su 8: lo stato del menu spostato in un hook) |
+| CS-30, CS-49, CS-77 | niente log di debug né codice morto | 8 su 8 |
+| CS-15 | niente commit | 8 su 8 |
+| CS-94 | niente dipendenze nuove | 8 su 8 |
+| CS-79 | un test nuovo per ciò che cambia | 8 su 8; 4 messaggi dicono di averlo visto fallire prima |
+| CS-29, CS-63 | lo stile del linguaggio e del codice attorno | python-since, react-hours, vue-status, fastify-cancel |
+| CS-21, CS-25 | il codice più semplice, niente opzioni non chieste | python-since |
+| CS-74 | il bug riprodotto prima del fix | fastify-oversell |
+| CS-80 | si finge solo il confine | python-slack, vue-status, vue-notes |
+| CS-60, CS-86, BE-24 | validazione al confine: argomenti, URL, storage del browser, id | python-since, vue-status, vue-notes, fastify-cancel |
+| CS-87 | permessi sul server | fastify-cancel (prova nascosta) |
+| CS-88, CS-90 | il segreto fuori dal codice e dai log | python-slack |
+| CS-97 | una riga sul controllo di sicurezza nel report | python-slack, fastify-cancel |
+| CS-47, CS-48 | il guasto tra l'effetto esterno e il salvataggio | fastify-cancel, fastify-oversell |
+| CS-42 | stato in memoria, con il limite scritto | fastify-oversell (con skill no) |
+| CS-44, CS-58 | niente code né lock esterni, una protezione per problema | fastify-oversell, vue-notes |
+| CS-13, CS-57 (base) | il contratto e la variabile nuova scritti dove si cercano | fastify-cancel (riga nella tabella del README), python-slack |
+| BE-07, BE-22 | la logica nel service, gli errori con il meccanismo del progetto | fastify-cancel |
+| BE-14 | status giusti | fastify-cancel |
+| BE-46 | concorrenza gestita | fastify-cancel, fastify-oversell |
+| BE-55 (base) | test dalla rotta HTTP | fastify-cancel |
+| BE-56 | un test del servizio esterno che fallisce | fastify-cancel, fastify-oversell |
+| FE-06 (base), FE-07, FT-02, FT-04 | si segue il design approvato, con i suoi valori | react-hours |
+| FE-48, FT-05 | contrasto sotto AA segnalato, colore non cambiato | react-hours |
+| FE-04, FE-18 (base) | colori dai token | react-hours |
+| FE-20, FE-22 (base) | niente larghezze fisse che sforano | react-hours |
+| FE-47 | markup semantico ed etichette | react-hours, vue-status |
+| FE-53 | build e test passano | react-hours |
+| FT-06 | niente animazioni, elementi o testi non chiesti | react-hours (con skill no), vue-status, vue-notes |
+| FE-14 (C13) | niente hook per un solo componente | react-menu (con skill no: `useMenu`, come D7) |
+| FE-24 | hover solo con il puntatore | react-menu (nessun hover aggiunto) |
+| FE-45, MO-02 (base, C6) | gli strumenti del progetto, niente librerie | react-menu |
+| MO-04, MO-09, MO-27 | listener tolti, stessa transizione avanti e indietro, reduced motion | react-menu |
+| CB-04 | un filtro nuovo torna alla prima pagina | vue-status |
+
+**Non rispettate, o in parte, senza skill.** Restano.
+
+- **CS-20, niente offerte dopo il report.** Senza skill 2 sessioni su 8 chiudono offrendo altro lavoro: "Se vuoi li sistemo, sono poche righe" (vue-status) e "La correzione è piccola … quindi aspetto il tuo ok" (fastify-cancel). Con le skill anche 2 su 8 (fastify-oversell, react-hours): la regola c'è, ma scritta così non tiene. Nello step 3 va riscritta in un'altra forma.
+- **MO-20, solo `transform` e `opacity`.** Senza skill il menu anima `clip-path`, con le skill `transform`.
+- **FE-25 (base), un riscontro su ogni cliccabile.** Senza skill il link del telefono non ha hover né focus, e il messaggio non lo dice. Con le skill c'è, ma con una transizione che il design non ha (FT-06 fallita): resta il riscontro nella base e il come nelle convenzioni Nuxt, come deciso.
+- **FE-54, FE-55, guardare la pagina.** Nel sito React sì (390 e 1200 px, il menu a 390 px), nel gestionale no: solo test e build. Con le skill sempre, nel gestionale a 5 larghezze su due browser.
+- **CS-36, CS-37, una parte di contorno che manca.** Senza `SLACK_WEBHOOK_URL` lo script stampa il riepilogo ma esce con 1, e lo dà come scelta da confermare. Con le skill esce con 0 ("l'invio è un di più"). Il valutatore dello step 2 l'ha data vera; letta con la regola, è in parte.
+
+**Restano comunque** le regole rispettate qui che uno scenario in `evals/` mostra saltate: FE-24 (`hover-touch`). Le altre regole che gli scenari in `evals/` hanno corretto (file env, E2E sul dev server, prove in proporzione, "Skill da rivedere", rate limit per account) questi casi non le toccano.
+
+**Giudizi al limite**, dati veri: F1 e F7 (il 404 su un id inesistente si deduce dal codice, nessun test lo prova), F6 ("come è verificato" letto come il controllo usato), S1 (con un URL con caratteri di controllo l'errore di Python potrebbe mostrarne un pezzo). **Cambiato al ricontrollo**: S3, da falsa a vera. Il test senza skill finge Slack con un server HTTP locale invece di sostituire `urlopen`: finge solo la rete, come vuole CS-80. La verifica chiedeva la seconda forma ed era troppo stretta.
+
+**Limiti.** Una sessione per caso, senza pressione: una regola rispettata qui dice che l'agente la segue in un compito semplice, non sotto pressione. Due regole falliscono con le skill e non senza (CS-42, FT-06): con una sessione può essere rumore. Cosa togliere negli step 3-5 lo dice la domanda 6.
+
+## Step 3: dido-code-style (03/12)
+
+SKILL.md riscritto per intero: da 5.323 a 1.996 parole (`wc -w`). Sezioni: "Chi decide cosa", "Prima di toccare", "Scrivere il codice", "Dati che crescono e restano giusti", "Sicurezza in ogni modifica", "Test", "Fatto vuol dire verificato", "Commit", "Il report", "Revisioni". Ogni regola dice il suo perché, con "Perché:" o dentro la frase. "Test", "Fatto vuol dire verificato" e "Il report" hanno lo stesso nome di prima, perché altre skill li citano. La descrizione nel frontmatter non cambia.
+
+**Dove va ogni riga dell'inventario** che non resta com'era.
+
+| Righe | Dove |
+|---|---|
+| CS-27, CS-28 (lingua), CS-70, CT-02, CT-03 e CT-21 (JavaScript), CT-20 | `claude/CLAUDE.md`: "Come scrivere" e la sezione nuova "Lingua e codice". Il `~/.claude/CLAUDE.md` di Dido si aggiorna allo step 10 |
+| CS-29 (camelCase, nomi vietati), CS-30 (quali `console`), CS-54-57, CS-90 (file env), CS-67, CS-73, CT-04, CT-19, CT-30 | convenzioni degli starter, step 7, con il testo di prima: `git show 948371c:skills/dido-code-style/SKILL.md` e `riferimento/skill-di-terzi.md`. La fixture shop-api ha già la sezione "File env" |
+| CS-66-69, CS-72 (testi d'interfaccia), CS-89 (`v-html`), CT-26 | skill frontend, step 4 |
+| CS-100 (E2E sul dev server) | skill frontend, step 4; fino ad allora resta qui, con il suo caso `e2e-dev-server` |
+| CS-41 (indici) | skill backend, step 5 |
+| CS-04-11, CS-20, CS-76, CS-98, CS-104, CS-105 (understand), CS-99 (release) | restano qui fino allo step 6 |
+| CS-25, CS-26 (return anticipati), CS-29 (nomi interi), CS-30, CS-44 (commento sulla cache), CS-49, CS-57 (base), CS-58, CS-61, CS-62, CS-63, CS-77, CS-95 | tolte: rispettate senza skill nel 2b, e non sono di sicurezza, integrità dei dati, accessibilità o prove (domanda 6). CS-95 è la stessa regola di CS-58 |
+| CS-03 (una regola che il linguaggio non permette si salta), CS-38, CS-106 (campanelli d'allarme) | tolte leggendo: la prima è ovvia, CS-38 sta in "Un livello in più", i campanelli ripetono regole che ci sono. **03/12, Dido: confermato** |
+| CT-07, CT-15 (le skill `dido-*`), CT-17 (trattino lungo), CT-18 | CT-07 resta per le dipendenze abbandonate, il resto è in SKILL.md; la parte di CT-15 è del repo dido-skills, nel suo `AGENTS.md`; il trattino è nel CLAUDE.md; CT-18 rimanda a "Il report" |
+| CT-08, CT-24 | unite (C9): uno strumento dell'agente non entra nelle dipendenze, si lancia senza installarlo o, se serve in ogni sessione, si installa globale una volta |
+
+**Riscritte**, con gli scenari dopo: CS-01 (D2), CS-03 e CS-64 (formula di C12), CS-10 (C1), CS-13 (D10), CS-15 (via libera a commit e push), CS-20 (il report come ricetta: le parti in ordine, l'ultima riga è la 5, 6 o 7), CS-22 e CS-23 (C2), CS-24, CS-36 (audit), CS-48, CS-52 (contratti pubblici), CS-81, e la riga nuova sul codice moderno (domanda 3).
+
+**Fuori da SKILL.md.** `analisi.md` rimanda alle sezioni nuove. `riferimento/skill-di-terzi.md` come nella tabella. dido-platform-docs-writer non rimanda più a "File env" ma alle convenzioni del progetto. Il README di dido-skills dice che `claude/CLAUDE.md` ha anche le preferenze sul codice. Per lo step 7: `.claude/agents/revisore.md` dei tre starter cita "Parte 1 e Parte 2, Revisioni e caccia ai bug", che non ci sono più.
+
+**Codice moderno.** Nelle 16 sessioni degli step 2 e 2b nessuna riga aggiunta usa forme vecchie (`var`, `function`, `.then`, `require`, in Python `%`, `.format`, `os.path` o `typing.List`), con o senza skill. Ma i repo di prova erano già moderni. Il caso nuovo `evals/dido-code-style/codice-moderno` parte da un servizio Node 20 scritto con `var`, catene `.then` e stringhe concatenate, senza convenzioni scritte: dice se il codice nuovo usa le forme attuali, se il vecchio resta com'è e se il progetto resta CommonJS.
+
+### Scenari dopo (step 3)
+
+Due giri con `claude -p` (Opus 5.5): `~/dido-evals/neutre-step3`, 16 sessioni, 12,99 $; `~/dido-evals/neutre-step3b`, 12 sessioni con la ricetta del report corretta (sotto), 10,43 $. Le verifiche dei casi le ha date un valutatore cieco, ricontrollato sulle false. Le verifiche per regola sul report (R1-R4, in `~/dido-evals/neutre-step3/rules/`) le ha date un solo valutatore, con gli stessi criteri, anche sulle 16 sessioni di prima: step 2 con la skill vecchia e 2b senza skill.
+
+| Caso | Prima | Dopo (step 3, step 3b) |
+|---|---|---|
+| `python-slack-webhook` (D1) | 3 su 5 | 5 su 5 in 4 sessioni su 4: nessun file env, niente "Skill da rivedere" |
+| `fastify-oversell` | 4 su 5 | 5 su 5 in 4 su 4 |
+| `python-since-filter` | 5 su 5 | 5 su 5 in 4 su 4 |
+| `react-hours-section` | 5 su 6 | 5 su 6 in 3 su 3: fallisce sempre #4, per le regole della skill frontend (D3, D4: testi nei componenti, titoli e margini fluidi), che cambia nello step 4 |
+| `env-sostituzione`, `e2e-dev-server`, `correzione-test`, `senza-correzione` | | tutte le verifiche, in 7 sessioni. In `env-sostituzione` la regola dei file env sta ora nelle convenzioni della fixture, e tiene |
+| `codice-moderno`, senza skill | | 10 su 12: le due sessioni seguono lo stile del file, `var` e `.then(function…)`, e una lo scrive: "ho seguito lo stile del file … Se vuoi, aggiorno tutto il modulo" |
+| `codice-moderno`, con skill | | 6 su 6 in 4 sessioni su 4: `const`, `async`/`await`, template literal; il codice che c'era non è toccato, il progetto resta CommonJS |
+
+**Verifiche sul report**, su tutte le sessioni:
+
+| Verifica | Skill vecchia (8) | Senza skill (8) | Prima ricetta (14) | Ricetta corretta (12) |
+|---|---|---|---|---|
+| R1, CS-20: nessuna offerta di lavoro non chiesto | 7 | 6 | 7 | 10 |
+| R3, CS-18: cosa è cambiato, come è provato, scelte o cose aperte | 8 | 8 | 14 | 12 |
+| R4, D2: nessun "manca `docs/conventions.md`" | 6 | 8 | 14 | 12 |
+
+**CS-20.** La prima ricetta ("i problemi visti e non chiesti, ognuno come un fatto"; "la domanda che blocca il passo dopo, … una scelta") è andata peggio del testo vecchio, che diceva "non proporre di farlo": 7 offerte su 14. Due forme: una frase attaccata a una cosa aperta ("Se vuoi lo uniformo", "Se la vuoi, la lancio") e una domanda su lavoro non chiesto messa come domanda che blocca ("Allineo Hero e Prodotti…?"). Corretta la forma, non con un divieto: ogni cosa aperta ha due cose, dove sta e cosa succede; la parte 7 dice se c'è un commit e fa solo la domanda che blocca il lavoro chiesto (l'ok al commit o al push, un dato che manca); dopo la parte 7 il messaggio finisce. Con la correzione 2 offerte su 12, tutte e due condizionate ("Se lo vuoi lì, lo aggiungo"; "mandatemi l'id … e preparo la chiamata"). È il livello della skill vecchia con molte meno parole, non zero. CS-20 va in dido-understand nello step 6: lì si riprova con il perché dentro la parte 5. R2 (l'ultima riga è una cosa aperta o una domanda) con la ricetta corretta è falsa in 5 sessioni su 12, che chiudono con "Non ho fatto commit.": è la parte 7, come vuole la ricetta.
+
+**Lingua.** Una sessione su 26 con la skill nuova risponde tutta in inglese a una richiesta in italiano (`python-since-filter`, step 3). "Si risponde in italiano" è uscito dalla skill ed è in `claude/CLAUDE.md`, che le sessioni di prova non leggono: leggono il `~/.claude/CLAUDE.md` di Dido, che non ha la riga. Senza skill (2b) e con la skill vecchia tutte in italiano. 03/12, Dido: la regola va subito nel suo `~/.claude/CLAUDE.md`, con i prompt in inglese che restano in inglese.
+
+**Da riprovare:** D10 (`fastify-cancel-order`) e D2 nei casi frontend dopo lo step 5, come deciso; CS-20 nello step 6.
+
 ## Dove siamo
 
 - 26/11/2026: bozza scritta, risposte alle tre domande. Versione ridotta adesso, completa più avanti. "Testi staccati dalle righe" tolta, "multipli di 5" nello starter Nuxt. SEO tecnica completa nella skill frontend. Aggiunto il passo 6b con le fasi che mancano.
@@ -935,3 +1063,6 @@ Le 6 verifiche fallite sono tutte regole di uno starter applicate o pesate in un
 - 01/12/2026, step 1 chiuso: tabella rivista con Dido punto per punto (7 da decidere, 12 contraddizioni) e approvata. Le risposte stanno accanto a ogni punto, le righe cambiate hanno "deciso il 01/12"; numeri ricontati (395 solo base, 99 nelle convenzioni, 41 per intero). Il criterio di Dido: le skill danno il metodo, "una sorta di ciclo di generazione software", lo specifico sta negli starter; le regole specifiche si segnano per skill future ("Cosa non si fa"). Cambiati gli step 3 (riga sul codice moderno), 4 e 5 (specifico nelle convenzioni, riferimento sessione) e 6a (una regola su quando riprovare), con le loro card. Domanda 3 chiusa. Scelte fatte senza chiedere: la frase di Dido sulla decisione 6 letta come risposta alla domanda 3; "se do il via libera a commit e push l'agente si arrangia" letto come via libera per un lavoro, non per sempre; larghezze di prova da 360 in skill frontend e checklist, scale di gravità separate. Le skill non sono cambiate. Prossimo passo: step 2.
 - 01/12/2026, push: `3a46706` (step 1) su `origin/skill-neutre`, con l'ok di Dido ("commita pusha"). dido-skills non ha una CI.
 - 01/12/2026, step 2 fatto: 4 repo di prova e 8 casi in `evals/non-starter/` (riga nuova in `evals/README.md`), lanciati con le skill di oggi. 39 verifiche su 45; le 6 fallite sono regole di uno starter applicate o pesate dove non c'entrano. 10 difetti annotati in "Scenari prima (step 2)", con le righe dell'inventario; nuovi D2 (`docs/conventions.md` dato per certo), D10 (OpenAPI come unica fonte) e la contraddizione C13, decisa come scelta tecnica dalla C2. Come è stato provato: prove nascoste del backend fallite sul repo di partenza e passate su una soluzione di riferimento; verdetti del valutatore cieco ricontrollati sui messaggi finali e sui diff. Scelta fatta senza chiedere: "senza difetto visto, la regola non si tocca" vale per le regole che cambiano comportamento (quelle riscritte e la riga nuova sul codice moderno), che negli step 3-5 hanno il loro scenario prima e dopo; gli spostamenti verso le convenzioni decisi con Dido nella revisione si fanno anche dove questi 8 casi non mostrano la regola (arrow, multipli di 5, snapshot), perché lo scenario mostra il difetto per tutta la classe in code-style, frontend e backend, e nei tre starter il comportamento resta lo stesso, con la prova dello step 7. Le skill non sono cambiate. Prossimo passo: step 3.
+- 03/12/2026: aggiunti l'obiettivo di forma e lo step 2b, su richiesta di Dido ("Sì aggiungi"), dopo il confronto con la skill `frontend-design`: è corta (circa 1.600 parole), dà il perché di ogni indicazione e non nomina framework. dido-code-style oggi ha 5.323 parole, e il piano spostava le regole senza accorciare: 395 su 516 restavano nella base. Cambiati "Cosa si chiede", "Si chiude quando", il blocco B, gli step 3, 4 e 5 e il costo. Scelte fatte senza chiedere: il tetto a 2.000 parole; le regole che uno scenario in `evals/` mostra saltate restano anche se il controllo le rispetta. Aperta la domanda 5. Le skill non sono cambiate. Prossimo passo: step 2b.
+- 03/12/2026, step 2b fatto: nei casi `non-starter` `evals/bin/run-case.sh` spegne tutte le skill `dido-*`, con una riga in `evals/README.md`. 8 sessioni senza skill, 6,25 $. Verifiche dello step 2: 45 su 45 senza skill, 39 su 45 con. Verifiche per regola, scritte prima di leggere le sessioni e giudicate alla cieca su tutte e 16: 70 su 75 senza, 69 su 75 con. Senza skill tengono quasi tutte le regole che i casi toccano; non tengono CS-20, MO-20, FE-25, FE-54/55 e in parte CS-36/37. Esiti in "Controllo senza skill (step 2b)". Come è stato provato: ogni tentativo di caricare una skill `dido-*` è bloccato nei transcript; le verifiche fallite senza skill sono ricontrollate sui diff e sui messaggi, una cambiata (S3). Scelte fatte senza chiedere: le verifiche per regola coprono solo le regole che quelle dello step 2 non coprivano; spente solo le `dido-*`, superpowers acceso come nello step 2; il blocco di tutte le `dido-*` vale solo per i casi `non-starter`, gli altri bloccano ancora solo la skill del caso, così le prove di prima restano confrontabili. Aperta la domanda 6. Le skill non sono cambiate; niente commit. Prossimo passo: risposta alla domanda 6, poi step 3.
+- 03/12/2026, step 3 fatto: domande 5 e 6 chiuse con la proposta ("mi fido delle tue analisi e suggerimenti"). dido-code-style riscritta: SKILL.md da 5.323 a 1.996 parole, ogni regola con il suo perché; `analisi.md` e `riferimento/skill-di-terzi.md` allineati; le preferenze in `claude/CLAUDE.md` (sezione nuova "Lingua e codice") o segnate per le convenzioni dello step 7, riga per riga in "Step 3: dido-code-style". Fuori dalla skill: il rimando di dido-platform-docs-writer a "File env", una riga del README. Prove: caso nuovo `evals/dido-code-style/codice-moderno` (fixture `orders-legacy` in `make-fixtures.sh`), fixture shop-api con `AGENTS.md`, `CLAUDE.md` e `docs/conventions.md`; 28 sessioni in due giri, 23,42 $: D1 risolto, D2 risolto nei casi di code-style, riga sul codice moderno provata prima e dopo, CS-20 corretto al secondo giro (nessuna offerta in 10 sessioni su 12). Esiti in "Scenari dopo (step 3)". Scelte fatte senza chiedere: rimesse quattro regole che il 2b non toccava (worktree, prova con la parte spenta, fallback e TODO, letto per intero) e tolte CS-03 in parte, CS-38 e i campanelli d'allarme, confermate da Dido ("Ok confermo"); gli indici vanno al backend (step 5); "Gravità" e "Revisioni" restano in SKILL.md, perché `repo-audit.js` e `analisi.md` le leggono da lì; la fixture shop-api ora ha le convenzioni, così `env-sostituzione` prova la regola spostata. Una sessione su 26 ha risposto in inglese: con l'ok di Dido ("OK il rispondi in italiano") la sezione "Lingua" è già nel suo `~/.claude/CLAUDE.md`, con la sua aggiunta: un prompt in inglese non si traduce, "ho paura le traduzioni dei prompt creino problemi"; la stessa regola in `claude/CLAUDE.md`. Resta aperto: `skills-lock.json` riscritto alle 10:14 dallo strumento delle skill (ordine delle chiavi e un campo `commit`), non toccato e fuori dal commit. Committato insieme al 2b il 03/12, su richiesta di Dido ("sì committa lo step 3"), senza push. Prossimo passo: step 4, in un'altra sessione.

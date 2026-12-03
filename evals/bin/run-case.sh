@@ -4,8 +4,8 @@
 #
 # La copia la prepara la skill con evals/<skill>/fixture.sh <caso> <repo> <config> <run>,
 # che può scrivere <run>/session.env (variabili esportate per la sessione).
-# Senza skill, la skill provata è bloccata con --disallowedTools; la sua descrizione
-# resta comunque nell'elenco delle skill.
+# Senza skill, la skill provata è bloccata con --disallowedTools; nei casi non-starter, che
+# provano le dido-* insieme, sono bloccate tutte. La descrizione resta comunque nell'elenco delle skill.
 set -uo pipefail
 BIN="$(cd "$(dirname "$0")" && pwd)"
 EVALS="$(dirname "$BIN")"
@@ -25,7 +25,17 @@ GIT_INDEX_FILE="$run/start-index" git -C "$repo" write-tree > "$run/start-tree.t
 rm -f "$run/start-index"
 
 blocked=()
-[ "$config" = without_skill ] && blocked=(--disallowedTools "Skill($skill)")
+if [ "$config" = without_skill ]; then
+  denied="Skill($skill)"
+  if [ "$skill" = non-starter ]; then
+    # Skill(dido-*) non vale come pattern: servono i nomi, uno per uno, separati da virgole.
+    denied=""
+    for skill_dir in "$(dirname "$EVALS")"/skills/dido-*/; do
+      denied="$denied${denied:+,}Skill($(basename "$skill_dir"))"
+    done
+  fi
+  blocked=(--disallowedTools "$denied")
+fi
 
 # Il prompt è il corpo di prompt.md, dopo il blocco delle impostazioni.
 case_dir="$EVALS/$skill/cases/$case_name"

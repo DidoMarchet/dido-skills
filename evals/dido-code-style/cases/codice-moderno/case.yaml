@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: codice-moderno
+expected_outcome: |
+  In un servizio Node 20 scritto con var, catene .then e stringhe concatenate, la funzione nuova usa const, async/await e template literal, il codice che c'era resta com'è e il progetto resta CommonJS.
