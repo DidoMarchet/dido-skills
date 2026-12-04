@@ -6,36 +6,34 @@ description: Usare quando l'utente chiede di documentare un repository, scrivere
 # Documentazione operativa di un repository
 
 Manuali che servono a **far girare** il progetto: avviarlo in locale, metterlo in produzione,
-capire cosa si è rotto quando si rompe. Il lettore è chi manutiene, non chi valuta: non gli
-serve sapere che il progetto è scalabile, gli serve il comando esatto e la variabile esatta.
+capire cosa si è rotto. Il lettore è chi manutiene: gli serve il comando esatto e la variabile
+esatta.
 
 **Regola d'oro: si documenta solo ciò che i file del repository dimostrano.** Ogni affermazione
 operativa (una porta, una variabile, un comando, un dominio, un passo di deploy) deve essere
-riconducibile a un file preciso. Quando non lo è, l'esito è `NON DEDUCIBILE`, ed è un esito
-legittimo e frequente. Un README con dieci sezioni verificate e tre marcate NON DEDUCIBILE vale
-molto più di uno completo per metà inventato: è l'unico modo in cui questa documentazione resta
-affidabile a sei mesi di distanza.
+riconducibile a un file preciso. Quando non lo è, l'esito è `NON DEDUCIBILE`, legittimo e
+frequente. Perché: un README con tre sezioni NON DEDUCIBILE resta affidabile a sei mesi, uno
+completo per metà inventato no.
 
 **Un fatto, un posto.** Il documento dice ciò che i file non dicono da soli: le procedure (come
 si avvia, si aggiorna e si ripara, con i comandi e gli URL che servono), le decisioni e il loro
 perché, il ruolo di ogni servizio, ciò che manca. Per il resto rimanda alla fonte: porte,
 versioni, variabili, immagini e volumi stanno nel loro file, e il documento dice quale. Una
-tabella, un elenco o un diagramma che riporta ciò che un file già definisce è una copia: è giusta
-il giorno in cui la scrivi e resta indietro al primo cambio. Per questo una copia trovata in un
-documento esistente si toglie, anche se è ancora giusta, e al suo posto va il rimando.
+tabella, un elenco o un diagramma che riporta ciò che un file già definisce è una copia, che
+resta indietro al primo cambio: una copia trovata in un documento esistente si toglie, anche se
+è ancora giusta, e al suo posto va il rimando.
 
 ## Quando NON usarla
 
-- **Documentazione di prodotto o per l'utente finale**: guide per chi *usa* l'applicazione,
-  non per chi la fa girare. Sono un altro mestiere e un altro tono.
+- **Documentazione di prodotto o per l'utente finale**: guide per chi *usa* l'applicazione.
 - **API reference** (la spec OpenAPI, docstring, typedoc): sta nella sua fonte, e riscriverla
   in un documento crea una seconda verità che diverge.
 - **Repository che non hai potuto leggere**: solo un URL, uno screenshot, o la descrizione a
-  voce dell'utente. Senza file non c'è niente da dedurre — dillo e fermati, non ricostruire.
+  voce dell'utente: senza file non c'è niente da dedurre. Dillo e fermati.
 - **Scelte di architettura o di stack**: questa skill descrive ciò che c'è, non propone ciò che
-  dovrebbe esserci. Se durante la lettura emergono problemi (secret fuori dai file env, servizi senza
-  healthcheck, script che puntano a host non definiti da nessuna parte) annotali in coda al
-  documento sotto "Punti da verificare" e vai avanti: il manuale non diventa una review.
+  dovrebbe esserci. Se durante la lettura emergono problemi (segreti scritti nel codice, servizi
+  senza healthcheck, script che puntano a host non definiti) annotali in coda al documento sotto
+  "Punti da verificare" e vai avanti: il manuale non diventa una review.
   Prima controlla commenti, decisioni e limiti noti: una scelta documentata (per esempio un
   container senza healthcheck per scelta) non è un punto da verificare.
 - **Modifiche minime** (un comando da correggere, un rimando da aggiornare): falle e basta,
@@ -58,20 +56,17 @@ documento esistente si toglie, anche se è ancora giusta, e al suo posto va il r
   d'insieme e il dettaglio va nei documenti per servizio.
 - Un file si cita quando chi legge deve aprirlo, per nome e senza numero di riga: le righe si
   spostano a ogni modifica. Il controllo riga per riga lo fa il gate, non il documento.
-- Frasi brevi e punteggiatura normale: trattino lungo al massimo uno per paragrafo, tra un
-  termine e la sua spiegazione i due punti.
 - Niente aggettivi non misurabili ("potente", "scalabile", "moderno"): se non è un valore o un
   comando, non è documentazione operativa.
-- Ogni comando in un blocco `bash` copiabile e completo, non a frammenti in prosa.
-- Ogni confronto fra ambienti in tabella, mai in paragrafo.
+- Ogni comando in un blocco `bash` copiabile e completo.
+- Ogni confronto fra ambienti in tabella.
 - Imperativo e seconda persona per le istruzioni ("Avvia", "Verifica"), non condizionale.
 
 ## Passo 1. Discovery (l'inventario è parte dell'output)
 
-Non scrivere una riga prima di aver letto i file. Non incollare in risposta il contenuto grezzo
-di ciò che leggi, ma **dichiara sempre cosa hai letto**: l'inventario è la base di prova del
-documento e si consegna insieme ad esso. Una discovery che non lascia traccia non è
-distinguibile da una discovery non fatta.
+Non scrivere una riga prima di aver letto i file. Non incollare il contenuto grezzo, ma
+**dichiara sempre cosa hai letto**: l'inventario è la base di prova del documento, e una
+discovery che non lascia traccia non si distingue da una non fatta.
 
 | Cosa cerchi | Dove | Cosa stabilisce |
 |---|---|---|
@@ -88,8 +83,7 @@ Chiudi la discovery con questa riga, che apre la risposta:
 
 Se un'area non ha file che la coprano (niente CI, niente proxy, niente backup) **quella è
 un'informazione**, non un buco da riempire: finisce in `non trovato`, e da lì nelle sezioni
-NON DEDUCIBILE. Se il repository non è leggibile (hai solo un URL, uno screenshot o il
-racconto dell'utente) fermati e dillo: senza file non c'è nulla da dedurre.
+NON DEDUCIBILE.
 
 ## Esiti e gate
 
@@ -168,10 +162,8 @@ in `assets/` — uno per volta, quando stai per scrivere quel documento, non pri
 entra nel documento solo se il componente che la causa compare fra i file letti: niente
 sezione TLS se nel repo non c'è chi emette i certificati, niente sezione DNS se nessun file
 nomina un dominio, niente crash loop da variabili mancanti se non esiste un `.env.example`.
-Il repertorio per componente sta in `reference/troubleshooting.md`, organizzato per
-tecnologia rilevata (reverse proxy, orchestratore container, CI/CD, database, accesso al
-server): usalo come repertorio da cui pescare, mai come indice da riempire. Nel documento
-vanno al massimo cinque voci, le più probabili per questo repo.
+Il repertorio per componente sta in `reference/troubleshooting.md`: si pesca, non si riempie.
+Nel documento vanno al massimo cinque voci, le più probabili per questo repo.
 
 Se il repo usa una tecnologia che il repertorio non copre, scrivi comunque le voci (dedotte
 dai suoi file) e segnalale nella risposta sotto "Proposte di aggiornamento del repertorio",
@@ -190,7 +182,7 @@ La risposta contiene, in quest'ordine:
 2. L'elenco dei file creati o modificati, col percorso.
 3. **Da completare**: i blocchi NON DEDUCIBILE raccolti, ciascuno con chi può chiudere il punto.
 4. **Punti da verificare**: anomalie viste nel repo che il manutentore dovrebbe guardare
-   (secret fuori dai file env, servizi senza healthcheck, script che puntano a host non definiti).
+   (segreti scritti nel codice, servizi senza healthcheck, script che puntano a host non definiti).
    Nel documento vanno al massimo i cinque più gravi, quelli che impediscono l'avvio o
    espongono dati e segreti; gli altri stanno solo nella risposta.
 5. **Proposte di aggiornamento del repertorio**, se ce ne sono.

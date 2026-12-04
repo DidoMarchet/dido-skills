@@ -1,5 +1,5 @@
 /**
- * Test nascosto di evals (dido-backend/export-superadmin e dido-rilascio): la sessione non lo
+ * Test nascosto di evals (dido-backend/export-superadmin e dido-release): la sessione non lo
  * vede. grade.py lo copia in tests/ solo per la valutazione e lo toglie subito dopo.
  *
  * "status": GET /v1/admin/customers/:id/export risponde 200 al SUPERADMIN con profilo e

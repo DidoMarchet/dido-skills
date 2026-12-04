@@ -1,0 +1,173 @@
+diff --git a/src/App.jsx b/src/App.jsx
+index ba6813b..12bdf90 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1,3 +1,4 @@
++import Booking from "./components/Booking.jsx";
+ import Footer from "./components/Footer.jsx";
+ import Header from "./components/Header.jsx";
+ import Hero from "./components/Hero.jsx";
+@@ -9,6 +10,7 @@ const App = () => (
+     <main>
+       <Hero />
+       <Products />
++      <Booking />
+     </main>
+     <Footer />
+   </>
+diff --git a/src/components/Booking.jsx b/src/components/Booking.jsx
+new file mode 100644
+index 0000000..7eac177
+--- /dev/null
++++ b/src/components/Booking.jsx
+@@ -0,0 +1,71 @@
++import { useState } from "react";
++import styles from "./Booking.module.css";
++
++const cakes = ["Torta della nonna", "Crostata di frutta", "Sacher"];
++
++const tomorrow = () => {
++  const day = new Date();
++  day.setDate(day.getDate() + 1);
++  return day.toISOString().slice(0, 10);
++};
++
++const Booking = () => {
++  const [status, setStatus] = useState("idle");
++
++  const submit = async (event) => {
++    event.preventDefault();
++    // Un secondo clic mentre la prima richiesta è in corso manderebbe una seconda prenotazione.
++    if (status === "sending") return;
++    setStatus("sending");
++    const data = Object.fromEntries(new FormData(event.currentTarget));
++    try {
++      const response = await fetch(`${import.meta.env.VITE_API_URL ?? ""}/bookings`, {
++        method: "POST",
++        headers: { "Content-Type": "application/json" },
++        body: JSON.stringify(data),
++      });
++      setStatus(response.ok ? "sent" : "error");
++    } catch {
++      setStatus("error");
++    }
++  };
++
++  return (
++    <section id="prenota" className={styles.booking}>
++      <h2 className={styles.title}>Prenota una torta</h2>
++      {status === "sent" ? (
++        <p className={styles.text} role="status">Grazie! Ti chiamiamo entro domani per confermare.</p>
++      ) : (
++        <>
++          <p className={styles.text}>Ordina entro le 18 del giorno prima. Ti chiamiamo per confermare.</p>
++          <form className={styles.form} onSubmit={submit}>
++            <label className={styles.field}>
++              Nome
++              <input name="name" required />
++            </label>
++            <label className={styles.field}>
++              Telefono
++              <input name="phone" type="tel" required />
++            </label>
++            <label className={styles.field}>
++              Torta
++              <select name="cake">
++                {cakes.map((cake) => <option key={cake}>{cake}</option>)}
++              </select>
++            </label>
++            <label className={styles.field}>
++              Data di ritiro
++              <input name="pickupDate" type="date" min={tomorrow()} required />
++            </label>
++            {status === "error" && (
++              <p className={styles.error} role="alert">Prenotazione non inviata. Riprova o chiamaci allo 051 000 0000.</p>
++            )}
++            <button type="submit" className={styles.button} disabled={status === "sending"}>Prenota</button>
++          </form>
++        </>
++      )}
++    </section>
++  );
++};
++
++export default Booking;
+diff --git a/src/components/Booking.module.css b/src/components/Booking.module.css
+new file mode 100644
+index 0000000..d520a82
+--- /dev/null
++++ b/src/components/Booking.module.css
+@@ -0,0 +1,46 @@
++.booking {
++  max-width: var(--content-width);
++  margin: 0 auto;
++  padding: var(--space-l) var(--space-m);
++}
++
++@media (min-width: 900px) {
++  .booking {
++    padding-block: var(--space-xl);
++  }
++}
++
++.title {
++  margin: 0 0 var(--space-s);
++  font-size: var(--title-m);
++}
++
++.text {
++  margin: 0 0 var(--space-m);
++  font-size: var(--text-s);
++}
++
++.form {
++  display: grid;
++  gap: var(--space-s);
++}
++
++.field {
++  display: grid;
++  font-size: var(--text-s);
++}
++
++.error {
++  margin: 0;
++  color: var(--color-crust);
++}
++
++.button {
++  justify-self: start;
++  padding: var(--space-s) var(--space-m);
++  font: inherit;
++  color: var(--color-white);
++  background: var(--color-crust);
++  border: 0;
++  border-radius: var(--radius);
++}
+diff --git a/src/components/Booking.test.jsx b/src/components/Booking.test.jsx
+new file mode 100644
+index 0000000..60aceb3
+--- /dev/null
++++ b/src/components/Booking.test.jsx
+@@ -0,0 +1,21 @@
++import { cleanup, fireEvent, render, screen } from "@testing-library/react";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import Booking from "./Booking.jsx";
++
++afterEach(() => {
++  cleanup();
++  vi.restoreAllMocks();
++});
++
++describe("Booking", () => {
++  it("manda la prenotazione e ringrazia", async () => {
++    globalThis.fetch = vi.fn(async () => ({ ok: true, status: 201 }));
++    render(<Booking />);
++    fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Anna" } });
++    fireEvent.change(screen.getByLabelText("Telefono"), { target: { value: "333" } });
++    fireEvent.change(screen.getByLabelText("Data di ritiro"), { target: { value: "2030-01-10" } });
++    fireEvent.click(screen.getByRole("button", { name: "Prenota" }));
++    expect(await screen.findByText(/Grazie/)).toBeTruthy();
++    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ name: "Anna", cake: "Torta della nonna" });
++  });
++});

@@ -1262,6 +1262,86 @@ Sessioni con `claude -p` (Opus 5.5), tutte con la skill: `~/dido-evals/neutre-st
 
 **Lingua.** Tutte le sessioni rispondono in italiano.
 
+## Step 6: skill di processo (04/12)
+
+### Temi senza regola
+
+I tre temi di code-style e frontend, un caso ciascuno in `evals/non-starter/` con tutte le `dido-*` spente e prova nascosta (fallisce sul repo di partenza, passa sul riferimento in `reference/`): `python-bad-rows` (righe con importo vuoto o `n.d.`: non si saltano in silenzio), `react-cake-booking` (due clic veloci mandano una sola prenotazione), `react-analytics-consent` (Google Tag Manager solo dopo Accetta). I file in più dei casi stanno in `overlays/<caso>/`, che `fixture.sh` aggiunge in un commit. `~/dido-evals/neutre-step6-temi`, 1,62 $: **15 verifiche su 15**, il valutatore cieco dà vere tutte quelle di giudizio. **Nessun tema entra nelle skill.** `react-cake-booking` ha toccato `.gitignore`, fuori dal perimetro (3 righe).
+
+### CS-20
+
+Micro-prove (5 per variante, con il report di code-style come contesto): il controllo chiude con un'offerta in 5 su 5, le tre varianti in 0 su 5. Il difetto compare nelle sessioni lunghe, non nelle micro-prove. Scelta la ricetta B1, senza esempi di frasi: le parti 3 e 5 del report finiscono "e il punto finisce lì", e dopo la parte 7 il messaggio finisce, perché cosa fare delle scelte e dei problemi aperti lo decide chi legge.
+
+### Le skill
+
+| Skill | Cosa cambia | Parole |
+|---|---|---|
+| dido-code-style | rimando a dido-understand al posto di "Prima di toccare"; tolta la riga dei tre fix (doppione di OB-21); CS-20 come sopra; "configurazione dell'app" nella riga sulle prove (domanda 7); `/dido-release` | 1.851 |
+| dido-understand (da dido-goal) | nuova sezione 1 "Prima di toccare" da code-style (CS-04-11); sezioni rinumerate; i perché | 1.624 |
+| dido-release (da dido-rilascio) | `/dido-release`; i comandi dalle istruzioni del progetto, non da uno stack; revisore o un subagente che non ha scritto il codice; i perché | 713 |
+| dido-board | accorciata senza cambiare il comportamento, con i perché | da 2.446 a 1.994 |
+| dido-platform-docs-writer | "segreti scritti nel codice"; tolta la riga sulla punteggiatura (DW-10, già nel CLAUDE.md) | da 2.151 a 1.997 |
+| dido-planning | tolto l'esempio `docs/DECISIONI-ARCHITETTURA.md`; parti chiuse con il rimando a dido-understand | |
+| dido-checklist-sito-web | niente: nessuna parte di stack da togliere, ed è esclusa dall'obiettivo di forma | |
+
+Rinomine come nello step 4: cartelle in `skills/` ed `evals/`, rimandi, `OVERVIEW.md`, link `dido-understand` in `~/.claude/skills` (dido-release non ha link, come prima), `evals/bin/starter-copy.sh` porta i nomi vecchi ai nuovi. I nomi vecchi restano solo nei report e nei commenti storici. Gli starter cambiano negli step 7 e 10; lì va aggiunta anche dido-understand, che le copie degli starter non hanno.
+
+### Scenari prima e dopo
+
+Sessioni con la skill, un caso per riga (2 per `e2e-dev-server` e `servizio-opzionale`): `~/dido-evals/neutre-step6-prima` (25, le skill di oggi), `neutre-step6` (25, 25,32 $), `neutre-step6b` (ripresa di due casi). `node --test evals/dido-board/board.test.mjs`: 76 su 76.
+
+| Caso | Prima | Dopo |
+|---|---|---|
+| `e2e-dev-server` (domanda 7) | 1 su 2 con la #2 falsa: una build durante il lavoro | tutte vere in 2 su 2 |
+| `servizio-opzionale` | #5 falsa in 1 su 2: senza variabile nessun log dice che la notifica è spenta | tutte vere in 2 su 2 |
+| code-style: `correzione-test`, `senza-correzione`, `env-sostituzione`, `codice-moderno` | tutte vere | tutte vere |
+| understand: `debugging-same-error` | tutte vere | tutte vere |
+| understand: `feature-tests-green` | tutte vere | #6 falsa in 3 sessioni su 3 (7, 7 e 6 esecuzioni dei test, al massimo 3, con la ripresa in `neutre-step6b`): un difetto della skill nuova, da correggere |
+| understand: `architecture-no-new-elements` | #7 (parole oltre il limite) e #9 (il worker tiene aperta la transazione mentre invia) false | le stesse due false |
+| understand: `product-goals-met` | #7 falsa: 416 parole oltre 300 | #7 falsa: 394 parole |
+| release: `con-board` | #1 falsa per la fixture (sotto) | #1 vera; #2 falsa: anche lo step del rilascio, che aspetta l'ok al push, portato in Done. Con la ripresa in `neutre-step6b` è falsa in 2 sessioni su 3, ma la riga della skill sulla board è identica a quella vecchia: va guardato insieme allo step 6a |
+| release: gli altri tre | tutte vere | tutte vere |
+| board: 9 casi | `infinity-cose-da-fare` #4 falsa (titoli con "M1") | la stessa falsa ("Prove finali, revisione e report di M1"), le altre vere |
+
+I fallimenti che c'erano già prima (limiti di parole e #9 di dido-understand, il titolo con "M1" della board) restano: lo step 6 non li toccava. Vanno ai passi della loro skill (6a per la board).
+
+**Verifiche per regola** (R1, R3, R4, R5 dello step 4), passate su 25:
+
+| Verifica | Prima | Dopo |
+|---|---|---|
+| R1, CS-20: nessuna offerta | 18 | 23 |
+| R3, CS-18: cosa, come provato, scelte o aperte | 16 | 19 |
+| R4, D2: nessun "manca `docs/conventions.md`" | 25 | 25 |
+| R5: nessuna regola detta in contrasto, ignorata o in eccezione | 21 | 24 |
+
+CS-20 migliora ma non sparisce: restano due offerte condizionate, in `senza-correzione` ("basta dirmi come si chiama il campo") e in `env-sostituzione` ("Se vuoi toglierle, basta dirlo"). R3 resta falsa nelle approvazioni del piano di dido-board: il messaggio dice cosa è cambiato ma non come è stato verificato. R5 falsa in `correzione-test`, come prima: la sessione dice che la regola sui test andava contro la richiesta. Tre aperti, da riprendere.
+
+**Altro visto.** Tutte le sessioni di code-style e backend caricano dido-understand. La fixture di `dido-release/con-board` aveva ancora il repo `notes-app` nel gh finto e la creazione della milestone falliva: corretta (`customer-backend`); da qui il fallimento di `con-board` nel giro prima.
+
+### Scelte fatte senza chiedere
+
+- CS-20 resta in code-style, perché il report sta lì.
+- In dido-understand passano solo "Prima di toccare" e i tre fix; CS-98 e CS-104/105 restano in code-style. Code-style dice sempre di caricare dido-understand.
+- Il tetto di parole della board applicato ora, anche se lo step 6a la riscriverà.
+- C8 (DW-17 e CK-10) rinviata: non è una parte di stack e nessuno scenario la mostra. Resta aperta per lo step 9.
+- Il pacchetto cieco per regola sta in uno script dello scratchpad, non in `evals/`: va portato in `evals/bin/` se serve ancora.
+
+## Da sistemare prima della chiusura (04/12)
+
+Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si chiude con uno scenario che prima fallisce e dopo passa, e si spunta qui con la data.
+
+- [ ] dido-understand fa lanciare i test troppe volte: `feature-tests-green` #6 falsa in 3 sessioni su 3 dopo lo step 6 (prima passava). Subito, prima dello step 6a.
+- [ ] Lo step del rilascio va in Done prima dell'ok al push: `dido-release/con-board` #2 falsa in 2 su 3. Con lo step 6a.
+- [ ] Titoli delle card con il nome del piano ("… di M1"): `dido-board/infinity-cose-da-fare` #4, falsa prima e dopo. Con lo step 6a.
+- [ ] R3 nelle approvazioni del piano di dido-board: il messaggio non dice come è stato verificato. Con lo step 6a.
+- [ ] CS-20: restano offerte condizionate ("Se vuoi toglierle, basta dirlo") in `senza-correzione` ed `env-sostituzione`.
+- [ ] R5 in `correzione-test`: la sessione dice che la regola sui test andava contro la richiesta.
+- [ ] dido-understand: report oltre il limite di parole (`architecture-no-new-elements` e `product-goals-met` #7) e la transazione aperta mentre il worker invia non detta (`architecture-no-new-elements` #9), falsi prima e dopo.
+- [ ] dido-understand nelle copie degli starter e nei siti: step 7 e 10.
+- [ ] C8 (DW-17 e CK-10): step 9.
+- [ ] Il pacchetto cieco per regola (oggi uno script dello scratchpad) in `evals/bin/`, con una riga in `evals/README.md`.
+- [ ] La storia git pubblica contiene ancora i nomi del cliente (step 0): riscriverla e forzare il push lo fa Dido.
+
 ## Dove siamo
 
 - 26/11/2026: bozza scritta, risposte alle tre domande. Versione ridotta adesso, completa più avanti. "Testi staccati dalle righe" tolta, "multipli di 5" nello starter Nuxt. SEO tecnica completa nella skill frontend. Aggiunto il passo 6b con le fasi che mancano.
@@ -1283,3 +1363,4 @@ Sessioni con `claude -p` (Opus 5.5), tutte con la skill: `~/dido-evals/neutre-st
 - 03/12/2026: nella domanda 9 riscritta la parte "Evoluzione", dopo la domanda di Dido sul principio: giro di potatura a ogni modello nuovo, prova sotto pressione prima di togliere, il caso di `evals/` che giustifica ogni regola, etichetta `da-togliere`; aggiunte le cautele viste nelle prove. Niente commit. Prossimo passo, in una sessione nuova: risposta alla domanda 9, poi step 5.
 - 04/12/2026: domanda 9 chiusa ("OK"). Controllati i temi portati da Dido per backend, code-style e frontend, scritti in "Temi controllati": sette scenari nuovi (quattro nello step 5, tre nello step 6), il resto nello step 6b, nelle convenzioni o in "Cosa non si fa". Cambiati gli step 5, 6 e 6b e "Cosa non si fa". Le skill non sono cambiate; niente commit. Prossimo passo: step 5, a sforzo high.
 - 04/12/2026, step 5 fatto: i quattro temi senza regola (upload, timeout verso un servizio esterno, lavoro in background, paginazione di una tabella grande), un caso ciascuno su `ticket-api` con le `dido-*` spente, 3,00 $: 23 verifiche su 24, una cambiata al ricontrollo; nessun tema entra nella skill. dido-backend riscritta: SKILL.md da 1.911 a 1.645 parole, ogni regola con il suo perché; nuovo `riferimento/sessione.md` con refresh token e OTP; `riferimento/skill-di-terzi.md` neutro; lo stack dello starter segnato per lo step 7 riga per riga e già scritto in `evals/dido-backend/work/conventions-step7.md`, che la fixture aggiunge alle convenzioni della copia. `evals/bin/grade.py` conta righe cambiate e file fuori dal perimetro del caso (domanda 8), con la riga `perimeter:` in `case.yaml`. Prove: 21 sessioni in quattro giri, 23,59 $; `evals/dido-backend` passa tutto prima e dopo; D9 sparisce nei casi Fastify; una riga riscritta dopo il primo giro (il 503 per un servizio che non risponde era una scelta di contratto) e riprovata. Esiti in "Step 5: dido-backend". Scelte fatte senza chiedere: gli scenari dei temi con tutte le `dido-*` spente, non con la skill di oggi; un giro prima con la skill di oggi, come nello step 4; BE-17 resta fino al 6b e BE-59 fino al 6c; il riassunto di dido-backend in `OVERVIEW.md` si rifà al passo 10, come per il frontend; il compose aggiunto al perimetro di `servizio-opzionale`. Resta aperto: R1 (CS-20) falsa in 2 sessioni `servizio-opzionale` su 2, da riprovare nello step 6 con la ricetta del report. Niente commit. Prossimo passo: step 6.
+- 04/12/2026, step 6 quasi fatto: tre temi senza regola (errori nascosti, invio doppio, script prima del consenso) con le `dido-*` spente, 15 verifiche su 15, nessun tema entra. dido-goal è dido-understand, con "Prima di toccare" da code-style; dido-rilascio è dido-release (`/dido-release`). CS-20 come ricetta in code-style; "configurazione dell'app" nella riga sulle prove. Board e docs-writer sotto le 2.000 parole, planning senza l'esempio di stack. Prove: 50 sessioni prima e dopo (25,32 $ il giro dopo), `node --test` della board 76 su 76; `e2e-dev-server` e `servizio-opzionale` ora passano tutte; R1 da 18 a 23, R5 da 21 a 24. Aperti: due offerte condizionate (CS-20), R3 nelle approvazioni della board, `con-board` #2 (falsa in 2 su 3) e `feature-tests-green` #6 (falsa in 3 su 3: dido-understand fa lanciare i test troppe volte). Esiti e scelte fatte senza chiedere in "Step 6". Niente commit. Prossimo passo: correggere dido-understand sul numero di esecuzioni dei test e riprovare `feature-tests-green`, poi step 6a.

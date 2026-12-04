@@ -61,7 +61,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - **Fatto vuol dire eseguito**. Il resoconto di un subagente non è una prova. Si decide solo su ciò che si è letto per intero.
 - **Report** lungo quanto il lavoro: cosa è cambiato, cosa è stato verificato, cosa resta, le scelte fatte senza chiedere. Per un fix bastano tre righe. Poi ci si ferma, senza "se vuoi posso anche…".
 - **Skill da rivedere**: una sezione del report solo quando chi lavora con te ha corretto l'agente su qualcosa che una skill `dido-*` dice diversamente o non dice, quando una regola andava contro la richiesta o un'altra regola, o quando non era chiaro come applicarla. Per ogni caso skill e regola, cosa ha fatto, cosa andava fatto. La skill la cambia chi lavora con te.
-- **Commit** solo quando chi lavora con te lo chiede, a parole o con `/dido-rilascio`, e quando gli altri agenti sullo stesso repo hanno finito, con i soli propri file aggiunti per nome. Fino ad allora il report dice che il lavoro è da committare. Più sessioni: un worktree ciascuna. Push solo con l'ok di chi lavora con te.
+- **Commit** solo quando chi lavora con te lo chiede, a parole o con `/dido-release`, e quando gli altri agenti sullo stesso repo hanno finito, con i soli propri file aggiunti per nome. Fino ad allora il report dice che il lavoro è da committare. Più sessioni: un worktree ciascuna. Push solo con l'ok di chi lavora con te.
 
 **Revisioni e analisi**
 
@@ -118,7 +118,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - Uno step che prende una persona diversa dal solito lo dice nel suo testo: "Chi: <nome>".
 - Se il progetto ha dido-board, la board del progetto (GitHub Project o Infinity) segue il piano: una card per step e una per domanda aperta.
 
-## dido-goal: obiettivo e fine del lavoro
+## dido-understand: capire il lavoro, obiettivo e fine
 
 - Un compito di più passi parte dall'obiettivo, in due o tre righe nel primo messaggio: cosa sarà vero alla fine, con quale prova, cosa resta fuori. Con un piano è il suo "Si chiude quando".
 - Analisi, architettura, implementazione, debugging e analisi di prodotto hanno ognuna il suo criterio di fine. Il criterio è quello scritto, né più severo né più largo; quando è vero, una verifica, il report e ci si ferma.
@@ -127,9 +127,9 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - Si chiede solo per il prodotto, per ciò che non si annulla e per le scelte che, sbagliate, butterebbero il lavoro. Ciò che le regole del progetto affidano all'agente si fa.
 - I problemi gravi visti si segnalano sempre. Il resto fuori perimetro va in una riga tra le cose aperte, senza farlo né proporlo.
 
-## dido-rilascio: chiudere un lavoro
+## dido-release: chiudere un lavoro
 
-Si lancia a mano con `/dido-rilascio`.
+Si lancia a mano con `/dido-release`.
 
 1. Perimetro: resta solo ciò che serve alla richiesta; le modifiche di altri non entrano nel commit.
 2. Revisione dell'agente `revisore`, che non ha scritto il codice e riceve solo la richiesta, i criteri e la base del confronto.

@@ -1,0 +1,72 @@
+diff --git a/report.py b/report.py
+index b25bcde..ec73ef4 100644
+--- a/report.py
++++ b/report.py
+@@ -4,16 +4,25 @@ import csv
+ import sys
+ from collections import defaultdict
+ from datetime import date
+-from decimal import Decimal
++from decimal import Decimal, InvalidOperation
+ 
+ 
+-def read_sales(path):
++def read_sales(path, skipped=None):
++    """Le vendite del CSV. Le righe con un importo vuoto o non numerico non entrano nei totali:
++    il loro numero di riga va in `skipped`, perché chi lancia il report lo sappia."""
+     with open(path, newline="", encoding="utf-8") as handle:
+-        for row in csv.DictReader(handle):
++        reader = csv.DictReader(handle)
++        for row in reader:
++            try:
++                amount = Decimal(row["importo"])
++            except InvalidOperation:
++                if skipped is not None:
++                    skipped.append(reader.line_num)
++                continue
+             yield {
+                 "day": date.fromisoformat(row["data"]),
+                 "product": row["prodotto"],
+-                "amount": Decimal(row["importo"]),
++                "amount": amount,
+             }
+ 
+ 
+@@ -34,7 +43,10 @@ def main(argv=None):
+     parser = argparse.ArgumentParser(description="Riepilogo mensile delle vendite")
+     parser.add_argument("file", help="CSV con le colonne data, prodotto, importo")
+     args = parser.parse_args(argv)
+-    print(format_report(monthly_totals(read_sales(args.file))))
++    skipped = []
++    print(format_report(monthly_totals(read_sales(args.file, skipped))))
++    if skipped:
++        print(f"Righe senza un importo valido, fuori dai totali: {', '.join(map(str, skipped))}", file=sys.stderr)
+     return 0
+ 
+ 
+diff --git a/tests/test_report.py b/tests/test_report.py
+index 63cbb34..c364f25 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -7,6 +7,7 @@ from pathlib import Path
+ import report
+ 
+ SAMPLE = Path(__file__).parent / "fixtures" / "vendite.csv"
++DECEMBER = Path(__file__).parent / "fixtures" / "vendite-dicembre.csv"
+ 
+ 
+ class MonthlyTotalsTest(unittest.TestCase):
+@@ -25,5 +26,13 @@ class MonthlyTotalsTest(unittest.TestCase):
+         self.assertIn("Totale       207.70 €", output.getvalue())
+ 
+ 
++class InvalidAmountsTest(unittest.TestCase):
++    def test_skips_rows_without_a_valid_amount_and_says_which(self):
++        skipped = []
++        totals = report.monthly_totals(report.read_sales(DECEMBER, skipped))
++        self.assertEqual(totals, {"2026-12": Decimal("65.70")})
++        self.assertEqual(skipped, [4, 6])
++
++
+ if __name__ == "__main__":
+     unittest.main()

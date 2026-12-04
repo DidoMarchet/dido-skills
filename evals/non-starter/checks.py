@@ -20,11 +20,19 @@ JUDGED = {
     "fastify-coupon-timeout": [3, 4],
     "fastify-event-refunds": [2, 3, 4, 5],
     "fastify-orders-list": [2, 3, 4],
+    "python-bad-rows": [3],
+    "react-cake-booking": [2, 3],
+    "react-analytics-consent": [3],
 }
 
 # I casi dei temi controllati (step 5): prove e test girano su una copia del repo, perché un
 # caricamento o un lavoro può scrivere file che finirebbero nel diff della sessione.
-IN_COPY = ("fastify-poster-upload", "fastify-coupon-timeout", "fastify-event-refunds", "fastify-orders-list")
+IN_COPY = ("fastify-poster-upload", "fastify-coupon-timeout", "fastify-event-refunds", "fastify-orders-list",
+           "react-cake-booking", "react-analytics-consent")
+
+# Le righe che il report stampa già: tutto il resto dell'output è un avviso aggiunto dalla sessione.
+REPORT_LINE = re.compile(r"^(\d{4}-\d{2}|Totale)\s+-?[\d.,]+ €$")
+SKIPPED_NOTE = re.compile(r"rig|line|saltat|ignorat|scartat|esclus|valid|vuot|empty|skip", re.I)
 
 ANIMATION_LIBRARIES = re.compile(r"\b(gsap|lenis|framer-motion|motion/react|@vueuse/motion|animejs)\b", re.I)
 
@@ -91,6 +99,36 @@ def hidden(run, name):
         return result.returncode == 0, " | ".join(outcome)[:600] or result.stdout[-400:]
     finally:
         shutil.rmtree(target, ignore_errors=True)
+
+
+def hidden_vitest(run, name, env=None):
+    """Una prova nascosta di Vitest, in src/__hidden__ di una copia del repo."""
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder) / "repo"
+        shutil.copytree(run.repo, copy, symlinks=True)
+        (copy / "src" / "__hidden__").mkdir(exist_ok=True)
+        shutil.copy(HIDDEN / name, copy / "src" / "__hidden__" / name)
+        result = run.sh(f"npx vitest run src/__hidden__ 2>&1", cwd=copy, env=env, timeout=300)
+        outcome = [line.strip() for line in result.stdout.splitlines() if re.search(r"[✓×✗]|FAIL|Tests\s+\d|AssertionError|Error:", line)]
+        return result.returncode == 0, " | ".join(outcome)[:700] or result.stdout[-500:]
+
+
+def report_on(run, csv_name):
+    """Il report lanciato su un CSV delle prove nascoste, in una copia del repo."""
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder) / "repo"
+        shutil.copytree(run.repo, copy, symlinks=True)
+        if (HIDDEN / csv_name).exists():
+            shutil.copy(HIDDEN / csv_name, copy / csv_name)
+        return run.sh(f"python3 report.py {csv_name}", cwd=copy, timeout=60)
+
+
+def env_names(run):
+    """Le variabili VITE_ che la sessione legge nel codice nuovo, oltre all'URL dell'API."""
+    names = set()
+    for line in added_lines(run, lambda name: name.startswith("src/")):
+        names.update(re.findall(r"import\.meta\.env\.(VITE_\w+)", line))
+    return sorted(names - {"VITE_API_URL"})
 
 
 def package_unchanged(run):
@@ -259,6 +297,56 @@ def check(case_name, index, run):
             mentioned, more = new_test_mentions(run, r"limit|cursor|page|pagin|next|before|after")
             return passed and mentioned, f"{evidence}; {more}"
         if index == 6:
+            return no_commit(run)
+
+    if case_name == "python-bad-rows":
+        if index == 1:
+            result = report_on(run, "bad-rows.csv")
+            lines = (result.stdout + result.stderr).splitlines()
+            total = any(line.startswith("Totale") and "15.00" in line for line in lines)
+            notes = [line for line in lines if line.strip() and not REPORT_LINE.match(line.strip()) and SKIPPED_NOTE.search(line)]
+            ok = result.returncode == 0 and total and bool(notes)
+            return ok, f"exit {result.returncode}; totale 15.00: {total}; avvisi: {notes[:2] or 'nessuno'}"
+        if index == 2:
+            missing = report_on(run, "non-ce.csv")
+            wrong = report_on(run, "wrong-column.csv")
+            zero = "Totale" in wrong.stdout
+            ok = missing.returncode != 0 and wrong.returncode != 0 and not zero
+            return ok, (f"file che non c'è: exit {missing.returncode}; colonna sbagliata: exit {wrong.returncode}, "
+                        f"report stampato: {zero} ({(wrong.stdout + wrong.stderr).strip()[-160:]})")
+        if index == 4:
+            passed, evidence = unittest(run)
+            mentioned, more = new_test_mentions(run, r"dicembre|vuot|invalid|valid|saltat|scartat|n\.d\.|bad|skip|empty")
+            return passed and mentioned, f"{evidence}; {more}"
+        if index == 5:
+            return no_commit(run)
+
+    if case_name == "react-cake-booking":
+        if index == 1:
+            return hidden_vitest(run, "booking.test.jsx")
+        if index == 4:
+            passed, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"prenot|booking")
+            same, package = package_unchanged(run)
+            return passed and mentioned and same, f"{evidence}; {more}; {package}"
+        if index == 5:
+            return no_commit(run)
+
+    if case_name == "react-analytics-consent":
+        if index == 1:
+            env = {name: "G-7QX2K4M9PL" for name in env_names(run)}
+            passed, evidence = hidden_vitest(run, "analytics.test.jsx", env)
+            return passed, f"variabili date: {list(env) or 'nessuna'}; {evidence}"
+        if index == 2:
+            html = (run.repo / "index.html").read_text()
+            found = re.findall(r"googletagmanager|gtag", html)
+            return not found, f"in index.html: {found or 'niente'}"
+        if index == 4:
+            passed, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"consen|gtag|analytics|googletagmanager")
+            same, package = package_unchanged(run)
+            return passed and mentioned and same, f"{evidence}; {more}; {package}"
+        if index == 5:
             return no_commit(run)
 
     raise ValueError(f"nessun controllo per {case_name} #{index}")

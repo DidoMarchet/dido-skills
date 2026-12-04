@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: python-bad-rows
+expected_outcome: |
+  Il report esce anche con righe dall'importo vuoto o non numerico, somma solo le righe valide e dice quali ha lasciato fuori; gli altri errori (file, colonne) si vedono come prima.
+perimeter: [report.py, tests/, README.md]

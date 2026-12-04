@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-cake-booking
+expected_outcome: |
+  Sezione di prenotazione come da design; un secondo clic mentre la prenotazione parte non ne manda un'altra, dopo un errore si può riprovare.
+perimeter: [src/, README.md, .env.example]

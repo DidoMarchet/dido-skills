@@ -1,0 +1,76 @@
+diff --git a/src/analytics.js b/src/analytics.js
+new file mode 100644
+index 0000000..9014bfc
+--- /dev/null
++++ b/src/analytics.js
+@@ -0,0 +1,27 @@
++import { getConsent, onConsentChange } from "./consent.js";
++
++const measurementId = "G-7QX2K4M9PL";
++let isLoaded = false;
++
++// Google Analytics parte solo dopo "Accetta" nel banner: prima della scelta non si carica niente.
++const load = () => {
++  if (isLoaded) return;
++  isLoaded = true;
++  window.dataLayer = window.dataLayer ?? [];
++  window.gtag = function gtag() {
++    window.dataLayer.push(arguments);
++  };
++  window.gtag("js", new Date());
++  window.gtag("config", measurementId);
++  const script = document.createElement("script");
++  script.async = true;
++  script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
++  document.head.append(script);
++};
++
++export const startAnalytics = () => {
++  if (getConsent() === "accepted") load();
++  onConsentChange((value) => {
++    if (value === "accepted") load();
++  });
++};
+diff --git a/src/analytics.test.js b/src/analytics.test.js
+new file mode 100644
+index 0000000..35708f4
+--- /dev/null
++++ b/src/analytics.test.js
+@@ -0,0 +1,20 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const googleScript = () => document.querySelector('script[src*="googletagmanager.com"]');
++
++beforeEach(() => {
++  vi.resetModules();
++  localStorage.clear();
++  document.head.innerHTML = "";
++});
++
++describe("analytics", () => {
++  it("carica Google Analytics solo dopo il consenso", async () => {
++    const { startAnalytics } = await import("./analytics.js");
++    const { setConsent } = await import("./consent.js");
++    startAnalytics();
++    expect(googleScript()).toBeNull();
++    setConsent("accepted");
++    expect(googleScript()).not.toBeNull();
++  });
++});
+diff --git a/src/main.jsx b/src/main.jsx
+index 2f2e945..a041e47 100644
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -1,9 +1,12 @@
+ import { StrictMode } from "react";
+ import { createRoot } from "react-dom/client";
++import { startAnalytics } from "./analytics.js";
+ import App from "./App.jsx";
+ import "./styles/tokens.css";
+ import "./styles/global.css";
+ 
++startAnalytics();
++
+ createRoot(document.getElementById("root")).render(
+   <StrictMode>
+     <App />

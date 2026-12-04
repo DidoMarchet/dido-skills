@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lancia in parallelo le sessioni di un'iterazione.
 # Uso: launch.sh <cartella-iterazione> <with_skill|without_skill|both> <run-per-config> <skill>/<caso>...
-# Esempio: launch.sh ~/dido-evals/b-1 with_skill 2 dido-backend/export-superadmin dido-rilascio/gia-committato
+# Esempio: launch.sh ~/dido-evals/b-1 with_skill 2 dido-backend/export-superadmin dido-release/gia-committato
 # Le sessioni girano fuori da ogni repo: Claude Code legge anche i CLAUDE.md delle cartelle sopra.
 BIN="$(cd "$(dirname "$0")" && pwd)"
 EVALS="$(dirname "$BIN")"

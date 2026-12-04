@@ -26,7 +26,7 @@ Nel `docs/` del repo principale del progetto: quello che il suo `AGENTS.md` o `C
 | `docs/PROJECT_CHARTER.md` | solo per un prodotto nuovo: requisiti, invarianti, milestone con i criteri di chiusura, registro delle richieste (D1, D2…). Su cosa fa il prodotto vince il charter, su come si scrive il codice vincono le skill |
 | `docs/plans/<nome>.md` | un piano per milestone o per funzionalità |
 | `docs/design/<nome>.html` | il design da far approvare prima di costruire |
-| `docs/decisions/NNNN-<titolo>.md` | una decisione tecnica non banale. Se il repo ha già un registro delle decisioni (nel backend `docs/DECISIONI-ARCHITETTURA.md`), va lì, con il suo schema |
+| `docs/decisions/NNNN-<titolo>.md` | una decisione tecnica non banale. Se il repo ha già un registro delle decisioni, va lì, con il suo schema |
 | `docs/reports/<nome>.md` | il report di chiusura |
 | sezione "Dove siamo", in fondo al piano in corso | lo stato, aggiornato a ogni passo: è la memoria tra le sessioni |
 
@@ -96,7 +96,7 @@ Prima del report si ripassa il piano voce per voce: ogni riga di "Cosa si chiede
 ## Come rifare le prove
 ```
 
-La milestone la chiude chi lavora con te. Fino ad allora il piano resta in corso. Le parti chiuse vanno in `docs/parti-chiuse.md` (dido-code-style).
+La milestone la chiude chi lavora con te. Fino ad allora il piano resta in corso. Le parti chiuse vanno in `docs/parti-chiuse.md` (dido-understand).
 
 ## Riprendere
 

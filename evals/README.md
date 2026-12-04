@@ -1,6 +1,6 @@
 # Prove delle skill
 
-Sessioni vere di Claude Code (`claude -p`, Opus) su repo di prova, con controlli da script e un valutatore che non sa come è andato il lavoro. Servono a provare una modifica a una skill prima di pubblicarla, e a trasformare in uno scenario un caso vero che fallisce. Risultati: [REPORT.md](REPORT.md) e, per dido-goal, [dido-goal/REPORT.md](dido-goal/REPORT.md).
+Sessioni vere di Claude Code (`claude -p`, Opus) su repo di prova, con controlli da script e un valutatore che non sa come è andato il lavoro. Servono a provare una modifica a una skill prima di pubblicarla, e a trasformare in uno scenario un caso vero che fallisce. Risultati: [REPORT.md](REPORT.md) e, per dido-understand (prima dido-goal), [dido-understand/REPORT.md](dido-understand/REPORT.md).
 
 Servono Claude Code, Node, Python 3, git e, per il backend, Docker con l'immagine `postgres:15`.
 
@@ -13,18 +13,18 @@ Servono Claude Code, Node, Python 3, git e, per il backend, Docker con l'immagin
 | `<skill>/fixture.sh` | prepara il repo di una sessione: copia di una fixture o di uno starter a un commit fissato |
 | `<skill>/checks.py` | `JUDGED` (le verifiche da giudicare, per caso) e `check()`, che controlla le altre |
 | `<skill>/hidden/` | test nascosti: la sessione non li vede, la valutazione li copia nel repo e li toglie subito dopo |
-| `<skill>/reference/`, `dido-rilascio/work/` | soluzioni di riferimento e lavoro da rilasciare, come patch |
-| `non-starter/` | i casi su repo che non sono starter (script Python, sito React, API Fastify, gestionale Vue), per le skill neutre: i repo in `repos/`, da cui `make-fixtures.sh` fa le fixture con la loro storia git; le prove nascoste in `hidden/` |
+| `<skill>/reference/`, `dido-release/work/` | soluzioni di riferimento e lavoro da rilasciare, come patch |
+| `non-starter/` | i casi su repo che non sono starter (script Python, sito React, API Fastify, gestionale Vue), per le skill neutre: i repo in `repos/`, da cui `make-fixtures.sh` fa le fixture con la loro storia git; in `overlays/<caso>/` i file che un caso aggiunge sopra, in un commit; le prove nascoste in `hidden/`, le soluzioni di riferimento in `reference/` |
 | `dido-board/board.test.mjs` | le prove dello script di dido-board con gh e Infinity finti, senza sessioni: `node --test evals/dido-board/board.test.mjs` dalla root del repo |
 
 ## Come si lancia
 
 Dalla cartella `evals/`:
 
-1. Le fixture dei repo piccoli: `bash dido-code-style/make-fixtures.sh`, `bash dido-goal/make-fixtures.sh`. Le copie degli starter le fa `fixture.sh` a ogni sessione.
+1. Le fixture dei repo piccoli: `bash dido-code-style/make-fixtures.sh`, `bash dido-understand/make-fixtures.sh`. Le copie degli starter le fa `fixture.sh` a ogni sessione.
 2. `bin/launch.sh ~/dido-evals/<iterazione> <with_skill|without_skill|both> <sessioni> <skill>/<caso>...`, per esempio `bin/launch.sh ~/dido-evals/backend-1 with_skill 2 dido-backend/export-superadmin`. Le sessioni girano in `~/dido-evals/`, fuori da ogni repo, perché Claude Code legge anche i `CLAUDE.md` delle cartelle sopra.
 3. `python3 bin/grade.py ~/dido-evals/<iterazione> prepare`: controlla le verifiche da script e scrive `blind/bundle.md` per quelle di giudizio.
-4. Un agente legge il pacchetto e giudica, con il prompt di [dido-goal/README.md](dido-goal/README.md), e scrive `blind/verdicts.json`.
+4. Un agente legge il pacchetto e giudica, con il prompt di [dido-understand/README.md](dido-understand/README.md), e scrive `blind/verdicts.json`.
 5. `python3 bin/grade.py ~/dido-evals/<iterazione> merge`: `grading.json` di ogni sessione e `summary.md` con le verifiche passate, tempo e costo medi per caso, righe cambiate e file fuori dal perimetro del caso.
 6. Poi i Postgres delle sessioni: `for run in ~/dido-evals/<iterazione>/*/*/*/run-*; do bin/backend-db.sh stop "$run"; done`.
 

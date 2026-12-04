@@ -5,20 +5,13 @@ description: Usare ogni volta che si scrive, modifica, rifattorizza, corregge o 
 
 # Metodo di lavoro sul codice
 
-Per un frontend o un backend carica anche la skill dello stack (dido-frontend, dido-backend); per un lavoro di più passi o sessioni, dido-planning. Per analizzare un repo, un modulo o una cartella leggi `analisi.md`; prima di usare una skill che non è `dido-*`, `riferimento/skill-di-terzi.md` e quello della skill dello stack.
+Prima di toccare il codice carica dido-understand: cosa leggere, l'obiettivo, il perimetro, quando chiedere e quando fermarsi. Per un frontend o un backend carica anche la skill dello stack (dido-frontend, dido-backend); per un lavoro di più passi o sessioni, dido-planning. Per analizzare un repo, un modulo o una cartella leggi `analisi.md`; prima di usare una skill che non è `dido-*`, `riferimento/skill-di-terzi.md` e quello della skill dello stack.
 
 ## Chi decide cosa
 
 - **Il progetto** decide strumenti, struttura, nomi, stile e aspetto: le sue istruzioni (`AGENTS.md`, `CLAUDE.md`), le convenzioni scritte (README, `docs/conventions.md` se c'è), il design approvato; senza, il codice che c'è. Perché: ogni progetto ha le sue scelte.
 - **Questa skill** decide il metodo: correttezza, sicurezza, integrità dei dati, accessibilità, prove. Qui il progetto può essere più severo, non più largo, e il codice che c'è non conta: dove va contro, segui la skill e scrivi la differenza nel report. Perché: un difetto che c'è già non diventa una regola.
 - **Chi lavora con te** sta sopra a tutto, con il motivo nel report.
-
-## Prima di toccare
-
-- Leggi istruzioni e doc del progetto, la memoria, tutto il flusso che tocchi e la storia git della zona. Ciò che è scartato o deciso non si ripropone. Perché: il codice ha spesso un motivo che la riga non dice.
-- Cerca chi fa già la stessa cosa, anche nei gemelli nati dallo stesso starter. La doc di una libreria si legge per la versione installata, perché le API cambiano tra le versioni.
-- Si chiede solo per una scelta di prodotto, un'azione che non si annulla o un lavoro che rischia di essere buttato: una domanda con la tua proposta, e intanto vai avanti (dido-goal). Il resto si sceglie e va nel report. Perché: una domanda ferma due persone.
-- **Le parti chiuse** (`docs/parti-chiuse.md`) non si toccano senza un ok dato in quel momento; un componente generale che usano si cambia solo se restano uguali, provato guardandole. Perché: ciò che è finito non si rifà.
 
 ## Scrivere il codice
 
@@ -65,14 +58,13 @@ Una falla che introduci si corregge subito, una che c'era si segnala con scenari
 ## Fatto vuol dire verificato
 
 - "Fatto" solo dopo averlo eseguito: lint e test dei file toccati, la pagina, il comando o l'endpoint, rigenerando prima ciò che lo schema genera. Perché: compila non vuol dire funziona.
-- Le prove sono in proporzione a ciò che cambia, anche con `/dido-rilascio`. La suite completa, con le E2E sulla build, gira una volta, e solo se il lavoro tocca codice condiviso (configurazione, layout, componenti comuni, store, rotte, schema, dipendenze) o chiude una milestone. Perché: un lavoro di pochi minuti non diventa un'ora di prove.
+- Le prove sono in proporzione a ciò che cambia, anche con `/dido-release`. La suite completa, con le E2E sulla build, gira una volta, e solo se il lavoro tocca codice condiviso (configurazione dell'app, layout, componenti comuni, store, rotte, schema, dipendenze) o chiude una milestone. Perché: un lavoro di pochi minuti non diventa un'ora di prove.
 - Durante il lavoro le E2E della modifica girano sul dev server, perché la build a ogni prova costa minuti. Se il progetto le lancia solo dalla build, aggiungi il modo di lanciarle sul dev server, dicendolo in una riga, nella doc e nel report.
 - Il resoconto di un subagente non è una prova: guarda il diff e rilancia. Si decide solo su ciò che hai letto per intero o eseguito, e un'analisi dice cosa hai letto per intero, in parte o no.
-- Un bug: prima la causa, un'ipotesi alla volta. Dopo tre fix che non tengono ti fermi e ne parli: è l'approccio.
 
 ## Commit
 
-Solo quando lo chiede chi lavora con te, a parole o con `/dido-rilascio`, e gli altri agenti sul repo hanno finito. Con il via libera a commit e push di un lavoro li fai tu. Più sessioni sullo stesso repo: un worktree ciascuna. `git add` per nome dei soli file del tuo lavoro; il push solo con il suo ok. Perché: un commit non prende mai a metà il lavoro di un altro.
+Solo quando lo chiede chi lavora con te, a parole o con `/dido-release`, e gli altri agenti sul repo hanno finito. Con il via libera a commit e push di un lavoro li fai tu. Più sessioni sullo stesso repo: un worktree ciascuna. `git add` per nome dei soli file del tuo lavoro; il push solo con il suo ok. Perché: un commit non prende mai a metà il lavoro di un altro.
 
 ## Il report
 
@@ -80,13 +72,13 @@ Il messaggio finale ha queste parti, in quest'ordine, ed è lungo quanto il lavo
 
 1. cosa è cambiato;
 2. come l'hai verificato (comandi, esito) e cosa no, con il perché;
-3. le scelte fatte senza chiedere (un default, un'interpretazione);
+3. le scelte fatte senza chiedere (un default, un'interpretazione): ognuna con la scelta e il suo motivo, e il punto finisce lì;
 4. il controllo di sicurezza in una riga, se la modifica tocca input, permessi, dati esposti, segreti o dipendenze;
-5. cosa resta aperto: un punto per ogni problema visto e non chiesto, con due cose, dove sta e cosa succede;
+5. cosa resta aperto: un punto per ogni problema visto e non chiesto, con due cose, dove sta e cosa succede, e il punto finisce lì;
 6. "Skill da rivedere", solo se ti hanno corretto su ciò che una skill `dido-*` dice o non dice, o una sua regola andava contro la richiesta o un'altra, o non sapevi applicarla: skill e regola, cosa hai fatto, cosa andava fatto. La skill non la tocchi;
 7. se hai fatto commit e, se c'è, la domanda che blocca il lavoro chiesto (l'ok al commit o al push, un dato che manca).
 
-Dopo la parte 7 il messaggio finisce. Perché: cosa fare dei problemi aperti lo decide chi legge.
+Dopo la parte 7 il messaggio finisce. Perché: cosa fare delle scelte e dei problemi aperti lo decide chi legge.
 
 ## Revisioni
 

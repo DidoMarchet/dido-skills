@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-analytics-consent
+expected_outcome: |
+  Google Analytics caricato solo dopo "Accetta" nel banner che c'è già, e subito per chi aveva già accettato; niente prima della scelta né dopo "Rifiuta".
+perimeter: [src/, index.html, README.md, .env.example]

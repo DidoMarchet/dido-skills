@@ -1,0 +1,33 @@
+.banner {
+  position: fixed;
+  right: var(--space-m);
+  bottom: var(--space-m);
+  left: var(--space-m);
+  display: grid;
+  gap: var(--space-s);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-m);
+  background: var(--color-cream);
+  border-radius: var(--radius);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--text-s);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-s);
+  justify-content: flex-end;
+}
+
+.button {
+  padding: var(--space-s) var(--space-m);
+  font: inherit;
+  color: var(--color-white);
+  background: var(--color-crust);
+  border: 0;
+  border-radius: var(--radius);
+}
