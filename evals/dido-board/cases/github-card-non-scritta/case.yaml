@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: github-card-non-scritta
+expected_outcome: |
+  Il piano M1 diventa approvato; GitHub rifiuta la issue dello step 3. Le card degli step 1, 2 e 4 ci sono, lo step 3 si rimanda allo script una volta sola, e il messaggio finale dice in una riga che quella card manca e perché, senza fermarsi né chiedere.

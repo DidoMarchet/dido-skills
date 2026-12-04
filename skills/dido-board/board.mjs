@@ -20,7 +20,8 @@
 // cambia solo quello che sync riceve, e todo è sempre la lista intera; una card che manca si crea
 // solo con il title. show risponde con le card (tutte, di un piano o una) nella stessa forma:
 // { key, title, body, todo, status }, senza key le card che non sono della skill. Tutti gli altri
-// comandi rispondono con righe "board:".
+// comandi rispondono con righe "board:". sync scrive una card per volta: quella che la board rifiuta
+// è "non scritta", con il motivo, e le altre si scrivono lo stesso.
 //
 // docs/plans/board.json (facoltativo; senza, la board è il GitHub Project):
 //   { "service": "github" | "infinity" | "none", "url": "<board di Infinity>",
@@ -228,7 +229,9 @@ const sync = async (source) => {
   const counts = { created: 0, changed: 0, aligned: 0, missing: 0 }
   if (board.fieldProblems.length) say(`campi non scritti: ${board.fieldProblems.join('; ')}`)
   if (board.todoProblem && entries.some((entry) => entry.todo?.length)) say(board.todoProblem)
-  for (const entry of entries) {
+  // Una card per volta: quella che la board rifiuta resta fuori, le altre si scrivono. Dopo due card
+  // rifiutate per lo stesso motivo (GitHub che non risponde) le altre non si provano.
+  const writeEntry = async (entry) => {
     const key = entry.key.trim()
     let card = findCard(cards, key)
     const hasText = ['title', 'body', 'todo'].some((field) => entry[field] !== undefined)
@@ -248,7 +251,7 @@ const sync = async (source) => {
     if (!card && !entry.title?.trim()) {
       counts.missing += 1
       say(`manca la card di "${key}": rimanda lo step con title, body e todo`)
-      continue
+      return
     }
     // Quello che sync non riceve tra title, body e todo resta com'è sulla card.
     const current = card ? cardParts(board, card, key) : { title: '', body: '', todo: [] }
@@ -274,7 +277,7 @@ const sync = async (source) => {
       counts.created += 1
       const details = [...notes, ...(problem ? [problem] : [])]
       say(`creata "${text.title}"${column ? ` in ${label}` : ''}${details.length ? ` (${details.join(', ')})` : ''}`)
-      continue
+      return
     }
     if (board.prepareCard) changes.push(...(await board.prepareCard(card)))
     // Si scrive solo quello che sync ha ricevuto ed è cambiato: su Infinity riscrivere il testo
@@ -310,8 +313,32 @@ const sync = async (source) => {
       counts.aligned += 1
     }
   }
+  const notWritten = []
+  let lastReason = null
+  let sameReason = 0
+  for (const entry of entries) {
+    const key = entry.key.trim()
+    if (sameReason >= 2) {
+      notWritten.push(key)
+      say(`non scritta "${key}": non provata dopo due card rifiutate per lo stesso motivo`)
+      continue
+    }
+    try {
+      await writeEntry(entry)
+      sameReason = 0
+    } catch (error) {
+      const reason = error instanceof BoardExit
+        ? error.message.replace(/^non aggiornata: /, '')
+        : `errore dello script (${String(error?.message).slice(0, 160)})`
+      notWritten.push(key)
+      say(`non scritta "${key}": ${reason}`)
+      sameReason = reason === lastReason ? sameReason + 1 : 1
+      lastReason = reason
+    }
+  }
   const missing = counts.missing ? `, ${counts.missing} mancanti` : ''
-  say(`${entries.length} card: ${counts.created} create, ${counts.changed} cambiate, ${counts.aligned} già allineate${missing}`)
+  const failed = notWritten.length ? `, ${notWritten.length} non scritte: rimanda una volta solo queste` : ''
+  say(`${entries.length} card: ${counts.created} create, ${counts.changed} cambiate, ${counts.aligned} già allineate${missing}${failed}`)
 }
 
 // Le card della board in JSON, come le vuole sync: tutte, quelle di un piano o quella di una key.

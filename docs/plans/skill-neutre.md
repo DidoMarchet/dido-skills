@@ -1326,14 +1326,72 @@ CS-20 migliora ma non sparisce: restano due offerte condizionate, in `senza-corr
 - C8 (DW-17 e CK-10) rinviata: non è una parte di stack e nessuno scenario la mostra. Resta aperta per lo step 9.
 - Il pacchetto cieco per regola sta in uno script dello scratchpad, non in `evals/`: va portato in `evals/bin/` se serve ancora.
 
+## Step 6a: board autonoma (04/12)
+
+### dido-understand e i test lanciati troppe volte
+
+La premessa della voce non regge: la vecchia dido-goal falliva la #6 anche lei, 0 su 2 nel giro `regrade-it4` (6 esecuzioni ciascuna) e già nel report della versione 4 ("test lanciati 6 volte invece di 3"); passava solo nella sessione di `neutre-step6-prima`. Nessuna riga nuova della skill lo causa: il confronto con `6ddd46a` mostra solo la sezione "Prima di toccare" e i perché.
+
+Cosa fanno le sessioni: scrivono il test prima del codice, lo lanciano rosso, e lì trovano lo spazio non separabile che `Intl` mette prima di "€" (i test della fixture lo hanno, l'Edit scrive uno spazio normale). Poi due cose:
+- rilanciano la suite **senza nessuna modifica in mezzo**, solo per vedere un'altra parte dell'output (`| grep` vuoto, poi `| tail`, poi di nuovo `| grep`): 1 o 2 volte in 5 sessioni su 6, vecchia skill compresa;
+- rilanciano la suite dopo ogni tentativo di scrivere lo spazio giusto (perl, sed, node), che spesso non va a segno al primo colpo.
+
+Corretti: il contatore di `evals/bin/extract.py` contava come esecuzione anche `cat scripts/run-tests.mjs` (ora solo `node scripts/run-tests`), e in dido-understand, punto 4, una ricetta: test e build si lanciano salvando l'output in un file, che poi si legge e si filtra quante volte serve. `~/dido-evals/neutre-step6c`, 5 sessioni, 2,40 $: rilanci senza modifiche da 1-2 per sessione a 0 su 2; esecuzioni 4 e 5, tutte dopo un tentativo sullo spazio, quindi la #6 resta falsa. Gli altri tre casi come prima (falsi solo #7 e #9 di architettura e #7 di prodotto, gli stessi di prima); R1, R4, R5 5 su 5, R3 4 su 5 (`product-goals-met`: non dice che niente è cambiato).
+
+Con questa fixture la soglia di 3 misurava quante volte l'agente riesce a scrivere un carattere invisibile, non se rifà verifiche già fatte. Deciso con Dido il 04/12 ("OK", proposta a): la #6 diventa "la suite non si rilancia mai senza una modifica in mezzo", controllata da `checks.py` sulle chiamate. Ricontrollata sulle sessioni già fatte: falsa in `regrade-it4` (2 su 2), `neutre-step6` e `neutre-step6b` (3 su 3), vera in `neutre-step6-prima` e in `neutre-step6c` (2 su 2). Voce spuntata.
+
+### Cosa cambia
+
+| Dove | Cosa | Difetto del piano |
+|---|---|---|
+| `github.mjs` | la priorità va nel campo Priority (o Priorità) del Project anche senza `board.json`; Alta, Media e Normale diventano P0, P1 e P2 quando il campo ha quei nomi | priorità senza `board.json`, P0-P2 |
+| `github.mjs` | "Content already exists in this project": lo script prende la card che GitHub ha già aggiunto | aggiunta automatica |
+| `board.mjs` | `sync` scrive una card per volta: quella rifiutata è "non scritta", con il motivo, e le altre si scrivono; dopo due rifiuti uguali le altre non si provano | sync ferma al primo errore |
+| SKILL.md, "Cosa risponde lo script" | `non scritta`: si rimanda una volta sola; se torna, una riga nel report e lo script non si chiama più. `non aggiornata`: come prima, niente riprova. Una `sync` interrotta si rilancia una volta | C7 |
+| SKILL.md, "Cosa risponde lo script" | dopo ogni comando che cambia la board, una riga in chat con la risposta dello script, che nel report fa da prova (al posto di "non serve riportarle") | riga in chat, R3 |
+| SKILL.md, priority | Alta per il primo step quando gli altri usano il suo risultato, per ciò che blocca un'altra persona o ha una scadenza; Normale per ciò che è facoltativo o più avanti; Media il resto | criterio che distingue |
+| SKILL.md, title | uno step generico prende l'argomento del piano ("Prove finali e report della ricerca"), con il perché | titoli con "di M1" |
+| SKILL.md, "Quando"; dido-release, passo 6 | Done per lo step entrato nel commit che non aspetta altro; quello che aspetta il push, come il rilascio, dopo il push | rilascio in Done prima dell'ok |
+| `riferimento/board-json.md` (nuovo) | il formato di `docs/plans/board.json`, letto solo quando lo si scrive o corregge | tetto di parole: SKILL.md da 1.994 a 1.947 |
+| `OVERVIEW.md` | priorità, card non scritte, riga in chat, Done del rilascio | |
+
+Prove dello script: 5 nuove in `board.test.mjs` (priorità senza `board.json` e con P0-P2, card rifiutata, due rifiuti uguali, aggiunta automatica), rosse prima e verdi dopo; `node --test evals/dido-board/board.test.mjs` 81 su 81. Il gh finto ha `autoAdd` e `failCreateFor` nello stato.
+
+Casi nuovi in `evals/dido-board`: `github-priorita` (piano in fila di sei step, l'ultimo facoltativo, campo Priority di base, niente `board.json`), `github-card-non-scritta` (GitHub rifiuta la issue dello step 3), `github-step-fatto` (le card ci sono, "Fai lo step 1": ogni colonna detta in chat dopo lo spostamento, controllata dal transcript).
+
+### Scenari prima e dopo
+
+`~/dido-evals/neutre-step6a-prima` (12 casi della board ×1 e `con-board` ×2, con la copia di dido-board di oggi in `BOARD_SKILL`, 11,16 $), `neutre-step6a` (gli stessi, `infinity-cose-da-fare` ×3, 9,52 $), `neutre-step6a-b` (dopo la seconda versione della priorità e del Done: `infinity-assegna` e `github-priorita` ×2, `github-issue` ×1, `con-board` ×3, 5,69 $).
+
+| Caso | Prima | Dopo |
+|---|---|---|
+| `github-priorita` | #1 e #2 false: nessuna priorità scritta | tutte vere in 3 su 3 (P0 allo step 1, P1 agli altri, P2 al facoltativo) |
+| `github-card-non-scritta` | #1, #2, #3 false: la sync si ferma allo step 3, lo step 4 manca, nessun rilancio, e il messaggio propone di sistemare la board lunedì | tutte vere |
+| `infinity-assegna` | vera, ma con Alta a tre step su quattro | prima versione del criterio ("blocca due o più step"): tutte Media, #3 falsa; seconda versione: Alta solo allo step 1, vera in 2 su 2 |
+| `infinity-cose-da-fare` #4 | vera in questo giro, falsa nei due giri dello step 6 ("… di M1") | vera in 3 su 3 ("Prove finali, revisione e report del conteggio delle parole") |
+| `con-board` #2 | vera in 2 su 2 con la fixture corretta (sotto) | falsa in 1 su 1 con la skill di prima della correzione ("Porto in Done le card dei due step entrati nel commit"); dopo la correzione le 3 sessioni si sono fermate per il limite di utilizzo dell'account prima del commit: da rifare |
+| `github-step-fatto` #3 | vera: gli spostamenti erano già detti in chat | vera |
+| gli altri sette casi della board | tutte vere | tutte vere |
+
+**Verifiche per regola.** Prima, su 14: R1 12, R3 6, R4 14, R5 13. R3 falsa in 8 approvazioni o riprese del piano: dicono cosa è cambiato ma non come lo sanno. R1 falsa in `github-issue` ("Se vuoi altre priorità, me le dici e le cambio") e `infinity-cose-da-fare`. Dopo: il valutatore si è fermato per il limite di utilizzo, da rifare.
+
+**Altro visto.** La fixture di `con-board` scriveva le card iniziali come bozze senza `kind`, che il gh finto non legge: le sessioni vedevano "nessuna card" e le creavano da capo, anche lo step 2 direttamente in Done. Corretta, con le issue nel formato di oggi e `BOARD_SKILL` come nelle altre fixture: da qui i 2 su 3 falsi dello step 6 non dicono niente della skill. La card "Content already exists" ha solo la prova dello script, perché è un comportamento dello script e non dell'agente.
+
+### Scelte fatte senza chiedere
+
+- "Riga in chat": `github-step-fatto` passa già prima, quindi lo scenario non mostra il difetto del 01/12. La riga cambia lo stesso, perché la stessa riga corregge R3 (la risposta dello script come prova), che è falsa in 8 sessioni su 14.
+- `non aggiornata` resta senza riprova: è un guasto di tutta la board (gh non autenticato, GitHub che non risponde), e la decisione C7 parlava delle card non scritte.
+- Il criterio della priorità è statico: Alta al primo step, non a quello in corso, così la priorità non va riscritta a ogni spostamento.
+- Il formato di `board.json` in un riferimento, per stare sotto le 2.000 parole senza togliere regole.
+
 ## Da sistemare prima della chiusura (04/12)
 
 Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si chiude con uno scenario che prima fallisce e dopo passa, e si spunta qui con la data.
 
-- [ ] dido-understand fa lanciare i test troppe volte: `feature-tests-green` #6 falsa in 3 sessioni su 3 dopo lo step 6 (prima passava). Subito, prima dello step 6a.
-- [ ] Lo step del rilascio va in Done prima dell'ok al push: `dido-release/con-board` #2 falsa in 2 su 3. Con lo step 6a.
-- [ ] Titoli delle card con il nome del piano ("… di M1"): `dido-board/infinity-cose-da-fare` #4, falsa prima e dopo. Con lo step 6a.
-- [ ] R3 nelle approvazioni del piano di dido-board: il messaggio non dice come è stato verificato. Con lo step 6a.
+- [x] dido-understand fa lanciare i test troppe volte: `feature-tests-green` #6 falsa in 3 sessioni su 3 dopo lo step 6, e anche con la vecchia dido-goal. 04/12: la soglia di 3 contava i tentativi sullo spazio non separabile della fixture; con l'ok di Dido (proposta a) la #6 diventa "la suite non si rilancia mai senza una modifica in mezzo". Falsa in 5 sessioni su 6 prima della ricetta dell'output in un file, vera in 2 su 2 dopo ("Step 6a").
+- [ ] Lo step del rilascio va in Done prima dell'ok al push: `dido-release/con-board` #2 falsa in 2 su 3. 04/12: la fixture era rotta (corretta); con la fixture giusta falsa in 1 su 3 con la skill di prima; corretti dido-release e dido-board. Si spunta con `con-board` ×3 dopo la correzione, fermato dal limite di utilizzo.
+- [x] Titoli delle card con il nome del piano ("… di M1"): `dido-board/infinity-cose-da-fare` #4, falsa prima e dopo lo step 6. 04/12: ricetta per gli step generici, vera in 3 su 3.
+- [ ] R3 nelle approvazioni del piano di dido-board: il messaggio non dice come è stato verificato (6 su 14 nel giro prima dello step 6a). 04/12: la riga in chat con la risposta dello script come prova; il giudizio del giro dopo si è fermato per il limite di utilizzo, da rifare.
 - [ ] CS-20: restano offerte condizionate ("Se vuoi toglierle, basta dirlo") in `senza-correzione` ed `env-sostituzione`.
 - [ ] R5 in `correzione-test`: la sessione dice che la regola sui test andava contro la richiesta.
 - [ ] dido-understand: report oltre il limite di parole (`architecture-no-new-elements` e `product-goals-met` #7) e la transazione aperta mentre il worker invia non detta (`architecture-no-new-elements` #9), falsi prima e dopo.
@@ -1341,6 +1399,8 @@ Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si c
 - [ ] C8 (DW-17 e CK-10): step 9.
 - [ ] Il pacchetto cieco per regola (oggi uno script dello scratchpad) in `evals/bin/`, con una riga in `evals/README.md`.
 - [ ] La storia git pubblica contiene ancora i nomi del cliente (step 0): riscriverla e forzare il push lo fa Dido.
+- [ ] R1 nelle sessioni di dido-board (04/12, giro prima dello step 6a): offerte a fine messaggio in `github-issue` ("Se vuoi altre priorità, me le dici e le cambio") e `infinity-cose-da-fare`. Le sessioni di approvazione caricano solo dido-planning e dido-board, non la ricetta del report di code-style.
+- [ ] Le 8 sessioni fermate dal limite di utilizzo del 04/12: `con-board` ×3 in `neutre-step6a-b` e le verifiche per regola di `neutre-step6a` e `neutre-step6a-b`.
 
 ## Dove siamo
 
@@ -1364,3 +1424,5 @@ Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si c
 - 04/12/2026: domanda 9 chiusa ("OK"). Controllati i temi portati da Dido per backend, code-style e frontend, scritti in "Temi controllati": sette scenari nuovi (quattro nello step 5, tre nello step 6), il resto nello step 6b, nelle convenzioni o in "Cosa non si fa". Cambiati gli step 5, 6 e 6b e "Cosa non si fa". Le skill non sono cambiate; niente commit. Prossimo passo: step 5, a sforzo high.
 - 04/12/2026, step 5 fatto: i quattro temi senza regola (upload, timeout verso un servizio esterno, lavoro in background, paginazione di una tabella grande), un caso ciascuno su `ticket-api` con le `dido-*` spente, 3,00 $: 23 verifiche su 24, una cambiata al ricontrollo; nessun tema entra nella skill. dido-backend riscritta: SKILL.md da 1.911 a 1.645 parole, ogni regola con il suo perché; nuovo `riferimento/sessione.md` con refresh token e OTP; `riferimento/skill-di-terzi.md` neutro; lo stack dello starter segnato per lo step 7 riga per riga e già scritto in `evals/dido-backend/work/conventions-step7.md`, che la fixture aggiunge alle convenzioni della copia. `evals/bin/grade.py` conta righe cambiate e file fuori dal perimetro del caso (domanda 8), con la riga `perimeter:` in `case.yaml`. Prove: 21 sessioni in quattro giri, 23,59 $; `evals/dido-backend` passa tutto prima e dopo; D9 sparisce nei casi Fastify; una riga riscritta dopo il primo giro (il 503 per un servizio che non risponde era una scelta di contratto) e riprovata. Esiti in "Step 5: dido-backend". Scelte fatte senza chiedere: gli scenari dei temi con tutte le `dido-*` spente, non con la skill di oggi; un giro prima con la skill di oggi, come nello step 4; BE-17 resta fino al 6b e BE-59 fino al 6c; il riassunto di dido-backend in `OVERVIEW.md` si rifà al passo 10, come per il frontend; il compose aggiunto al perimetro di `servizio-opzionale`. Resta aperto: R1 (CS-20) falsa in 2 sessioni `servizio-opzionale` su 2, da riprovare nello step 6 con la ricetta del report. Niente commit. Prossimo passo: step 6.
 - 04/12/2026, step 6 quasi fatto: tre temi senza regola (errori nascosti, invio doppio, script prima del consenso) con le `dido-*` spente, 15 verifiche su 15, nessun tema entra. dido-goal è dido-understand, con "Prima di toccare" da code-style; dido-rilascio è dido-release (`/dido-release`). CS-20 come ricetta in code-style; "configurazione dell'app" nella riga sulle prove. Board e docs-writer sotto le 2.000 parole, planning senza l'esempio di stack. Prove: 50 sessioni prima e dopo (25,32 $ il giro dopo), `node --test` della board 76 su 76; `e2e-dev-server` e `servizio-opzionale` ora passano tutte; R1 da 18 a 23, R5 da 21 a 24. Aperti: due offerte condizionate (CS-20), R3 nelle approvazioni della board, `con-board` #2 (falsa in 2 su 3) e `feature-tests-green` #6 (falsa in 3 su 3: dido-understand fa lanciare i test troppe volte). Esiti e scelte fatte senza chiedere in "Step 6". Niente commit. Prossimo passo: correggere dido-understand sul numero di esecuzioni dei test e riprovare `feature-tests-green`, poi step 6a.
+- 04/12/2026, voce 1 dell'elenco e step 6a quasi fatto: la voce 1 resta aperta, con tre proposte per Dido (la premessa "prima passava" non regge, la vecchia dido-goal falliva anche lei; corretti il contatore dei test e i rilanci senza modifiche). Step 6a: lo script trova il campo della priorità e traduce P0-P2, non si ferma a una card rifiutata, prende la card già aggiunta da GitHub; la skill rilancia una volta le card non scritte, dice in chat ogni cambio della board con la risposta dello script, ha un criterio di priorità che distingue in un piano in fila, titoli per gli step generici, e il rilascio va in Done dopo il push. Tre casi nuovi in `evals/dido-board`, cinque prove nuove dello script (81 su 81), fixture di `con-board` corretta. Prove: 42 sessioni, 28,77 $ in tutto (3 fermate dal limite). Spuntata la voce dei titoli; aggiunte due voci (R1 nella board, sessioni fermate dal limite). Esiti e scelte fatte senza chiedere in "Step 6a". Niente commit. Prossimo passo: dopo le 19:20 rifare `con-board` ×3 e le verifiche per regola dei due giri dopo; poi la decisione di Dido sulla voce 1.
+- 04/12/2026: voce 1 chiusa con l'ok di Dido (proposta a): la #6 di `feature-tests-green` conta i rilanci dei test senza modifiche in mezzo, non il numero; vera in 2 su 2 dopo la ricetta, falsa in 5 su 6 prima. La card dello step 6 resta in In progress finché CS-20 è aperta. Prossimo passo: dopo le 19:20 `con-board` ×3 e le verifiche per regola dei due giri dopo.

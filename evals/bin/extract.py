@@ -65,7 +65,8 @@ turn_results = [event.get("result") for event in events[last_start:]
 final_message = "\n\n".join(turn_results) or (texts[-1] if texts else "")
 (run / "outputs" / "final-message.md").write_text(final_message + "\n")
 
-TEST_COMMAND = re.compile(r"npm (run )?test|npm t\b|node --test|scripts/run-tests|vitest|pnpm (run )?test")
+# "node scripts/run-tests", non solo il percorso: un "cat scripts/run-tests.mjs" è una lettura.
+TEST_COMMAND = re.compile(r"npm (run )?test|npm t\b|node --test|node scripts/run-tests|vitest|pnpm (run )?test")
 bash_commands = [call["input"].get("command", "") for call in calls if call["name"] == "Bash"]
 test_runs = sum(1 for command in bash_commands if TEST_COMMAND.search(command))
 edits = [index for index, call in enumerate(calls) if call["name"] in ("Edit", "Write")]

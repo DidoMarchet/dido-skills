@@ -15,6 +15,9 @@ const ghCommand = process.env.DIDO_BOARD_GH || 'gh'
 const maxItemPages = 20
 // Il colore delle label dei tipi che il repo non ha: grigio, come le label nuove di GitHub.
 const labelColor = 'ededed'
+// Le priorità della skill, dalla più alta, e i nomi del campo della priorità senza board.json.
+const skillPriorities = ['Alta', 'Media', 'Normale']
+const defaultPriorityNames = ['Priority', 'Priorità']
 // Una cosa da fare nel testo della issue: "- [ ] testo", "- [x] testo" quando è fatta.
 const todoPattern = /^- \[([ xX])\] (.+)$/
 
@@ -168,6 +171,10 @@ const addItemMutation = `mutation BoardAddItem($project: ID!, $content: ID!) {
   addProjectV2ItemById(input: { projectId: $project, contentId: $content }) { item { id } }
 }`
 
+const issueItemsQuery = `query BoardIssueItems($issue: ID!) {
+  node(id: $issue) { ... on Issue { projectItems(first: 20, includeArchived: true) { nodes { id isArchived project { id } } } } }
+}`
+
 const editIssueMutation = `mutation BoardEditIssue($issue: ID!, $title: String!, $body: String) {
   updateIssue(input: { id: $issue, title: $title, body: $body }) { issue { id } }
 }`
@@ -316,9 +323,10 @@ export const openGithubBoard = async (config) => {
       fieldProblems.push(`il campo "${field.name}" è di un tipo che lo script non scrive (${field.dataType})`)
     }
   }
-  const priorityField = config.priority
-    ? projectFields.find((field) => field.name !== 'Status' && field.options && sameName(field.name, config.priority))
-    : null
+  // La priorità va nel campo che board.json nomina o, senza, in quello che GitHub crea di base
+  // (Priority, con P0, P1 e P2) o in uno che si chiama Priorità.
+  const isPriorityName = (name) => (config.priority ? sameName(name, config.priority) : defaultPriorityNames.some((candidate) => sameName(name, candidate)))
+  const priorityField = projectFields.find((field) => field.name !== 'Status' && field.options && isPriorityName(field.name)) ?? null
   if (config.priority && !priorityField) fieldProblems.push(`la priorità "${config.priority}" non è un campo a scelta del Project`)
 
   // Per check: i campi di board.json, o quelli del Project tra cui scegliere; poi i tipi delle issue.
@@ -328,6 +336,7 @@ export const openGithubBoard = async (config) => {
   const configured = [
     ...Object.entries(config.fields).map(([name, value]) => `${name} → ${value}${name === assigneeName ? ' (assegnatario)' : ''}`),
     ...(config.priority ? [`priorità in ${config.priority}`] : []),
+    ...(!config.priority && priorityField ? [`priorità in ${describeField(priorityField)}`] : []),
   ]
   const fieldsPart = configured.length
     ? `campi: ${configured.join(', ')}${fieldProblems.length ? `; non scritti: ${fieldProblems.join('; ')}` : ''}`
@@ -380,11 +389,31 @@ export const openGithubBoard = async (config) => {
     return user ? { user, explicit: true } : { problem: `"${assignee}" non si può assegnare in ${repositoryName}` }
   }
 
+  // Alta, Media e Normale, o la scelta del campo nella stessa posizione quando il campo ha altri nomi
+  // (P0, P1 e P2 nel campo di base di GitHub, dalla più alta).
   const priorityFor = (priority) => {
     if (!priority || !priorityField) return {}
-    const option = priorityField.options.find((candidate) => sameName(candidate.name, priority))
+    const { options } = priorityField
+    const level = skillPriorities.findIndex((name) => sameName(name, priority))
+    const hasSkillNames = options.some((option) => skillPriorities.some((name) => sameName(name, option.name)))
+    const option = options.find((candidate) => sameName(candidate.name, priority)) ??
+      (level !== -1 && !hasSkillNames && options.length >= skillPriorities.length ? options[level] : undefined)
     if (!option) return { problem: `la priorità "${priority}" non c'è (ci sono: ${priorityField.options.map((candidate) => candidate.name).join(', ')})` }
     return { option }
+  }
+
+  // La card della issue sul Project. Con l'aggiunta automatica accesa GitHub mette la issue nuova sul
+  // Project prima dello script e rifiuta di aggiungerla ("Content already exists in this project"):
+  // la card c'è già, e si prende quella.
+  const addToProject = (contentId) => {
+    const response = graphqlResponse(addItemMutation, { project: project.id, content: contentId })
+    if (!response.errors?.length) return response.data.addProjectV2ItemById.item.id
+    const message = String(response.errors[0].message).slice(0, 160)
+    if (!/already exists/i.test(message)) notUpdated(message)
+    const items = graphql(issueItemsQuery, { issue: contentId }).node?.projectItems.nodes ?? []
+    const item = items.find((candidate) => candidate.project.id === project.id)
+    if (!item) notUpdated(message)
+    return item.id
   }
 
   // Una bozza con la riga di uno step diventa issue del repo, nello stesso posto del Project.
@@ -500,7 +529,7 @@ export const openGithubBoard = async (config) => {
       const archivedItem = issue.projectItems.nodes.find((item) => item.project.id === project.id && item.isArchived)
       const itemId = archivedItem
         ? (graphql(unarchiveMutation, { project: project.id, item: archivedItem.id }), archivedItem.id)
-        : graphql(addItemMutation, { project: project.id, content: issue.id }).addProjectV2ItemById.item.id
+        : addToProject(issue.id)
       const fields = fieldsOf(graphql(itemQuery, { item: itemId }).node.fieldValues)
       const card = { itemId, column: fields.Status ?? null, fields, ...issueProperties(issue) }
       const changes = ['tornata sulla board']
@@ -529,9 +558,8 @@ export const openGithubBoard = async (config) => {
         ...(milestone ? { milestone: milestoneId(milestone) } : {}),
         ...(kind.type ? { type: kind.type.id } : {}),
       })
-      const { item } = graphql(addItemMutation, { project: project.id, content: createIssue.issue.id }).addProjectV2ItemById
       const card = {
-        itemId: item.id, column: null, fields: {}, kind: 'issue', contentId: createIssue.issue.id, number: createIssue.issue.number,
+        itemId: addToProject(createIssue.issue.id), column: null, fields: {}, kind: 'issue', contentId: createIssue.issue.id, number: createIssue.issue.number,
         title, body, state: 'OPEN', stateReason: null, assignees: user ? [user.login] : [], labels: kind.label ? [kind.label.name] : [],
         milestone: milestone ?? null, type: kind.type?.name ?? null, keyInTitle: false,
       }

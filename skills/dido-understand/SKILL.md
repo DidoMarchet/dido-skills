@@ -50,6 +50,7 @@ Quando la colonna centrale è vera: una verifica fresca, il report, e ti fermi.
 Ciò che è stabilito (file letti, ricerche, ipotesi escluse, verifiche passate, decisioni prese) resta stabilito finché non arriva un elemento nuovo. Ripetere costa tempo e non aggiunge prove.
 
 - Una verifica si rilancia solo se dopo è cambiato qualcosa che la riguarda. Test verdi e nessuna modifica dopo: il risultato vale ancora.
+- Test, build e ogni comando con un output lungo si lanciano salvando l'output intero in un file (`npm test > /tmp/test.log 2>&1`), che poi si legge e si filtra quante volte serve. Perché: un'altra parte dell'output, o lo stesso con un altro filtro, sta già nel file.
 - Una ricerca o una lettura si rifà solo per una domanda nuova, non per "essere sicuri".
 - Un'analisi o una decisione già scritta (una decisione, un report, un piano) si riapre solo con un elemento nuovo: codice cambiato in quella zona da quella data, misure nuove, un requisito nuovo, una condizione di riapertura diventata vera, una premessa che il codice di oggi non rispetta. Controllarlo costa poco: git log da quella data, le misure più recenti, e la lettura del codice che realizza la decisione, per vedere se fa davvero ciò su cui la decisione si regge. Fallo. Se non c'è niente di nuovo, la risposta è la conclusione di prima, con il riferimento e la data, più cosa la riaprirebbe. Non rifare l'analisi da capo e non estenderla a ciò che la decisione non tocca.
 - Quello che chi lavora con te dice di aver già provato è un'ipotesi esclusa: non riproporlo.

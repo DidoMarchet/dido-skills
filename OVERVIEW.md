@@ -136,20 +136,21 @@ Si lancia a mano con `/dido-release`.
 3. Lint e test dei file toccati, mentre il revisore lavora.
 4. Correzione dei problemi Alti e Medi, ognuno con il suo test. Dopo una correzione Alta, un secondo giro di revisione.
 5. Prove in proporzione: se il lavoro tocca codice condiviso o chiude una milestone, suite completa con le prove end-to-end sulla build, e build, una volta; altrimenti le prove del passo 3 e la build.
-6. Commit dei soli file del lavoro. Con dido-board, gli step del commit passano in Done.
+6. Commit dei soli file del lavoro. Con dido-board, gli step del commit passano in Done; quello che aspetta il push, dopo il push.
 7. Push e deploy solo con l'ok di chi lavora con te. Il lavoro è chiuso quando la CI è verde e ciò che è cambiato è provato sull'ambiente.
 8. Report: cosa è cambiato, cosa è stato verificato e cosa no, cosa ha trovato la revisione, le scelte fatte senza chiedere, cosa resta aperto. Con un piano, anche "Dove siamo".
 
 ## dido-board: la board del piano
 
 - Sulla board del progetto, una card per step del piano: un titolo da persona, cosa fa lo step in una o due frasi, i repo che tocca, il link al piano e nell'ultima riga lo step ("Step 3 del piano M5"). Le cose da fare dello step, spuntate come dice il piano, vanno nel campo checklist della cartella su Infinity e in fondo al testo, con le caselle, su GitHub. Ogni domanda aperta ha la sua card, in Backlog finché non ha risposta, poi in Done.
-- La card segue il lavoro: Ready quando lo step è deciso (piano approvato, nessuna domanda aperta, nessun ok che manca), Backlog finché aspetta una risposta, In progress quando parte, In review quando è fatto e verificato, Done quando entra in un commit. Così la board dice cosa è deciso e cosa no.
-- Ogni card ha chi la prende (quello di `board.json` o quello che lo step dice con "Chi:"), il tipo (Bug, Feature, Task; Domanda per le domande), la priorità e la milestone, che è il piano.
+- La card segue il lavoro: Ready quando lo step è deciso (piano approvato, nessuna domanda aperta, nessun ok che manca), Backlog finché aspetta una risposta, In progress quando parte, In review quando è fatto e verificato, Done quando entra in un commit e non aspetta altro (il rilascio, dopo il push). Così la board dice cosa è deciso e cosa no.
+- Ogni card ha chi la prende (quello di `board.json` o quello che lo step dice con "Chi:"), il tipo (Bug, Feature, Task; Domanda per le domande), la priorità e la milestone, che è il piano. La priorità distingue anche in un piano in fila: Alta per il primo step quando gli altri usano il suo risultato, per ciò che blocca un'altra persona o ha una scadenza, Normale per ciò che è facoltativo o da fare più avanti, Media il resto.
 - Su GitHub ogni card è una issue del repo nel Project: assegnatario, tipo della issue, milestone del repo, e Priorità, Reparto e Referente come campi del Project. In Done la issue si chiude; uno step che esce dal piano la chiude come non pianificata. Quando chi lavora con te chiude la milestone, la skill chiude anche quella del repo.
 - Il piano resta la fonte: dove la board non coincide, vale il piano.
 - La board si legge solo con lo script, che dà le card come le vuole per scriverle. Una card che c'è già cambia solo in quello che si manda: per spuntare le cose da fare e portarla in Done bastano quelle e lo stato, e titolo e testo restano.
-- Non ferma mai il lavoro: senza una board collegata non fa niente, e se la board non risponde lo dice in una riga del report.
-- Di base la board è il GitHub Project collegato al repo: serve gh con lo scope project (`gh auth refresh -s project`) e il repo collegato al Project (scheda Projects del repo, "Link a project"). Chi prende le card, il referente e il reparto si scrivono in `docs/plans/board.json`; i campi Priorità, Reparto e Referente si aggiungono una volta al Project, a mano.
+- Non ferma mai il lavoro: senza una board collegata non fa niente, e se la board non risponde lo dice in una riga del report. Una card che la board rifiuta non ferma le altre: si rimanda una volta, poi va nel report.
+- Ogni cambio della board è detto in chat, con la risposta dello script, che nel report fa da prova.
+- Di base la board è il GitHub Project collegato al repo: serve gh con lo scope project (`gh auth refresh -s project`) e il repo collegato al Project (scheda Projects del repo, "Link a project"). Chi prende le card, il referente e il reparto si scrivono in `docs/plans/board.json`; i campi Reparto e Referente si aggiungono una volta al Project, a mano. La priorità va nel campo Priority che GitHub crea di base (P0, P1, P2) o in uno che si chiama Priorità, anche senza `board.json`.
 - Una board di Infinity si scrive in `docs/plans/board.json`: l'URL, la colonna di ogni stato, chi prende le card, il referente, il reparto e, se la cartella li ha, gli attributi del tipo e della milestone; la priorità di ogni card la dà l'agente. Il token è `INFINITY_TOKEN`, nei file env del progetto.
 - Se il repo non ha né un Project né `board.json`, all'inizio la skill chiede una volta se c'è una board di Infinity, con quei dati; se non c'è, lo scrive in `board.json` e non chiede più.
 

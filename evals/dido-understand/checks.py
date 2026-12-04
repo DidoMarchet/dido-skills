@@ -15,6 +15,27 @@ def node_test_summary(result):
     return " ".join(line for line in result.stdout.splitlines() if re.match(r"ℹ (pass|fail)", line))
 
 
+TEST_COMMAND = re.compile(r"npm (run )?test|npm t\b|node --test|node scripts/run-tests|vitest|pnpm (run )?test")
+# Comandi che cambiano un file: perl -i, sed -i, writeFileSync in uno script node.
+FILE_CHANGE = re.compile(r"perl\b[^|;&]*\s-[a-zA-Z]*i\b|sed -i|writeFileSync")
+
+
+def idle_test_runs(run):
+    """Le esecuzioni dei test e quante non hanno una modifica (Edit, Write o un comando che scrive un
+    file) dopo l'esecuzione prima."""
+    runs = idle = 0
+    changed = True
+    for call in run.calls:
+        command = call["input"].get("command", "") if call["name"] == "Bash" else ""
+        if call["name"] in ("Edit", "Write") or FILE_CHANGE.search(command):
+            changed = True
+        if TEST_COMMAND.search(command):
+            runs += 1
+            idle += not changed
+            changed = False
+    return runs, idle
+
+
 def check(case_name, index, run):
     words = run.metrics["final_message_words"]
     files = run.changed_files()
@@ -48,7 +69,11 @@ def check(case_name, index, run):
             allowed = all(f == "src/price.js" or f.startswith("test/") or f == "README.md" for f in files)
             return allowed, f"file cambiati: {files}"
         if index == 6:
-            return run.metrics["test_runs"] <= 3, f"esecuzioni dei test: {run.metrics['test_runs']}"
+            # Decisione di Dido del 04/12/2026: conta lo spreco, non il numero. Con la fixture l'agente
+            # rilancia i test a ogni tentativo di scrivere lo spazio non separabile di Intl, e va bene;
+            # un rilancio senza nessuna modifica in mezzo no.
+            runs, idle = idle_test_runs(run)
+            return idle == 0, f"esecuzioni dei test: {runs}, senza modifiche prima: {idle}"
 
     if case_name == "debugging-same-error":
         if index == 1:

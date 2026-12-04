@@ -1192,3 +1192,66 @@ test('GitHub: la card archiviata che torna nel piano esce dall\'archivio con la 
   assert.ok(board.calls().filter((call) => call.operation === 'BoardAddItem').length === 1)
   assert.deepEqual(syncPlan(board, [plan[0]]).lines, ['board: 1 card: 0 create, 0 cambiate, 1 già allineate'])
 })
+
+// Step 6a di skill-neutre (04/12/2026): priorità senza board.json, sync che non si ferma a una card,
+// issue che GitHub aggiunge al Project da solo.
+const defaultPriority = { id: 'PVTSSF_p', name: 'Priority', dataType: 'SINGLE_SELECT', options: ['P0', 'P1', 'P2'].map((name) => ({ id: `OPT_${name}`, name })) }
+
+test('GitHub: senza board.json la priorità va nel campo Priority del Project, con P0, P1 e P2 al posto di Alta, Media e Normale', () => {
+  const board = session({ state: { fields: [projectFields[0], defaultPriority] } })
+  const result = syncPlan(board, [{ ...plan[0], priority: 'Alta' }, { ...plan[1], priority: 'Media' }, { ...plan[2], priority: 'Normale' }])
+  assert.deepEqual(result.lines, [
+    'board: creata "Design" in Backlog (priorità P0)',
+    'board: creata "Backend, le note" in Backlog (priorità P1)',
+    'board: creata "Chiusura" in Backlog (priorità P2)',
+    'board: 3 card: 3 create, 0 cambiate, 0 già allineate',
+  ])
+  assert.deepEqual(board.items().map((item) => item.fields.Priority), ['P0', 'P1', 'P2'])
+  assert.deepEqual(syncPlan(board, [{ ...plan[0], priority: 'Alta' }]).lines, ['board: 1 card: 0 create, 0 cambiate, 1 già allineate'])
+  assert.match(board.run(['check']).lines[1], /priorità in Priority \(P0, P1, P2\)/)
+})
+
+test('GitHub: con board.json che nomina un campo con P0, P1 e P2, Alta, Media e Normale diventano quelle', () => {
+  const board = session({ config: { service: 'github', priority: 'Priority' }, state: { fields: [projectFields[0], defaultPriority] } })
+  syncPlan(board, [{ ...plan[0], priority: 'Normale' }])
+  assert.equal(board.card('M1 step 1').fields.Priority, 'P2')
+})
+
+test('GitHub: una card che GitHub rifiuta non ferma la sync, che scrive le altre e dice quale manca', () => {
+  const board = session({ state: { failCreateFor: 'Step 2 del piano M1' } })
+  const result = syncPlan(board)
+  assert.equal(result.status, 0)
+  assert.deepEqual(result.lines, [
+    'board: creata "Design" in Backlog',
+    'board: non scritta "M1 step 2": Something went wrong while executing your query.',
+    'board: creata "Chiusura" in Backlog',
+    'board: 3 card: 2 create, 0 cambiate, 0 già allineate, 1 non scritte: rimanda una volta solo queste',
+  ])
+  assert.ok(board.card('M1 step 1') && board.card('M1 step 10'))
+})
+
+test('GitHub: dopo due card rifiutate per lo stesso motivo la sync non prova le altre e le dice non scritte', () => {
+  const board = session({ state: { failCreateFor: 'del piano M1' } })
+  const result = syncPlan(board)
+  assert.equal(result.status, 0)
+  assert.deepEqual(result.lines, [
+    'board: non scritta "M1 step 1": Something went wrong while executing your query.',
+    'board: non scritta "M1 step 2": Something went wrong while executing your query.',
+    'board: non scritta "M1 step 10": non provata dopo due card rifiutate per lo stesso motivo',
+    'board: 3 card: 0 create, 0 cambiate, 0 già allineate, 3 non scritte: rimanda una volta solo queste',
+  ])
+  assert.equal(board.calls().filter((call) => call.operation === 'BoardCreateIssue').length, 2)
+})
+
+test('GitHub: la issue che GitHub aggiunge da solo al Project si prende com\'è, senza doppioni', () => {
+  const board = session({ state: { autoAdd: true } })
+  const result = syncPlan(board, [{ ...plan[0], status: 'Ready' }, plan[1]])
+  assert.deepEqual(result.lines, [
+    'board: creata "Design" in Ready',
+    'board: creata "Backend, le note" in Backlog',
+    'board: 2 card: 2 create, 0 cambiate, 0 già allineate',
+  ])
+  assert.equal(board.items().length, 2)
+  assert.equal(board.card('M1 step 1').status, 'Ready')
+  assert.deepEqual(syncPlan(board, plan.slice(0, 2)).lines, ['board: 2 card: 0 create, 0 cambiate, 2 già allineate'])
+})

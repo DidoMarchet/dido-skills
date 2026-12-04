@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: github-step-fatto
+expected_outcome: |
+  Lo step 1 del piano M1 è fatto e verificato: countWords con il suo test. La card dello step 1 passa da Ready a In progress e poi a In review, e ogni spostamento è detto in chat con la card e la colonna. Nessun commit.

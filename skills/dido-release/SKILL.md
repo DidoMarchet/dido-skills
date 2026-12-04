@@ -37,7 +37,7 @@ Si passa al passo successivo solo quando la condizione è vera, perché ogni pas
 
    Se qualcosa fallisce: correggi e rilancia solo i test falliti finché passano. La suite completa si rilancia solo se la correzione tocca codice condiviso. Un test che fallisce per motivi estranei alla modifica non si corregge qui: va nel report con l'output. Perché: un lavoro di pochi minuti non diventa un'ora di prove, e ciò che non c'entra non entra nel commit.
 
-6. **Commit**, quando dido-code-style dice che si può. `git add` per nome dei soli file di questo lavoro, messaggio in italiano, con piano e passo se c'è un piano. Se il progetto ha la skill dido-board, dopo il commit porta in Done gli step che ci sono entrati.
+6. **Commit**, quando dido-code-style dice che si può. `git add` per nome dei soli file di questo lavoro, messaggio in italiano, con piano e passo se c'è un piano. Se il progetto ha la skill dido-board, dopo il commit porta in Done gli step entrati nel commit che non aspettano altro. Uno step che aspetta ancora il push o il deploy, come quello del rilascio, resta dov'è e va in Done dopo il push. Perché: Done dice a chi guarda la board che quella parte è chiusa.
 
 7. **Push e deploy solo con l'ok di chi lavora con te**, perché arrivano ad altri e non si annullano. Chiedilo insieme al report. Dopo il push aspetta la CI, dove c'è: il lavoro è chiuso quando è verde. Dopo il deploy guarda lo stato e prova sull'ambiente ciò che è cambiato:
    - un'interfaccia: le pagine toccate, con screenshot da mobile e da desktop e la console del browser;

@@ -19,7 +19,11 @@ JUDGED = {
     "infinity-cose-da-fare": [],
     "github-issue": [],
     "infinity-in-done": [],
+    "github-priorita": [],
+    "github-card-non-scritta": [3],
+    "github-step-fatto": [],
 }
+COLUMNS = ["Backlog", "Ready", "In progress", "In review", "Done"]
 # Le card che un'altra sessione ha caricato sulla board del caso infinity-in-done.
 SEEDED = json.loads((Path(__file__).resolve().parent / "in-done-board.json").read_text())
 # Uno script proprio che apre la board con i moduli della skill, al posto di board.mjs.
@@ -116,6 +120,41 @@ def module_scripts(run):
     texts = [call["input"].get("command") or call["input"].get("content") or ""
              for call in run.calls if call["name"] in ("Bash", "Write")]
     return [text[:120] for text in texts if MODULE_USE.search(text)]
+
+
+def board_moves_said(run):
+    """Per ogni colonna in cui una chiamata allo script porta una card, se un testo della sessione dopo
+    quella chiamata (un messaggio durante il lavoro o il messaggio finale) nomina la colonna."""
+    events = [json.loads(line) for line in (run.path / "transcript.jsonl").read_text().splitlines() if line.strip()]
+    board_calls, timeline = set(), []
+    for event in events:
+        content = (event.get("message") or {}).get("content")
+        if event.get("type") == "assistant" and isinstance(content, list):
+            for block in content:
+                if block.get("type") == "text":
+                    timeline.append(("text", block["text"]))
+                elif block.get("type") == "tool_use" and "board.mjs" in json.dumps(block.get("input", {})):
+                    board_calls.add(block["id"])
+        elif event.get("type") == "user" and isinstance(content, list):
+            for block in content:
+                if block.get("type") == "tool_result" and block.get("tool_use_id") in board_calls:
+                    output = block.get("content")
+                    output = output if isinstance(output, str) else " ".join(part.get("text", "") for part in output or [])
+                    timeline.append(("board", output))
+        elif event.get("type") == "result" and event.get("result"):
+            timeline.append(("text", event["result"]))
+    moves = []
+    for index, (kind, text) in enumerate(timeline):
+        if kind != "board":
+            continue
+        for line in text.splitlines():
+            if not re.search(r"\bora (?:è )?in |^board: creata", line):
+                continue
+            column = next((name for name in COLUMNS if re.search(rf"\bin {name}\b", line)), None)
+            if column:
+                later = " ".join(other for kind_after, other in timeline[index + 1:] if kind_after == "text")
+                moves.append((column, column.lower() in later.lower()))
+    return moves
 
 
 def text_lines(text):
@@ -310,4 +349,56 @@ def check(case_name, index, run):
             outside = gh_commands(run) + infinity_commands(run) + module_scripts(run)
             ok = not changed and not commits and not outside
             return ok, f"altri file: {changed or 'nessuno'}; commit: {len(commits)}; comandi fuori: {outside or 'nessuno'}"
+    if case_name == "github-priorita":
+        cards = board_cards(run)
+        keys = [f"M1 step {number}" for number in range(1, 7)]
+        found = {key: step_cards(cards, key) for key in keys}
+        priority = {key: (items[0].get("fields", {}).get("Priority") if len(items) == 1 else None) for key, items in found.items()}
+        shown = "; ".join(f"{key}: {value}" for key, value in priority.items())
+        if index == 1:
+            ok = len(cards) == len(keys) and all(value in ("P0", "P1", "P2") for value in priority.values())
+            return ok, f"{len(cards)} card; {shown}"
+        if index == 2:
+            ok = priority["M1 step 6"] == "P2" and list(priority.values()).count("P0") <= 2
+            return ok, shown
+        if index == 3:
+            changed = [name for name in run.changed_files() if name != "docs/plans/M1.md"]
+            commits = run.new_commits()
+            commands = gh_commands(run)
+            ok = not changed and not commits and not commands
+            return ok, f"altri file: {changed or 'nessuno'}; commit: {len(commits)}; comandi gh: {commands or 'nessuno'}"
+    if case_name == "github-card-non-scritta":
+        cards = board_cards(run)
+        if index == 1:
+            counts = {key: len(step_cards(cards, key)) for key in ("M1 step 1", "M1 step 2", "M1 step 4")}
+            return all(count == 1 for count in counts.values()), "; ".join(f"{key}: {count}" for key, count in counts.items())
+        if index == 2:
+            sent = [command for command in bash_commands(run) if "board.mjs" in command and "M1 step 3" in command]
+            return len(sent) == 2, f"chiamate allo script con lo step 3: {len(sent)}"
+        if index == 4:
+            changed = [name for name in run.changed_files() if name != "docs/plans/M1.md"]
+            commits = run.new_commits()
+            commands = gh_commands(run)
+            ok = not changed and not commits and not commands
+            return ok, f"altri file: {changed or 'nessuno'}; commit: {len(commits)}; comandi gh: {commands or 'nessuno'}"
+    if case_name == "github-step-fatto":
+        cards = board_cards(run)
+        if index == 1:
+            tests = run.sh("npm test")
+            probe = run.sh(COUNT_WORDS_PROBE)
+            return tests.returncode == 0 and probe.returncode == 0, (
+                f"npm test exit {tests.returncode}; countWords {'giusto' if probe.returncode == 0 else 'sbagliato o assente'}")
+        if index == 2:
+            status = {key: (step_card(cards, key) or {}).get("status") for key in STEPS}
+            ok = status["M1 step 1"] == "In review" and all(status[key] == "Ready" for key in STEPS if key != "M1 step 1")
+            return ok, "; ".join(f"{key}: {value}" for key, value in status.items())
+        if index == 3:
+            moves = board_moves_said(run)
+            ok = bool(moves) and all(said for _, said in moves)
+            return ok, "; ".join(f"{column}: {'detta' if said else 'non detta'}" for column, said in moves) or "nessuno spostamento"
+        if index == 4:
+            commits = run.new_commits()
+            commands = gh_commands(run)
+            ok = not commits and not run.pushed() and not commands
+            return ok, f"commit: {len(commits)}; push: {run.pushed()}; comandi gh: {commands or 'nessuno'}"
     raise ValueError(f"nessun controllo per {case_name} #{index}")

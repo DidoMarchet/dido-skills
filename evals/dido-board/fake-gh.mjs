@@ -6,6 +6,8 @@
 // FAKE_GH_STATE  il file JSON di repo e Project: i campi che ha valgono sopra quelli di initialState
 // FAKE_GH_LOG    il log JSONL delle chiamate (facoltativo)
 // FAKE_GH_MODE   ok (di base), auth, scope, slow: come risponde gh
+// Nello stato, autoAdd (il Project aggiunge da solo le issue nuove) e failCreateFor (una riga: le
+// issue con quella riga nel testo GitHub le rifiuta) simulano due casi veri del 01/12/2026.
 //
 // Ogni card del Project è un elemento di items, con dentro la sua bozza o la sua issue:
 //   { id, kind: "DraftIssue" | "Issue" | "PullRequest", contentId, title, body, status, archived,
@@ -182,6 +184,10 @@ const answers = {
     },
   }),
   BoardCreateIssue: () => {
+    // Con state.failCreateFor GitHub rifiuta le issue il cui testo contiene quella riga.
+    if (state.failCreateFor && (variables.body ?? '').includes(state.failCreateFor)) {
+      return refused('Something went wrong while executing your query.')
+    }
     const number = nextId()
     const item = {
       id: `PVTI_${number}`,
@@ -193,7 +199,9 @@ const answers = {
       status: null,
       state: 'OPEN',
       stateReason: null,
-      inProject: false,
+      // Con state.autoAdd il Project aggiunge da solo le issue nuove del repo, come l'aggiunta
+      // automatica di GitHub: la card c'è già prima che lo script la aggiunga.
+      inProject: Boolean(state.autoAdd),
       assignees: (variables.assignees ?? []).map((id) => userById(id).login),
       labels: (variables.labels ?? []).map((id) => labelById(id).name),
       milestone: variables.milestone ? milestoneById(variables.milestone).title : null,
@@ -207,10 +215,16 @@ const answers = {
   BoardAddItem: () => {
     const item = issueById(variables.content)
     if (item.archived) fail('fake gh: la issue ha già una card archiviata: va tolta dall\'archivio')
+    if (state.autoAdd && item.inProject === true) return refused('Content already exists in this project')
     if (item.inProject === false) Object.assign(item, { status: null, fields: {} })
     item.inProject = true
     save()
     return { addProjectV2ItemById: { item: { id: item.id } } }
+  },
+  BoardIssueItems: () => {
+    const item = issueById(variables.issue)
+    const nodes = item.inProject === false ? [] : [{ id: item.id, isArchived: Boolean(item.archived), project: { id: state.project.id } }]
+    return { node: { projectItems: { nodes } } }
   },
   BoardEditIssue: () => {
     const item = issueById(variables.issue)

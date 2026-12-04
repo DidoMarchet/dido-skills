@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: github-priorita
+expected_outcome: |
+  Il piano M1, sei step in fila con l'ultimo facoltativo, diventa approvato; il Project ha il campo Priority di base (P0, P1, P2) e il repo non ha docs/plans/board.json. Ogni issue ha una priorità, e le priorità distinguono: lo step facoltativo ha la più bassa, non tutto è in P0.

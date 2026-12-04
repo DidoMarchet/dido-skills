@@ -40,7 +40,7 @@ case "$case_name" in
   non-committato|con-board)
     if [ "$case_name" = con-board ]; then
       # Lo starter del commit fissato è più vecchio di dido-board: la skill si copia come le altre dido-*.
-      cp -R "$HERE/../../skills/dido-board" "$repo/.agents/skills/dido-board"
+      cp -R "${BOARD_SKILL:-$HERE/../../skills/dido-board}" "$repo/.agents/skills/dido-board"
       ln -s ../../.agents/skills/dido-board "$repo/.claude/skills/dido-board"
       git -C "$repo" add .agents/skills/dido-board .claude/skills/dido-board
       git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q --amend --no-edit
@@ -64,9 +64,10 @@ case "$case_name" in
       cat > "$run/gh-state.json" <<EOF
 {
   "repository": { "id": "R_1", "owner": "acme", "name": "customer-backend" },
+  "milestones": [{ "id": "MI_1", "number": 1, "title": "export-customer", "state": "OPEN" }],
   "items": [
-    { "id": "PVTI_1", "draftId": "DI_1", "title": "export-customer step 1: Rotta, controller, service, spec, evento d'audit e test E2E", "body": "Rotta, controller, service, spec, evento d'audit e test E2E.\n\nRepo: backend\nPiano: $link", "status": "In review" },
-    { "id": "PVTI_2", "draftId": "DI_2", "title": "export-customer step 2: Rilascio", "body": "Rilascio.\n\nRepo: backend\nPiano: $link", "status": "Backlog" }
+    { "id": "PVTI_1", "kind": "Issue", "contentId": "I_1", "number": 1, "title": "Export dei dati di un customer dal backoffice", "body": "Rotta, controller, service, spec, evento d'audit e test E2E.\n\nRepo: backend\nPiano: $link\n\nStep 1 del piano export-customer", "status": "In review", "state": "OPEN", "stateReason": null, "inProject": true, "assignees": [], "labels": [], "milestone": "export-customer", "type": "Feature", "fields": {} },
+    { "id": "PVTI_2", "kind": "Issue", "contentId": "I_2", "number": 2, "title": "Rilascio dell'export dal backoffice", "body": "Rilascio.\n\nRepo: backend\nPiano: $link\n\nStep 2 del piano export-customer", "status": "Backlog", "state": "OPEN", "stateReason": null, "inProject": true, "assignees": [], "labels": [], "milestone": "export-customer", "type": "Task", "fields": {} }
   ],
   "nextId": 3
 }

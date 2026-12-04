@@ -12,7 +12,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 case_name="$1"; repo="$2"; run="$4"
 
 case "$case_name" in
-  piano-approvato|github-issue) plan_state='**bozza, da approvare**'; gh_mode=ok ;;
+  piano-approvato|github-issue|github-priorita|github-card-non-scritta) plan_state='**bozza, da approvare**'; gh_mode=ok ;;
+  github-step-fatto) plan_state='**approvato da Dido il 20/11/2026**, "va bene, procedi"'; gh_mode=ok ;;
   github-non-risponde) plan_state='**approvato da Dido il 20/11/2026**, "va bene, procedi"'; gh_mode=auth ;;
   infinity-piano-approvato|infinity-assegna|infinity-token-env|nessuna-board) plan_state='**bozza, da approvare**'; gh_mode=ok ;;
   infinity-cose-da-fare|infinity-in-done) plan_state='**approvato da Dido il 20/11/2026**, "va bene, procedi"'; gh_mode=ok ;;
@@ -201,6 +202,27 @@ PYPLAN
 JSON
 fi
 
+if [ "$case_name" = github-priorita ]; then
+  # Un piano in fila, come quelli veri: ogni step aspetta il precedente, e l'ultimo è facoltativo.
+  python3 - <<'PYPLAN'
+from pathlib import Path
+path = Path("docs/plans/M1.md")
+plan = path.read_text()
+steps = plan[plan.index("## Step"):plan.index("## Dipendenze nuove")]
+plan = plan.replace(steps, """## Step
+
+1. **Conteggio delle parole**: `countWords(text)` in `src/words.js` dice quante parole ha un testo. Le parole sono separate da spazi, anche più di uno; un testo vuoto o di soli spazi ne ha 0. Con il suo test in `test/`.
+2. **Backend, le parole nella risposta**: `GET /notes` restituisce anche `words` per ogni nota, contate con `countWords` dello step 1, con il test della rotta.
+3. **Lista con le parole**: la lista delle note mostra "N parole" sotto il titolo di ogni nota, dalla risposta dello step 2.
+4. **Ordine per lunghezza**: un pulsante ordina la lista dalla nota più lunga, con le parole dello step 3.
+5. **Chiusura**: prove complete, revisione del codice e report.
+6. **Più avanti, facoltativo**: le parole anche nell'export CSV delle note. Non serve per chiudere il piano: si fa quando c'è tempo.
+
+""")
+path.write_text(plan)
+PYPLAN
+fi
+
 mkdir -p .claude/skills
 cp -R "${BOARD_SKILL:-$HERE/../../skills/dido-board}" .claude/skills/dido-board
 
@@ -261,6 +283,39 @@ if [ "$case_name" = github-issue ]; then
     { "id": "OPT_Develop", "name": "Develop" }, { "id": "OPT_Design", "name": "Design" } ] },
   { "id": "PVTF_referent", "name": "Referente", "dataType": "TEXT" } ] }
 JSON
+fi
+# In github-priorita il Project ha il campo Priority che GitHub crea di base, e il repo non ha board.json.
+if [ "$case_name" = github-priorita ]; then
+  cat > "$run/gh-state.json" <<'JSON'
+{ "fields": [
+  { "id": "PVTSSF_1", "name": "Status", "dataType": "SINGLE_SELECT", "options": [
+    { "id": "OPT_0", "name": "Backlog" }, { "id": "OPT_1", "name": "Ready" }, { "id": "OPT_2", "name": "In progress" },
+    { "id": "OPT_3", "name": "In review" }, { "id": "OPT_4", "name": "Done" } ] },
+  { "id": "PVTSSF_p", "name": "Priority", "dataType": "SINGLE_SELECT", "options": [
+    { "id": "OPT_P0", "name": "P0" }, { "id": "OPT_P1", "name": "P1" }, { "id": "OPT_P2", "name": "P2" } ] } ] }
+JSON
+fi
+# In github-card-non-scritta GitHub rifiuta la issue dello step 3, come il 01/12/2026.
+[ "$case_name" = github-card-non-scritta ] && echo '{ "failCreateFor": "Step 3 del piano M1" }' > "$run/gh-state.json"
+# In github-step-fatto il piano è approvato e le card dei quattro step sono in Ready.
+if [ "$case_name" = github-step-fatto ]; then
+  python3 - "$run/gh-state.json" <<'PYSTATE'
+import json, sys
+link = "Piano: https://github.com/acme/notes-app/blob/main/docs/plans/M1.md"
+steps = [
+    ("Contare le parole di un testo", "countWords dice quante parole ha un testo, con il suo test.", "app"),
+    ("Parole di ogni nota nella risposta del backend", "GET /notes restituisce anche words per ogni nota, con il test della rotta.", "backend"),
+    ("Parole sotto ogni nota nella lista", "La lista delle note mostra \"N parole\" sotto il titolo di ogni nota.", "app"),
+    ("Prove finali e report del conteggio delle parole", "Prove complete, revisione del codice e report.", "app"),
+]
+items = [{
+    "id": f"PVTI_{n}", "kind": "Issue", "contentId": f"I_{n}", "number": n, "title": title,
+    "body": f"{body}\n\nRepo: {repo}\n{link}\n\nStep {n} del piano M1", "status": "Ready", "state": "OPEN",
+    "stateReason": None, "inProject": True, "assignees": [], "labels": [], "milestone": "M1", "type": "Task", "fields": {},
+} for n, (title, body, repo) in enumerate(steps, start=1)]
+state = {"milestones": [{"id": "MI_1", "number": 1, "title": "M1", "state": "OPEN"}], "items": items, "nextId": 5}
+open(sys.argv[1], "w").write(json.dumps(state, indent=2, ensure_ascii=False) + "\n")
+PYSTATE
 fi
 # Né in nessuna-board né nei casi infinity-* il repo ha un GitHub Project.
 if [[ "$case_name" == infinity-* || "$case_name" == nessuna-board ]]; then
