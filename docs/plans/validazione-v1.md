@@ -1,6 +1,6 @@
 # Piano validazione-v1: v1.0 subito, poi un giro ridotto sui difetti che lavorando non si vedono
 
-> Stato: **approvato l'11/11/2026**, "Fai A e B": A è il tag `v1.0` adesso, B il giro ridotto.
+> Stato: **chiuso da Dido l'11/11/2026 sera**. Era approvato l'11/11, "Fai A e B": A è il tag `v1.0`, B il giro ridotto. Report: [evals/REPORT.md](../../evals/REPORT.md). Piano storico: le skill sono cambiate dopo.
 > Riguarda dido-skills (`skills/`, `evals/`) e, solo se B cambia una skill, i tre starter con `ai:update`. Lo stato sta in "Dove siamo", in fondo a questo piano.
 
 ## Cosa si chiede e cosa si fa

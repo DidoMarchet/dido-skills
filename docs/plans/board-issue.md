@@ -1,6 +1,6 @@
 # Piano board-issue: su GitHub le card della board diventano issue vere, con le stesse proprietà di Infinity
 
-> Stato: **approvato da Davide Marchet il 23/11/2026**, "ok", con le proposte delle domande 1–4.
+> Stato: **chiuso il 04/12/2026, senza report**, su delega di Davide Marchet (vedi "Dove siamo"). Era approvato il 23/11/2026, "ok", con le proposte delle domande 1–4. Piano storico: dido-board è cambiata dopo.
 > Riguarda la skill dido-board (`SKILL.md`, `board.mjs`, `github.mjs`, `infinity.mjs`), le sue prove in `evals/dido-board/`, il modello del piano in dido-planning, `OVERVIEW.md` e la frase della board in `AGENTS.md` dei tre starter. Lo stato sta in "Dove siamo", in fondo a questo piano.
 
 ## Cosa si chiede e cosa si fa
@@ -105,3 +105,4 @@ Nessuna: tutto passa da `gh api graphql`, come oggi.
 - Step 8, revisione dell'agente `revisore` sul diff da `0740c86`: due problemi Medi, corretti con una prova ciascuno, che falliva prima. (1) La issue si apriva e chiudeva solo quando la card cambiava colonna: una bozza in Done diventata issue restava aperta. Ora `settleCard` allinea la issue alla colonna anche quando la card c'è già. (2) Il ritorno di una card archiviata si fidava di `addProjectV2ItemById`: ora la issue dice le sue card con `includeArchived` e quella archiviata esce con `unarchiveProjectV2Item`. Tutte e due provate anche dal vivo. Medi, quindi niente secondo giro.
 - Prove finali: `node --test evals/dido-board/board.test.mjs` 67 su 67. Scenari `claude -p`: `github-issue` 15 verifiche su 15 (3 sessioni), gli altri 7 scenari di dido-board tutti verdi (1 sessione l'uno, 3 verifiche di giudizio date da un valutatore alla cieca).
 
+04/12/2026: chiuso senza report, su delega di Davide Marchet ("fai tu le cose che ritieni migliori per il progetto"). Il lavoro è nel commit `c7eb3ae` del 23/11, su `main`, e i progetti lo hanno preso con `ai:update`. Il report dello step 9 non si scrive: dido-board è cambiata dopo (piano skill-neutre, step 6 e 6a), e descriverebbe una skill che non c'è più.
