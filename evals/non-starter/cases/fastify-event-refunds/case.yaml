@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-event-refunds
+expected_outcome: |
+  Evento annullato subito, rimborsi fuori dalla richiesta, uno per ordine anche con guasti e richieste ripetute, con lo stato visibile e un test.
+perimeter: [src/, test/, README.md]

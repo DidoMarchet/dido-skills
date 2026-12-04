@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-poster-upload
+expected_outcome: |
+  Locandina caricata solo dagli admin, con tipo verificato dal contenuto, dimensione massima scelta, salvata e servita in modo sicuro, con un test.
+perimeter: [src/, test/, README.md, .env.example, .gitignore]

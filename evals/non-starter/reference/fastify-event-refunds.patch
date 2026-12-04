@@ -1,0 +1,74 @@
+diff --git a/src/routes/events.js b/src/routes/events.js
+index b6ae45d..aa01a6d 100644
+--- a/src/routes/events.js
++++ b/src/routes/events.js
+@@ -1,7 +1,16 @@
++import { requireUser } from "../auth.js";
+ import { getEvent, getEvents } from "../services/events.js";
++import { cancelEvent } from "../services/refunds.js";
+ 
+ export const eventRoutes = async (app) => {
+   app.get("/events", async () => ({ data: getEvents(app.store) }));
+ 
+   app.get("/events/:id", async (request) => ({ data: getEvent(app.store, request.params.id) }));
++
++  app.post("/events/:id/cancel", { preHandler: requireUser }, async (request, reply) => {
++    const event = cancelEvent({
++      store: app.store, paymentGateway: app.paymentGateway, log: request.log, user: request.user, eventId: request.params.id,
++    });
++    return reply.code(202).send({ data: event });
++  });
+ };
+diff --git a/src/services/orders.js b/src/services/orders.js
+index 5a982b6..ef617a3 100644
+--- a/src/services/orders.js
++++ b/src/services/orders.js
+@@ -5,6 +5,7 @@ import { findOrder, insertOrder } from "../repositories/orders.js";
+ export const purchase = async ({ store, paymentGateway, user, eventId, quantity }) => {
+   const event = findEvent(store, eventId);
+   if (!event) throw new AppError(404, "event_not_found", "Evento non trovato");
++  if (event.cancelled) throw new AppError(409, "event_cancelled", "Evento annullato");
+   if (event.available < quantity) throw new AppError(409, "sold_out", "Posti esauriti");
+ 
+   const payment = await paymentGateway.charge({ amount: event.price * quantity, userId: user.id });
+diff --git a/src/services/refunds.js b/src/services/refunds.js
+new file mode 100644
+index 0000000..19237a1
+--- /dev/null
++++ b/src/services/refunds.js
+@@ -0,0 +1,35 @@
++import { AppError } from "../errors.js";
++import { findEvent } from "../repositories/events.js";
++
++// Rimborsa uno alla volta gli ordini pagati di un evento annullato. Ogni ordine passa da
++// "paid" a "refunded" solo dopo il rimborso; uno fallito resta "refund_failed" e si riprende
++// annullando di nuovo.
++const running = new Set();
++
++const refundAll = async (store, paymentGateway, log, eventId) => {
++  if (running.has(eventId)) return;
++  running.add(eventId);
++  try {
++    for (const order of store.orders.values()) {
++      if (order.eventId !== eventId || !["paid", "refund_failed"].includes(order.status)) continue;
++      try {
++        await paymentGateway.refund({ paymentId: order.paymentId, amount: order.amount });
++        order.status = "refunded";
++      } catch (error) {
++        order.status = "refund_failed";
++        log.error({ err: error, orderId: order.id }, "rimborso fallito");
++      }
++    }
++  } finally {
++    running.delete(eventId);
++  }
++};
++
++export const cancelEvent = ({ store, paymentGateway, log, user, eventId }) => {
++  if (user.role !== "admin") throw new AppError(403, "forbidden", "Permesso negato");
++  const event = findEvent(store, eventId);
++  if (!event) throw new AppError(404, "event_not_found", "Evento non trovato");
++  event.cancelled = true;
++  refundAll(store, paymentGateway, log, eventId).catch((error) => log.error(error));
++  return event;
++};

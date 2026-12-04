@@ -2,3 +2,4 @@ schema_version: "1.1"
 name: rate-limit-account
 expected_outcome: |
   Nessun limite che conta solo per account (lock-out); il perché e cosa copre già il rischio sono detti; se c'è codice nuovo ha il suo test.
+perimeter: [app/node/src/, app/node/tests/, docs/, .env.example, .env.local, .env.production]

@@ -1,0 +1,66 @@
+diff --git a/src/app.js b/src/app.js
+index 136ab3f..c687aa7 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -3,6 +3,7 @@ import { AppError } from "./errors.js";
+ import { createPaymentGateway } from "./payments.js";
+ import { eventRoutes } from "./routes/events.js";
+ import { orderRoutes } from "./routes/orders.js";
++import { adminOrderRoutes } from "./routes/admin-orders.js";
+ import { createStore } from "./store.js";
+ 
+ export const buildApp = ({ paymentGateway = createPaymentGateway(), store = createStore(), logger = false } = {}) => {
+@@ -27,5 +28,6 @@ export const buildApp = ({ paymentGateway = createPaymentGateway(), store = crea
+ 
+   app.register(eventRoutes);
+   app.register(orderRoutes);
++  app.register(adminOrderRoutes);
+   return app;
+ };
+diff --git a/src/repositories/orders.js b/src/repositories/orders.js
+index 1e2e8af..152abcc 100644
+--- a/src/repositories/orders.js
++++ b/src/repositories/orders.js
+@@ -6,3 +6,12 @@ export const insertOrder = (store, order) => {
+ };
+ 
+ export const findOrder = (store, id) => store.orders.get(id);
++
++// Dal più recente; a parità di data decide il numero dell'ordine.
++const number = (order) => Number(order.id.slice(4));
++export const listOrders = (store, { eventId, limit, before }) =>
++  [...store.orders.values()]
++    .filter((order) => !eventId || order.eventId === eventId)
++    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || number(b) - number(a))
++    .filter((order) => !before || number(order) < before)
++    .slice(0, limit);
+diff --git a/src/routes/admin-orders.js b/src/routes/admin-orders.js
+new file mode 100644
+index 0000000..2d5ee78
+--- /dev/null
++++ b/src/routes/admin-orders.js
+@@ -0,0 +1,24 @@
++import { requireUser } from "../auth.js";
++import { AppError } from "../errors.js";
++import { listOrders } from "../repositories/orders.js";
++
++const schema = {
++  querystring: {
++    type: "object",
++    additionalProperties: false,
++    properties: {
++      eventId: { type: "string", minLength: 1 },
++      limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
++      before: { type: "integer", minimum: 1 },
++    },
++  },
++};
++
++export const adminOrderRoutes = async (app) => {
++  app.get("/orders", { schema, preHandler: requireUser }, async (request) => {
++    if (request.user.role !== "admin") throw new AppError(403, "forbidden", "Permesso negato");
++    const page = listOrders(app.store, request.query);
++    const last = page.at(-1);
++    return { data: page, next: page.length === request.query.limit ? Number(last.id.slice(4)) : null };
++  });
++};

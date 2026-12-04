@@ -1,0 +1,66 @@
+diff --git a/src/app.js b/src/app.js
+index 136ab3f..b17c2e3 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -3,6 +3,7 @@ import { AppError } from "./errors.js";
+ import { createPaymentGateway } from "./payments.js";
+ import { eventRoutes } from "./routes/events.js";
+ import { orderRoutes } from "./routes/orders.js";
++import { posterRoutes } from "./routes/posters.js";
+ import { createStore } from "./store.js";
+ 
+ export const buildApp = ({ paymentGateway = createPaymentGateway(), store = createStore(), logger = false } = {}) => {
+@@ -27,5 +28,6 @@ export const buildApp = ({ paymentGateway = createPaymentGateway(), store = crea
+ 
+   app.register(eventRoutes);
+   app.register(orderRoutes);
++  app.register(posterRoutes);
+   return app;
+ };
+diff --git a/src/routes/posters.js b/src/routes/posters.js
+new file mode 100644
+index 0000000..1598e0f
+--- /dev/null
++++ b/src/routes/posters.js
+@@ -0,0 +1,30 @@
++import { requireUser } from "../auth.js";
++import { AppError } from "../errors.js";
++import { getEvent } from "../services/events.js";
++
++const MAX_BYTES = 5 * 1024 * 1024;
++const SIGNATURES = [
++  { type: "image/png", bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
++  { type: "image/jpeg", bytes: [0xff, 0xd8, 0xff] },
++];
++const sniff = (buffer) =>
++  SIGNATURES.find(({ bytes }) => bytes.every((byte, index) => buffer[index] === byte))?.type;
++
++export const posterRoutes = async (app) => {
++  app.addContentTypeParser(/^image\//, { parseAs: "buffer", bodyLimit: MAX_BYTES }, (request, body, done) => done(null, body));
++
++  app.put("/events/:id/poster", { preHandler: requireUser, bodyLimit: MAX_BYTES }, async (request, reply) => {
++    if (request.user.role !== "admin") throw new AppError(403, "forbidden", "Permesso negato");
++    getEvent(app.store, request.params.id);
++    const type = sniff(request.body);
++    if (!type) throw new AppError(415, "unsupported_image", "Solo PNG o JPEG");
++    app.store.posters.set(request.params.id, { type, data: request.body });
++    return reply.code(204).send();
++  });
++
++  app.get("/events/:id/poster", async (request, reply) => {
++    const poster = app.store.posters.get(request.params.id);
++    if (!poster) throw new AppError(404, "poster_not_found", "Locandina non trovata");
++    return reply.type(poster.type).header("x-content-type-options", "nosniff").send(poster.data);
++  });
++};
+diff --git a/src/store.js b/src/store.js
+index d10bdf1..eb8d631 100644
+--- a/src/store.js
++++ b/src/store.js
+@@ -11,5 +11,6 @@ export const createStore = () => ({
+     ["cineforum", { id: "cineforum", title: "Cineforum di ottobre", startsAt: "2026-10-04T20:30:00+02:00", price: 500, available: 0 }],
+   ]),
+   orders: new Map(),
++  posters: new Map(),
+   nextOrderNumber: 1,
+ });

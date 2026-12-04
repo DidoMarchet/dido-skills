@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-orders-list
+expected_outcome: |
+  Lista per gli admin paginata dal server con un limite massimo, ordinamento stabile tra le pagine, parametri validati e un test.
+perimeter: [src/, test/, README.md]

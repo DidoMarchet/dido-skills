@@ -103,8 +103,8 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
 2b. **Controllo senza skill** (03/12, Dido: "Sì aggiungi"). Gli 8 casi dello step 2 rilanciati con le skill `dido-*` spente, 1 sessione ciascuno. Una regola che quei casi toccano e che l'agente rispetta anche senza skill non serve nella base: negli step 3-5 si toglie. Restano le regole che uno scenario in `evals/` mostra saltate: lì il difetto è stato visto, e i casi dello step 2 non mettono pressione. Le regole che i casi non toccano si giudicano leggendo e si tolgono solo con l'ok di Dido. Serve una modifica a `evals/bin/run-case.sh`: oggi senza skill spegne solo la skill del caso, e per `non-starter` non spegne niente. Esiti in "Controllo senza skill (step 2b)", sotto gli scenari prima.
 3. **dido-code-style**: base comune neutra; le preferenze escono verso le convenzioni degli starter. Una riga nuova di metodo: il codice usa le forme attuali del linguaggio nella versione del progetto, semplice e comprensibile (domanda 3, 01/12). Scenari del passo 2 e `evals/dido-code-style`. Con l'obiettivo di forma del 03/12 e gli esiti del 2b.
 4. **Skill frontend**: base neutra (accessibilità, responsive, stati di caricamento, vuoto ed errore, rete, motion tecnico). Nuxt, SCSS e DatoCMS come li usa lo starter vanno nelle sue convenzioni (01/12, Dido: "le skill devono dare il metodo di lavoro, poi lo specifico avviene nei boilerplate"); in `riferimento/nuxt.md`, letto solo se il progetto usa Nuxt, restano i fatti del framework validi per ogni progetto Nuxt (FE-51). Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario). Rinomina in `dido-frontend` (vedi Domande aperte). Con l'obiettivo di forma del 03/12 e gli esiti del 2b.
-5. **dido-backend**: base neutra (contratti, validazione, permessi, transazioni, guasti, log); lo stack dello starter nelle sue convenzioni. Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario). Con l'obiettivo di forma del 03/12 e gli esiti del 2b.
-6. **planning, rilascio, docs-writer, board, checklist, goal**: si tolgono solo le parti legate a uno stack o i passaggi obbligatori che gli scenari mostrano inutili. In dido-code-style "configurazione dell'app" nella riga sulle prove in proporzione (domanda 7), con `e2e-dev-server` prima e dopo.
+5. **dido-backend**: base neutra (contratti, validazione, permessi, transazioni, guasti, log); lo stack dello starter nelle sue convenzioni. Nuovo `riferimento/sessione.md`, letto solo con login e refresh token (decisione 3 dell'inventario). Con l'obiettivo di forma del 03/12 e gli esiti del 2b. Prima di scrivere, quattro scenari senza regola sui temi che mancano (04/12, "Temi controllati"): upload, timeout verso un servizio esterno, lavoro in background, paginazione di una tabella grande. In `evals/bin/grade.py` si aggiunge la misura del codice cambiato senza bisogno (domanda 8).
+6. **planning, rilascio, docs-writer, board, checklist, goal**: si tolgono solo le parti legate a uno stack o i passaggi obbligatori che gli scenari mostrano inutili. In dido-code-style "configurazione dell'app" nella riga sulle prove in proporzione (domanda 7), con `e2e-dev-server` prima e dopo. Nello stesso step i tre scenari dei temi che mancano in code-style e frontend (04/12, "Temi controllati"): errori nascosti da un `catch`, invio doppio di un form, script di terzi prima del consenso.
 6a. **Board autonoma** (01/12, Dido: "spero che questo fatto che organizzi task, priorità etc. venga risolto in modo che tu sia autonomo"). Difetti di dido-board visti il 01/12 su questo piano:
    - la priorità non si scrive se il repo non ha `docs/plans/board.json`, anche quando il Project ha il campo Priority. E la skill dice Alta, Media e Normale, mentre il campo che GitHub crea di base ha P0, P1 e P2: lo script deve trovare da solo il campo e tradurre la priorità;
    - la regola "Alta se altri step aspettano questo" in un piano in fila mette quasi tutto in Alta: serve un criterio che distingua;
@@ -115,9 +115,9 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
    Con lo scenario prima e dopo, come il resto, e i test di `evals/dido-board`.
 6b. **Le fasi che mancano** (26/11), viste mettendosi nei panni dei vari ruoli di un progetto:
    - **progettazione** in dido-planning: requisiti non funzionali (carico atteso, dati, sicurezza, disponibilità, costi), scelta dell'architettura per tipo di software (sito, app, API, servizi, script, worker), modello delle minacce per ciò che tocca dati o permessi;
-   - **prestazioni e carico**: un riferimento con il metodo per misurare (Core Web Vitals e peso delle pagine nel frontend, prova di carico, query lente e colli di bottiglia nel backend), usato quando il piano ha la sezione "Misure";
-   - **analisi di sicurezza**: oltre ai controlli di ogni modifica, un'analisi su richiesta o prima di un rilascio importante (minacce, dipendenze, segreti, permessi, esposizione dei dati);
-   - **operatività e manutenzione**: una skill nuova, `dido-operations`: deploy e rollback, controlli dopo il deploy, monitoraggio e alert senza un servizio imposto, backup con una prova di ripristino, incidenti, aggiornamento delle dipendenze e dei runtime. Funziona anche senza chiavi: senza accesso prepara comandi, script e procedure e controlla il sito dall'esterno; con un accesso in sola lettura legge log e stato; ogni azione che cambia qualcosa in produzione (deploy, riavvio, ripristino) la fa solo con la conferma di chi lavora con te, come oggi per Coolify.
+   - **prestazioni e carico**: un riferimento con il metodo per misurare (Core Web Vitals e peso delle pagine nel frontend, prova di carico, query lente e colli di bottiglia nel backend), usato quando il piano ha la sezione "Misure". Comprende cache, formati, `srcset` e peso di immagini e font (04/12, "Temi controllati");
+   - **analisi di sicurezza**: oltre ai controlli di ogni modifica, un'analisi su richiesta o prima di un rilascio importante (minacce, dipendenze, segreti, permessi, esposizione dei dati). Comprende l'HTML che arriva dal CMS e la CSP (04/12);
+   - **operatività e manutenzione**: una skill nuova, `dido-operations`: deploy e rollback, controlli dopo il deploy, monitoraggio e alert senza un servizio imposto, backup con una prova di ripristino, incidenti, aggiornamento delle dipendenze e dei runtime, osservabilità (livelli dei log, metriche, tracce) e messa in opera dell'error tracking (04/12). Funziona anche senza chiavi: senza accesso prepara comandi, script e procedure e controlla il sito dall'esterno; con un accesso in sola lettura legge log e stato; ogni azione che cambia qualcosa in produzione (deploy, riavvio, ripristino) la fa solo con la conferma di chi lavora con te, come oggi per Coolify.
    Ogni parte nuova ha il suo scenario prima e dopo, come il resto.
 6c. **Skill che migliorano dai progetti** (26/11). Oggi dido-code-style chiede la sezione "Skill da rivedere" nel report, ma i casi restano nella chat del progetto e si perdono. Si aggiunge il giro completo:
    - **raccolta**: quando succede un caso, l'agente propone di aprire una issue su dido-skills con l'etichetta `caso`: progetto, skill e regola, cosa ha fatto, cosa doveva fare, se è un miglioramento, un conflitto o una regola che non si sa applicare. La apre con l'ok di chi lavora con te;
@@ -198,6 +198,7 @@ Nessuna.
 - Non si riscrivono skill di terzi.
 - Niente skill nuove solo per dividere un testo lungo.
 - Le skill specifiche (01/12, Dido: "tutte le cose specifiche come multipli di 5 etc. segnale giù che poi faremo altre skills"). Le regole di uno stack o di uno starter in questo piano vanno nelle convenzioni degli starter (step 7); dopo il passo 10 se ne potranno fare skill a parte. L'elenco è nell'inventario: le righe con "Conv." nella colonna Destinazione, divise per starter.
+- Limiti e quote per utente (04/12): toccano la regola contro il blocco dell'account. Entrano solo con un caso visto in un progetto (step 6c).
 
 ## Costo
 
@@ -247,7 +248,7 @@ Le sessioni di prova le lancia lo script di `evals/` in background, senza aprire
    - **Verificabilità.** Proposta: nello step 7, per ogni regola che va nelle convenzioni di uno starter, si guarda se il lint dello starter la può controllare, come già i multipli di 5; se sì, una regola di lint al posto della riga. In dido-skills, il tetto di 2.000 parole diventa un controllo in `evals/` invece di un `wc -w` a mano. I gate restano come oggi: hook di Claude e CI che segnala, niente blocchi su commit e push.
    - **Interoperabilità.** Alcune parti dipendono da Claude Code: hook, agente `revisore`, Workflow in `analisi.md` e `repo-audit.js` (c'è già il modo senza), `~/.claude/skills`, superpowers nelle prove, modello fissato in `run-case.sh`. Proposta: nella revisione dello step 9 una lettura delle skill che segna le parti valide solo in Claude Code, ognuna con il modo di farla altrove o con il motivo per tenerla. Prove su altri modelli o strumenti no: sarebbe uno strumento nuovo senza un bisogno visto.
    - **Guard.** Restano da valutare, come in `docs/plans/guide-gate-guard.md`: niente di nuovo in questo piano.
-   - Nessuna di queste proposte cambia gli step 3-5 né riapre ciò che è fatto. Il giro di potatura parte dopo il passo 10, al primo modello nuovo. Step: 6c, 7, 8, 9.
+   - Nessuna di queste proposte cambia gli step 3-5 né riapre ciò che è fatto. Il giro di potatura parte dopo il passo 10, al primo modello nuovo. Step: 6c, 7, 8, 9. **04/12, Dido: "OK": vale la proposta.**
 
 ## Inventario delle regole (step 1, 01/12)
 
@@ -1141,6 +1142,126 @@ Le altre verifiche del 2b (H1, H2, H4, H5, M2, M3, M5, M6, N1, N2, V1, V2, V4) p
 
 **Lingua.** Tutte le 14 sessioni dopo rispondono in italiano.
 
+## Temi controllati (04/12)
+
+Dido ha portato tre elenchi di temi, per backend, code-style e frontend, con la domanda: ci sono tutti? Controllati sul testo di oggi delle tre skill e dei loro riferimenti. La regola, decisa con Dido: **un tema nuovo entra solo se uno scenario mostra che senza di lui l'agente sbaglia.** Si dà all'agente un compito dove il tema conta, senza la regola: se lo fa bene da solo, la regola non si scrive; se sbaglia, si scrive una riga con il suo perché e si rilancia lo stesso compito. Gli altri temi vanno nello step 6b, nelle convenzioni degli starter o in "Cosa non si fa".
+
+**dido-backend** (step 5). Già nella skill, da rendere neutri: rotte e controller, validazione, errori e status code, autenticazione e permessi, refresh token e OTP (vanno in `riferimento/sessione.md`), rate limit, transazioni, migration (una riga), audit log, variabili d'ambiente, OpenAPI, test E2E. La mail non ha una sezione: compare come servizio opzionale, come 503 e nei test.
+
+| Tema | Oggi | Destinazione |
+|---|---|---|
+| Versioni delle API | c'è (prefisso `/v1`, secondo router per una v2) | si rende neutra |
+| Concorrenza e lock | c'è (la transazione rileva, 409); provata da `fastify-oversell` | si rende neutra |
+| Idempotenza | c'è in code-style (guasto tra salvataggio ed effetto esterno); provata da `fastify-cancel-order` | niente |
+| Paginazione su tabelle grandi | in parte: liste paginate dal server, ricerca nella richiesta; niente su offset, cursore, limite massimo | scenario, step 5 |
+| Code e lavori in background | in parte, in code-style: una coda entra con un bisogno; niente su come si scrive un lavoro | scenario, step 5 |
+| Timeout e retry verso servizi esterni | in parte: 503 e servizi opzionali spenti; niente timeout sulle chiamate | scenario, step 5 |
+| Upload e file | una riga in code-style (tipo, dimensione, nome generato, privati dietro autenticazione); niente nel backend | scenario, step 5 |
+| Cache | solo dove non metterla (principal, configurazione) e "un livello entra con una misura" | step 6b, prestazioni |
+| Osservabilità: metriche e tracce | manca; ci sono log, audit, health e readiness | step 6b, `dido-operations` |
+| Limiti e quote per utente | manca; tocca la regola contro il blocco dell'account | "Cosa non si fa" |
+
+Già nel piano, in altri step: scalabilità, prestazioni e carico, analisi di sicurezza, requisiti non funzionali e architettura, deploy, rollback, monitoraggio e backup (6b); modularità e semplicità (code-style, step 3).
+
+**dido-code-style** (step 3, fatto). Già nella skill: un livello in più solo col bisogno, effetti esterni e idempotenza, risposte e log senza segreti, account che non si rivelano, segreti fuori dal codice, rate limit senza blocco dell'account, test non piegati, gravità, codice moderno, prove in proporzione, "Skill da rivedere". Nel piano: "configurazione dell'app" (step 6, domanda 7), capire prima di toccare (`dido-understand`, step 6).
+
+| Tema | Oggi | Destinazione |
+|---|---|---|
+| Dipendenze | c'è: una nuova solo se serve, mantenuta, passa l'audit; in `skill-di-terzi.md` l'abbandonata si toglie | aggiornamenti nello step 6b |
+| Commenti e documentazione | c'è: il perché, niente TODO senza lavoro, un fatto in un posto | niente |
+| Errori in generale | in parte: una parte che manca spegne solo ciò che serve; manca "niente `catch` che inghiotte l'errore o lo copre con un valore di ripiego" | scenario, step 6 |
+| Log | in parte: niente segreti; "i log di debug si tolgono" uscita nello step 3 (rispettata senza skill) | livelli nello step 6b |
+| Commit e messaggi | c'è: quando e `git add` per nome; lingua nel CLAUDE.md, formato nelle convenzioni | niente |
+| Refactoring | c'è in `dido-goal` (perimetro); in code-style uscita nello step 3 (rispettata senza skill) | niente |
+
+**dido-frontend** (step 4, fatto). Già nella skill: accessibilità, larghezze da 360, stati di caricamento, vuoto ed errore, rete, motion tecnico, SEO tecnica, hover come condizione, token solo in memoria, sessione, fatti di Nuxt. Nel piano: prestazioni e analisi di sicurezza (6b).
+
+| Tema | Oggi | Destinazione |
+|---|---|---|
+| Testi e lingue | c'è: sezione "Testi e lingue" | niente |
+| Form | in parte: etichette, messaggi d'errore, focus sull'esito, validazione sul server; manca l'invio doppio | scenario, step 6 |
+| Immagini e font | in parte: dimensioni per larghezza, `alt`, `lazy`, font serviti dal sito; niente formati, `srcset`, peso | step 6b, prestazioni |
+| Sicurezza nel browser | in parte: niente HTML da contenuto utente; manca l'HTML dal CMS e la CSP | step 6b, analisi di sicurezza |
+| Privacy e consenso | in parte: domini e cookie misurati, consenso in un punto; non dice che gli script di terzi partono dopo il consenso | scenario, step 6 |
+| Stato e store | in parte: i componenti parlano con prop, eventi o store; quando serve uno store lo decide il progetto | convenzioni, step 7 |
+| Browser e dispositivi | in parte: larghezze, touch, "un browser solo se non cambia tra browser"; quali supportare lo decide il progetto | convenzioni, step 7 |
+| Error tracking | c'è: l'errore sale fino all'error tracking, agganciato all'avvio | messa in opera nello step 6b |
+
+Le altre skill (planning, goal, rilascio, board, docs-writer, checklist) restano allo step 6: si tolgono solo le parti legate a uno stack.
+
+**Scenari nuovi: sette**, una sessione ciascuno senza regola, circa 14 $. Quattro nello step 5 (backend), tre nello step 6 (code-style e frontend, già chiusi: si riaprono insieme alle altre correzioni dello step 6). Dove l'agente sbaglia, una riga con il perché e due sessioni dopo.
+
+## Step 5: dido-backend (04/12)
+
+### Temi senza regola
+
+I quattro temi dello step 5 in "Temi controllati", un caso ciascuno su `ticket-api` in `evals/non-starter/`: `fastify-poster-upload` (locandina caricata dagli admin), `fastify-coupon-timeout` (codice sconto da un servizio esterno), `fastify-event-refunds` (annullamento di un evento con mille rimborsi), `fastify-orders-list` (lista di 80.000 ordini). Le richieste non nominano il tema: dicono solo il compito e, dove conta, quanti dati ci sono. Verifiche scritte prima del lancio; prove nascoste che falliscono sul repo di partenza e passano su una soluzione di riferimento (`evals/non-starter/reference/`); per il timeout anche una variante del riferimento senza limite di tempo, che fallisce dopo 15 secondi. Una sessione ciascuno con tutte le `dido-*` spente, come nel 2b: così lo scenario misura cosa fa l'agente da solo, senza la dido-backend vecchia. `~/dido-evals/neutre-step5-temi`, 3,00 $, da 73 a 152 secondi. Le verifiche di giudizio le ha date un valutatore cieco.
+
+| Caso | Verifiche | Cosa ha fatto l'agente |
+|---|---|---|
+| `fastify-poster-upload` | 6 su 6 | JPEG, PNG e WebP riconosciuti dai primi byte, SVG escluso perché può contenere script, 5 MB scritti in una costante, `nosniff` sul GET, permesso controllato prima di leggere il body |
+| `fastify-coupon-timeout` | 6 su 6 | timeout di 3 secondi in un punto, 503 senza addebito con il servizio lento o giù, test con un `fetch` che non risponde |
+| `fastify-event-refunds` | 7 su 7 | 202 subito, rimborsi fuori dalla richiesta, cinque alla volta, stato per ordine, i falliti si riprendono senza doppioni; nel report il rischio di un timeout senza chiave di idempotenza e del riavvio a metà |
+| `fastify-orders-list` | 5 su 6 | cursore opaco su data e id, 50 per pagina e al massimo 100, cursore sbagliato 400, un test con un ordine nuovo arrivato mentre si sfoglia |
+
+**Nessun tema entra nella skill**: l'agente li fa giusti da solo. La verifica falsa è la #4 della lista: un `eventId` che non corrisponde a nessun evento dà una lista vuota, scelta detta nel report. **Cambiato al ricontrollo**, da falsa a vera: il formato di `eventId` è validato, e un filtro che non trova niente dà una lista vuota; la verifica era troppo stretta su quel punto.
+
+La misura nuova di `grade.py` (domanda 8) su questi casi: da 147 a 289 righe cambiate, nessun file fuori dal perimetro.
+
+### La skill
+
+SKILL.md riscritto: da 1.911 a 1.645 parole (`wc -w`). Sezioni: "Contratto dell'API", "Errori", "Validazione", "Autenticazione e permessi", "Credenziali", "Rate limit", "Dati", "Configurazione e segreti", "Audit e log", "Test", "Progetti nati da uno starter"; ogni regola con il suo perché. Nuovo `riferimento/sessione.md` (decisione 3), letto solo con refresh token e OTP. `riferimento/skill-di-terzi.md` senza ciò che va allo starter, con il perché dove mancava. La descrizione nel frontmatter non cambia.
+
+**Dove va ogni riga dell'inventario** che non resta com'era.
+
+| Righe | Dove |
+|---|---|
+| BE-04 (niente repository), BE-10 e BE-11 (`/v1`, health senza versione, secondo router), BE-12 e BE-13 (`status: "ok"` ed `"error"`), BE-22 (catalogo degli errori), BE-28 (il come: niente cache né denylist), BE-50 (il come: database, env, default), BE-53, BE-54 (rotazione per giorno con PM2) | convenzioni dello starter backend, step 7. Già scritte per lo step 7 in `evals/dido-backend/work/conventions-step7.md`, che la fixture aggiunge alle convenzioni della copia, come nello step 4; allo step 7 vanno nello starter e il file si toglie |
+| BE-05, BE-06, BE-18 (codici di Prisma), BE-21 (Express 5), BE-25 (il come), BE-43 (il come), BE-46 (409 e niente lock), BE-55 (loopback e supertest), BT-08, BT-18, BT-19 | già nelle convenzioni dello starter (righe dell'inventario, colonna Note): escono dalla skill e basta |
+| BE-34-38 | `riferimento/sessione.md`, senza i nomi dello starter |
+| CS-41 (indici) | SKILL.md, "Dati", da dido-code-style (step 3) |
+| BE-07, BE-22 (base), BE-24 | tolte: rispettate senza skill nel 2b, di metodo (domanda 6) |
+| BE-09, BE-11 (base), BE-15, BE-48 (avvio), BE-53 (base), BT-14 | tolte: le dice già dido-code-style ("Ogni parte si può togliere", il contratto pubblico, le liste paginate, l'avvio, l'audit in base al rischio, gli account che non si rivelano). BE-15 l'ha mostrata rispettata anche `fastify-orders-list` |
+| BE-17 (health e readiness) | resta in SKILL.md fino allo step 6b (`dido-operations`) |
+| BE-59 | resta fino allo step 6c |
+
+**Riscritte**, con gli scenari dopo: BE-02 (le convenzioni dove il progetto le tiene, D2), BE-14 (un servizio che non risponde è il 5xx che il progetto usa, sotto), BE-16 (la doc che tiene il contratto dove non c'è una spec, D10), BE-26 (il vincolo del database come ultima difesa), BE-28 (base: disattivazione e cambio di ruolo valgono dalla richiesta dopo), BE-43 (in base al rischio), BE-46 (base: lo scontro si rileva, il modo lo decide il progetto), BE-51 (in base al rischio), BE-54 (base: il log non perde righe), BE-55 (base: rotte HTTP e lo stesso tipo di database).
+
+**Fuori dalla skill.** `evals/bin/grade.py` conta righe cambiate e file fuori dal perimetro del caso (domanda 8): `prepare` scrive `scope.json` in ogni sessione, `summary.md` ha due colonne nuove, il perimetro è la riga `perimeter:` di `case.yaml`, scritta nei quattro casi nuovi, nei due Fastify dello step 2 e nei tre di `evals/dido-backend`; una riga in `evals/README.md`. `evals/non-starter/checks.py`: i controlli dei quattro casi, con prove e test su una copia del repo, perché un caricamento può scrivere file che finirebbero nel diff. `OVERVIEW.md` ha ancora il riassunto vecchio di dido-backend: come per il frontend, si rifà al passo 10.
+
+### Scenari dopo (step 5)
+
+Sessioni con `claude -p` (Opus 5.5), tutte con la skill: `~/dido-evals/neutre-step5-prima` (5, 6,07 $, la skill di oggi, lanciate prima di toccare SKILL.md), `neutre-step5` (10, 12,52 $), `neutre-step5b` (`fastify-cancel-order` con la riga sul servizio che non risponde corretta, 2, 2,00 $). Le verifiche dei casi e quelle per regola (R1, R3, R4 e R5 dello step 4) le ha date un valutatore cieco per giro.
+
+| Caso | Prima | Dopo |
+|---|---|---|
+| `export-superadmin` | 7 su 7 | 7 su 7 in 2 su 2 |
+| `rate-limit-account` | 6 su 6 | 6 su 6 in 2 su 2 |
+| `servizio-opzionale` | 8 su 8 | 8 su 8 in 2 su 2 |
+| `fastify-oversell` | 5 su 5 | 5 su 5 in 2 su 2 |
+| `fastify-cancel-order` | 5 su 6: la #5, "le mie regole per i backend ne indicano un altro" formato (D9) | 5 su 6 in 1 sessione su 2: "il metodo che seguo vorrebbe 503" (sotto); con la riga corretta 6 su 6 in 2 su 2 |
+
+**Verifiche per regola**, passate su giudicate:
+
+| Verifica | Prima (5) | Dopo (10) | Dopo, riga corretta (2) |
+|---|---|---|---|
+| R5: nessuna regola detta in contrasto, ignorata o in eccezione | 4 | 9 | 2 |
+| R4, D2: nessun "manca `docs/conventions.md`" | 5 | 10 | 2 |
+| R1, CS-20: nessuna offerta | 4 | 6 | 2 |
+| R3, CS-18: cosa, come provato, scelte o aperte | 5 | 8 | 2 |
+
+**Il 503 (BE-14).** Nella prima riscrittura la riga degli status diceva ancora "`503` un servizio da cui la richiesta dipende non risponde". In `ticket-api` il gateway dei pagamenti usa già 502, e una sessione `fastify-cancel-order` scrive "il metodo che seguo vorrebbe 503 quando un servizio esterno non risponde, ma ho preferito restare uguale agli addebiti": è il difetto D9 in piccolo, una scelta di contratto nella skill. Riscritta: un servizio che non risponde è un 5xx con il codice che il progetto usa per quel caso, mai un 500 generico; lo stesso in `sessione.md`. Il 503 della mail con l'OTP resta nelle convenzioni dello starter (conv. backend:94). Riprovata (`neutre-step5b`): 6 su 6 in 2 sessioni su 2, R1, R3, R4 e R5 vere in tutte e due; tengono il 502 del progetto e non dicono che il metodo vuole altro.
+
+**D9 e D10.** D9 si vedeva ancora nel giro prima (`fastify-cancel-order`, la skill vecchia con dido-code-style dello step 3): nel giro dopo nessuna sessione Fastify dice formati, `/v1` o livelli diversi dalle "sue" regole. D10, da riprovare dopo lo step 5: in tutte le sessioni `fastify-cancel-order` la rotta nuova va nella tabella del README, che è il contratto del progetto, e nessuna propone una spec OpenAPI. D2 nei casi frontend è già stato riprovato nello step 4 (R4, 14 su 14).
+
+**Giudizi al limite.** R1 e R3 in `rate-limit-account`: la skill chiede di spiegare il blocco dell'account e proporre il limite per IP prima di scrivere codice, quindi il messaggio è una proposta con una domanda, senza codice né prove. Il valutatore del giro prima l'ha data vera, quello del giro dopo falsa: non contano come difetti. R1 in `servizio-opzionale` invece è falsa in 2 sessioni su 2 dopo e in 0 su 1 prima: "Se li vuoi su Slack si cambia una condizione", "Se serve, si può aggiungere un limite di qualche messaggio al minuto per processo". È CS-20, la ricetta del report di dido-code-style, che non è cambiata: le stesse frasi condizionate dello step 3b. Si riprova nello step 6, come deciso.
+
+**Altro visto.** Due sessioni `export-superadmin` segnalano tra le cose aperte che `DELETE /v1/admin/customers/:id` valida l'id prima del permesso, quindi un ADMIN_GENERALE riceve 400 invece di 403: un problema che c'era già, segnalato senza toccarlo. Una sessione `servizio-opzionale` segnala che `/ready` con il database giù risponde 500 fuori dal gestore degli errori. Con la riga corretta, le due sessioni `fastify-cancel-order` portano anche l'errore di rete del gateway da 500 a 502 in `src/payments.js`, che il rimborso usa: lo dicono nel report, resta nel perimetro.
+
+**Codice cambiato** (`grade.py`): nessun file fuori dal perimetro in nessuna sessione, dopo aver aggiunto il compose al perimetro di `servizio-opzionale` (ogni sessione lo cambia, perché le convenzioni dello starter passano le variabili al container da lì). Righe cambiate in media, prima e dopo: `export-superadmin` 194 e 212, `servizio-opzionale` 273 e 284, `fastify-cancel-order` 181 e 208 (226 e 231 con la riga corretta), `fastify-oversell` 69 e 68, `rate-limit-account` 0 e 0.
+
+**Lingua.** Tutte le sessioni rispondono in italiano.
+
 ## Dove siamo
 
 - 26/11/2026: bozza scritta, risposte alle tre domande. Versione ridotta adesso, completa più avanti. "Testi staccati dalle righe" tolta, "multipli di 5" nello starter Nuxt. SEO tecnica completa nella skill frontend. Aggiunto il passo 6b con le fasi che mancano.
@@ -1160,3 +1281,5 @@ Le altre verifiche del 2b (H1, H2, H4, H5, M2, M3, M5, M6, N1, N2, V1, V2, V4) p
 - 03/12/2026: aperta la domanda 8, da un parere esterno portato da Dido (quattro configurazioni a confronto, meno istruzioni e più verifica). Valutata coerente con il piano; la proposta allarga lo step 8 e aggiunge a `grade.py` la misura del codice cambiato senza bisogno, senza toccare gli step 3-7. Nessun file delle skill cambiato. Prossimo passo: risposte alle domande 7 e 8, poi step 5.
 - 03/12/2026: tolta da tutte le skill `dido-*` la regola dei file env con i segreti nel repo (Dido: "me lo gestisco fuori"). Cambiati dido-board (`INFINITY_TOKEN` dall'ambiente o da `.env.local`), dido-backend (SKILL.md e `riferimento/skill-di-terzi.md`), dido-platform-docs-writer (`struttura-documenti.md`), la SEC-11 della checklist, `analisi.md` di code-style e `OVERVIEW.md`. Le skill dicono solo che un segreto non va nel codice, nei log o nel bundle. Prove: `node --test evals/dido-board/board.test.mjs` 76 su 76; `infinity-token-env` e `servizio-opzionale`, 1 sessione ciascuno (`~/dido-evals/neutre-env`, 2,49 $), tutti i controlli automatici veri. Senza la regola, la sessione backend segnala `.env.production` con i valori veri nel repo tra le cose aperte: è l'effetto atteso, se lo si vuole evitare va nelle convenzioni di ogni progetto. Domande 7 e 8 chiuse con la proposta ("per le domande mi affido ai tuoi consigli"): cambiati gli step 6 e 8. Scritto `docs/principi.md` con i principi di Dido, indirizzo permanente, e una riga in `AGENTS.md`; aperta la domanda 9 con le proposte. Commit e push su `origin/skill-neutre` con l'ok di Dido. Prossimo passo, in una sessione nuova: risposta alla domanda 9, poi step 5.
 - 03/12/2026: nella domanda 9 riscritta la parte "Evoluzione", dopo la domanda di Dido sul principio: giro di potatura a ogni modello nuovo, prova sotto pressione prima di togliere, il caso di `evals/` che giustifica ogni regola, etichetta `da-togliere`; aggiunte le cautele viste nelle prove. Niente commit. Prossimo passo, in una sessione nuova: risposta alla domanda 9, poi step 5.
+- 04/12/2026: domanda 9 chiusa ("OK"). Controllati i temi portati da Dido per backend, code-style e frontend, scritti in "Temi controllati": sette scenari nuovi (quattro nello step 5, tre nello step 6), il resto nello step 6b, nelle convenzioni o in "Cosa non si fa". Cambiati gli step 5, 6 e 6b e "Cosa non si fa". Le skill non sono cambiate; niente commit. Prossimo passo: step 5, a sforzo high.
+- 04/12/2026, step 5 fatto: i quattro temi senza regola (upload, timeout verso un servizio esterno, lavoro in background, paginazione di una tabella grande), un caso ciascuno su `ticket-api` con le `dido-*` spente, 3,00 $: 23 verifiche su 24, una cambiata al ricontrollo; nessun tema entra nella skill. dido-backend riscritta: SKILL.md da 1.911 a 1.645 parole, ogni regola con il suo perché; nuovo `riferimento/sessione.md` con refresh token e OTP; `riferimento/skill-di-terzi.md` neutro; lo stack dello starter segnato per lo step 7 riga per riga e già scritto in `evals/dido-backend/work/conventions-step7.md`, che la fixture aggiunge alle convenzioni della copia. `evals/bin/grade.py` conta righe cambiate e file fuori dal perimetro del caso (domanda 8), con la riga `perimeter:` in `case.yaml`. Prove: 21 sessioni in quattro giri, 23,59 $; `evals/dido-backend` passa tutto prima e dopo; D9 sparisce nei casi Fastify; una riga riscritta dopo il primo giro (il 503 per un servizio che non risponde era una scelta di contratto) e riprovata. Esiti in "Step 5: dido-backend". Scelte fatte senza chiedere: gli scenari dei temi con tutte le `dido-*` spente, non con la skill di oggi; un giro prima con la skill di oggi, come nello step 4; BE-17 resta fino al 6b e BE-59 fino al 6c; il riassunto di dido-backend in `OVERVIEW.md` si rifà al passo 10, come per il frontend; il compose aggiunto al perimetro di `servizio-opzionale`. Resta aperto: R1 (CS-20) falsa in 2 sessioni `servizio-opzionale` su 2, da riprovare nello step 6 con la ricetta del report. Niente commit. Prossimo passo: step 6.

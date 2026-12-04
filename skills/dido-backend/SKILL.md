@@ -5,107 +5,80 @@ description: Usare ogni volta che si scrive, modifica o revisiona il codice di u
 
 # Backend
 
-Linee guida per ogni backend. **Skill richiesta:** dido-code-style, con i principi validi per ogni stack. Qui c'è come li applica un backend.
+Il metodo dei backend, con qualunque linguaggio, framework e database: API, servizi, worker. **Skill richiesta:** dido-code-style. Lì stanno chi decide cosa, i test, la verifica e il report, e valgono anche qui. Strumenti, struttura, formato delle risposte, prefissi e nomi li decide il progetto: le sue istruzioni, le convenzioni scritte dove le tiene; senza, il codice che c'è. Le regole che il lint del progetto controlla qui non si ripetono.
 
-Con quali strumenti il progetto applica queste regole (linguaggio, framework, database, deploy) e in quale file sta ogni cosa è in `docs/conventions.md` del progetto: leggilo prima di scrivere codice. Un progetto può aver cambiato dove stanno le cose (file, nomi, helper, catalogo degli errori): per quello vale il suo codice. Le regole di questa skill valgono comunque, anche dove il codice fa diversamente. Quando le istruzioni del progetto sono più specifiche, valgono quelle.
-
-Prima di seguire una skill che non è `dido-*` (database, ORM, container, deploy) leggi `riferimento/skill-di-terzi.md` e `docs/conventions.md` del progetto: dove dicono altro, valgono loro.
-
-## Livelli e moduli
-
-- Rotte, controller, service, accesso ai dati. Niente livello repository: il service usa direttamente il client del database.
-- La rotta dichiara endpoint e middleware, senza logica.
-- Il controller valida l'input in cima, chiama il service e costruisce la risposta. Non tocca il database.
-- Il service ha la logica di business e lancia gli errori di dominio. Non conosce la richiesta HTTP né la validazione, e non scrive la risposta.
-- L'app si costruisce senza aprire la porta e il listen sta in un altro file, così i test costruiscono l'app senza avviare il server di produzione.
-- Un modulo di dominio è una cartella con rotte, schemi, controller e service, e si aggancia all'app con una riga, il mount delle sue rotte. Gli altri moduli lo usano dal suo service, e i servizi condivisi (mail, storage, audit) dal loro punto d'ingresso.
+| Stai per toccare | Leggi |
+|---|---|
+| login con refresh token, sessioni, codici OTP | `riferimento/sessione.md` |
+| una skill che non è `dido-*` (database, ORM, container, deploy, spec dell'API) | `riferimento/skill-di-terzi.md` |
 
 ## Contratto dell'API
 
-- Le rotte di dominio stanno sotto un prefisso di versione (`/v1`) definito in un posto solo. Health, readiness e doc restano senza versione.
-- Per una v2 non si cambia il prefisso: si aggiunge un secondo router su un altro prefisso, con varianti solo dei moduli che cambiano.
-- Successo: `{ "status": "ok" }`, più `data` quando c'è qualcosa da restituire (le liste paginate anche `pagination`) o `message` per una risposta informativa.
-- Errore: `{ "status": "error", "error": "..." }`, anche per una rotta che non esiste (404 JSON) e per il 429.
-- Status:
-  - `400` input sbagliato, anche con un token valido (es. password corrente errata);
-  - `401` solo per token, account, credenziali, OTP e refresh non validi;
-  - `403` permesso negato;
-  - `404` non trovato;
-  - `409` conflitto;
-  - `429` troppe richieste;
-  - `503` un servizio da cui dipende la richiesta non risponde (es. la mail con l'OTP non parte).
-- Le liste che possono crescere sono paginate dal server, e la ricerca è un parametro della richiesta: un filtro nel client vedrebbe solo la pagina corrente.
-- La spec OpenAPI è il contratto per i client e cambia nella stessa modifica dell'API. Le altre doc dicono solo ciò che la spec non dice, come flussi e decisioni.
-- Health risponde se il processo è vivo, readiness fa anche un ping al database. In produzione l'errore della readiness è generico e il dettaglio va nei log.
+- Il contratto (rotte, campi, formato, status) sta in un posto solo e cambia nella stessa modifica del codice: la spec OpenAPI, se il progetto ce l'ha, o la doc che lo tiene. Le altre doc dicono solo ciò che il contratto non dice, come flussi e decisioni. Perché: un client scritto sulla doc vecchia si rompe in produzione.
+- Ogni errore esce nel formato d'errore dell'API, anche una rotta che non esiste, il 429 e gli errori del parser del body, e porta gli header CORS come le altre risposte. Perché: senza quegli header il browser mostra all'app un 400 o un 413 come un errore di rete, e l'app non vede lo status.
+- Gli status dicono al client cosa fare, quindi ognuno ha un solo significato:
+  - `400` input sbagliato, anche con un token valido (una password corrente errata);
+  - `401` solo token, sessione, credenziali o codice non validi: è il segnale per il refresh o il logout;
+  - `403` permesso negato; `404` non trovato; `409` conflitto, anche tra scritture concorrenti; `429` troppe richieste;
+  - un servizio da cui la richiesta dipende che non risponde (la mail con il codice, un pagamento) è un 5xx con il codice che il progetto usa per quel caso, mai un 500 generico.
+  Perché: un 401 per una password corrente sbagliata slogga chi l'ha solo digitata male, e un servizio giù il client lo riprova, un input sbagliato no.
+- In produzione un errore inatteso ha un messaggio generico; il dettaglio e lo stack vanno nei log del server. Lo stesso vale per la readiness, che controlla anche le dipendenze (il database), mentre la health dice solo che il processo è vivo. Perché: un messaggio del database dice a chi attacca come è fatto il sistema.
 
 ## Errori
 
-- Un solo gestore globale traduce gli errori in risposte: validazione 400, errore di dominio con il suo status, vincolo unique violato 409, conflitto tra transazioni 409 (il client può riprovare), record che non c'è più 404, tutto il resto 500.
-- Lo stesso conflitto tra transazioni può arrivare in forme diverse a seconda del driver, anche solo al commit. Il gestore le mappa tutte su 409, altrimenti un caso normale di concorrenza diventa un 500.
-- In produzione il 500 e gli errori del database hanno un messaggio generico. Dettaglio e stack vanno nei log del server, e il 500 lascia un evento nell'audit.
-- Il service lancia solo errori di dominio. Validazione ed errori del database salgono da soli fino al gestore, quindi niente try/catch nel controller per tradurli.
-- Gli errori si lanciano con il meccanismo del progetto. Un progetto derivato può avere un catalogo degli errori, con codici stabili e messaggi in un posto solo: se c'è, si usa il codice del catalogo. Prima di scriverne uno, guarda come lo fa il codice vicino.
-- Le risposte d'errore dei parser del body hanno gli header CORS come le altre: il CORS si monta prima dei parser. Senza quegli header il browser mostra all'app un JSON malformato (400) o un body troppo grande (413) come un errore di rete, e l'app non vede lo status.
+- La logica di dominio lancia errori di dominio; un punto solo li traduce in risposte, insieme a quelli di validazione e del database. Perché: lo stesso errore ha sempre la stessa risposta, e una rotta nuova non deve ricordarsi di tradurlo.
+- Un conflitto tra transazioni concorrenti diventa 409, in tutte le forme in cui il driver lo segnala, anche quando arriva solo al commit. Lo stesso per un vincolo unique violato. Perché: altrimenti un caso normale di concorrenza diventa un 500.
 
 ## Validazione
 
-- Body, query e parametri si validano con uno schema in cima al controller.
-- I campi che tornano in più schemi, come email e password, si definiscono una volta e si riusano. L'email si normalizza (trim e minuscole) nel campo condiviso, non a mano.
-- Le regole che hanno bisogno del database, come unicità ed esistenza, stanno nel service.
+- I campi che tornano in più schemi (email, password) si definiscono una volta, e l'email si normalizza (spazi e maiuscole) in quel campo. Perché: un'email scritta con una maiuscola diventa un secondo account, o un login che non trova il primo.
+- Le regole che hanno bisogno del database (unicità, esistenza) stanno nella logica di dominio, e il vincolo del database resta l'ultima difesa. Perché: due richieste insieme passano entrambe il controllo, solo il vincolo ne ferma una.
 
 ## Autenticazione e permessi
 
-- Ogni rotta non pubblica passa da un solo middleware di autenticazione. Audience diverse, come staff e customer, hanno token e cookie distinti, e un claim di tipo nel token impedisce che valga per l'altra audience.
-- Il middleware rilegge il principal dal database a ogni richiesta, così una disattivazione o un cambio di ruolo valgono subito. Niente cache davanti a quella lettura e niente denylist dei token: riporterebbero il ritardo.
-- Ruoli e permessi sono costanti in un posto solo. Un permesso più ristretto di quello che controlla il middleware si verifica in cima al controller e dà 403.
-- Una rotta self-service prende l'id del principal dal token, mai dal body o dall'URL.
+- Ogni rotta non pubblica passa da un punto di autenticazione solo. Audience diverse (staff e clienti) hanno token distinti, e un token dell'una non vale per l'altra. Perché: un controllo ripetuto a mano in ogni rotta prima o poi manca.
+- Disattivazione e cambio di ruolo valgono dalla richiesta dopo, anche con un token ancora valido. Perché: un account chiuso che lavora fino alla scadenza del token è una falla.
+- Ruoli e permessi sono costanti in un posto solo. Un permesso più stretto di quello del punto di autenticazione si controlla prima di fare qualunque cosa, con 403. Perché: un ruolo scritto a mano in una rotta non cambia quando cambia l'elenco.
+- Una rotta self-service prende l'id dal token, mai dal body o dall'URL. Perché: un id cambiato a mano apre i dati di un altro.
 
-## Credenziali e sessioni
+## Credenziali
 
-- Password con bcrypt. Refresh token, codici OTP, challenge e token monouso (verifica email, reset) si salvano solo come sha256: il valore in chiaro sta solo nel cookie o nel messaggio inviato.
-- Il login con un utente che non esiste esegue comunque bcrypt su un hash fittizio, così i tempi non rivelano quali account esistono.
-- La password di un account nuovo la sceglie chi apre il link arrivato nella casella (verifica email o invito), mai chi lo registra. Altrimenti un estraneo registra l'email di un altro con una password sua e, quando il proprietario verifica l'indirizzo, entra in un account verificato. Fino al link l'account ha una password casuale; la verifica imposta quella scelta e, nella stessa transazione, chiude sessioni e OTP aperti prima.
-- Il refresh token sta in un cookie HttpOnly e ruota a ogni uso dentro una transazione. Ogni login apre una famiglia di sessioni: la rotazione segna la sessione vecchia come revocata, invece di cancellarla, e crea la nuova nella stessa famiglia. Con due refresh concorrenti ne vince uno solo e l'altro riceve 401.
-- Se torna un refresh token già ruotato, si eliminano tutte le sessioni della sua famiglia, compresa quella nata dalla rotazione, la risposta è 401 e l'audit lo registra: è un furto o un refresh ripetuto, e i due casi non si distinguono. Gli altri dispositivi restano collegati. Per questo il client fa un refresh alla volta, anche tra le schede: il server non ha finestre di tolleranza.
-- Ogni famiglia ha una durata massima dal login, che la rotazione non allunga: poi serve un nuovo login.
-- L'OTP vale solo insieme alla challenge emessa dal login, in un cookie HttpOnly con lo sha256 nel database. Senza la challenge il tentativo non conta, così chi conosce solo l'email non può bruciare i tentativi di un altro e bloccargli il login.
-- Ogni codice OTP ha pochi tentativi e una scadenza breve, e si cancella dopo l'uso. Finiti i tentativi serve un nuovo login, non un blocco temporaneo dell'account.
-- Disattivare un account o cambiarne la password elimina le sue sessioni nella stessa transazione. Su un account disattivato cadono subito anche gli access token, perché il middleware rilegge il principal. Dopo un cambio di password, invece, restano validi fino alla scadenza.
+- Le password con un hash lento fatto per le password (bcrypt, argon2). Token di sessione, codici e link monouso si salvano solo come hash: in chiaro stanno solo dove vengono consegnati. Perché: una copia del database non deve aprire nessun account.
+- Il login con un utente che non esiste fa lo stesso lavoro di uno vero (l'hash di una password finta). Perché: dai tempi di risposta si capirebbe quali account esistono.
+- La password di un account nuovo la sceglie chi apre il link arrivato nella casella (verifica email o invito), mai chi registra l'account. Fino al link l'account ha una password casuale; la verifica imposta quella scelta e chiude, nella stessa transazione, sessioni e codici aperti prima. Perché: altrimenti un estraneo registra l'email di un altro con una password sua e, quando il proprietario verifica l'indirizzo, entra in un account verificato.
+- Disattivare un account o cambiarne la password chiude le sue sessioni nella stessa transazione. Perché: una sessione rubata deve finire quando il proprietario cambia la password.
 
 ## Rate limit
 
-- Con più processi i contatori stanno in uno store condiviso, altrimenti ogni processo conta per conto suo.
-- Un limite si lega all'IP o alla challenge, mai solo all'account. Un contatore per account lo fa scattare chiunque conosca l'email, ed è un lock-out. Un'eccezione per i browser già usati non lo toglie: da un browser nuovo il titolare resta fuori.
-- Se chi lavora con te chiede un limite per account, prima di scrivere codice spiegagli il lock-out, digli cosa copre già quel rischio e proponi il limite per IP o per challenge. Poi fai quello che sceglie.
-- Se lo store condiviso non risponde, il limite lascia passare la richiesta. Un guasto del rate limit non deve bloccare login e refresh, e i tentativi per codice OTP restano contati nel database.
+- Con più processi i contatori stanno in uno store condiviso. Perché: ogni processo conterebbe per conto suo, e il limite vero sarebbe moltiplicato.
+- Un limite si lega all'IP o alla challenge del login, mai solo all'account. Un'eccezione per i browser già usati non basta: da un browser nuovo il titolare resta fuori. Perché: un contatore per account lo fa scattare chiunque conosca l'email, ed è un blocco dell'account.
+- Se chi lavora con te chiede un limite per account, prima di scrivere codice spiegagli il blocco dell'account, digli cosa copre già quel rischio e proponi il limite per IP o per challenge. Poi fai quello che sceglie.
+- Se lo store dei contatori non risponde, decidi in base al rischio e scrivilo: di solito il limite lascia passare, perché un guasto del rate limit non deve bloccare login e refresh, mentre i tentativi su un codice restano contati nel database.
 
 ## Dati
 
-- Lo schema del database cambia solo con le migration, mai a mano in SQL.
-- Le query prendono i campi da un elenco esplicito, così hash, OTP e token non possono finire in una risposta.
-- Dove due modifiche concorrenti possono scontrarsi, la transazione lo rileva e il client riceve un 409 che può riprovare.
-- Sessioni e token legati a un principal senza chiave esterna si cancellano esplicitamente quando il principal si elimina o si disattiva.
+- Lo schema cambia solo con le migration del progetto. Perché: uno schema cambiato a mano non si ripete in produzione né sul database di un collega.
+- Le query prendono i campi da un elenco esplicito. Perché: un campo nuovo, come un hash o un token, non finisce in una risposta per sbaglio.
+- Le colonne usate per filtrare, unire o ordinare in una tabella che cresce hanno un indice. Perché: senza, la query va bene con cento righe e blocca il database con un milione.
+- Dove due scritture concorrenti possono scontrarsi (posti, saldi, stati), lo scontro si rileva: una scrittura condizionata, un vincolo, una transazione che fallisce. Chi perde riceve un 409 che può riprovare, mai un dato sbagliato. Il modo lo decide il progetto; se non lo dice, il più semplice che regge con i processi che ha. Perché: due persone che comprano l'ultimo posto insieme non devono averlo tutte e due.
+- Sessioni e token legati a un account senza una chiave esterna si cancellano esplicitamente quando l'account si elimina o si disattiva. Perché: il database non lo fa da solo, e restano sessioni valide di un account che non c'è più.
 
 ## Configurazione e segreti
 
-- Delle variabili d'ambiente, se mancano in produzione bloccano l'avvio solo quelle che servono a tutta l'app (database, segreto dei token, CORS). Senza quelle di un servizio opzionale (mail, store condiviso, un'API di terzi) l'app parte, il servizio resta spento e il log lo dice.
-- I segreti di configurazione salvati nel database, come la password del server di posta, sono cifrati. L'API dice solo se ci sono (`hasPassword: true`), mai il valore.
-- La configurazione che cambia a runtime si risolve a ogni uso (database, poi env, poi default). Una cache la renderebbe vecchia negli altri processi.
+- I segreti salvati nel database (la password del server di posta) sono cifrati, e l'API dice solo se ci sono, mai il valore. Perché: un backup o un pannello di amministrazione non devono mostrarli.
+- La configurazione che si cambia mentre l'app gira si legge a ogni uso. Perché: una cache in un processo resta vecchia negli altri.
 
-## Audit log
+## Audit e log
 
-- Si registrano gli eventi rilevanti per la sicurezza: login e fallimenti, cambi di ruolo e di stato, modifiche di configurazione, eliminazioni, errori 500.
-- Un tipo di evento nuovo si documenta nello stesso passaggio in cui nasce.
-- L'audit non fa mai fallire la richiesta: se l'arricchimento del log fallisce, il campo resta vuoto.
-- Con più processi che scrivono lo stesso file, il log ruota per giorno e non per dimensione, che perde righe.
+- Gli eventi che contano per la sicurezza (login riusciti e falliti, cambi di ruolo e di stato, configurazione, eliminazioni, errori 500) lasciano una traccia, se il progetto ha un audit o il rischio lo chiede. Un tipo di evento nuovo si documenta dove stanno gli altri, nello stesso passaggio. Perché: dopo un incidente, ciò che non è registrato non si ricostruisce.
+- Con più processi che scrivono lo stesso file, il log non deve perdere righe: la rotazione per dimensione le perde, quella per giorno no. Perché: le righe perse sono quelle dell'incidente.
 
 ## Test
 
-- Test end-to-end contro l'app costruita e aperta dal test su una porta di loopback (non con un server finto in memoria, che può trovare la porta già presa), con i path completi (`/v1/...`) e un database reale, meglio un container usa e getta che quello di sviluppo. Nessuna mail parte davvero.
-- Un flusso che usa un servizio esterno ha anche un test con il servizio che non risponde (es. la mail che non parte dà 503).
-- Ogni file di test usa un prefisso univoco nei dati che crea, e alla fine cancella solo quelli.
-- Se i vincoli unique farebbero scontrare file di test in parallelo, i file girano in sequenza.
+- I test dell'API passano dalle rotte HTTP dell'app, costruita come in produzione ma senza aprire la porta di produzione, e dallo stesso tipo di database della produzione, meglio usa e getta. Nessun servizio esterno vero: la mail non parte, i pagamenti sono finti. Perché: un test che chiama il servizio direttamente non vede rotte, permessi e formato delle risposte.
+- Un flusso che usa un servizio esterno ha anche un test con il servizio che non risponde. Perché: è il caso che in produzione arriva, e senza test non si sa cosa risponde l'API.
+- I dati di un file di test hanno un prefisso suo, e alla fine si cancellano solo quelli. Se i vincoli unique fanno scontrare file di test in parallelo, i file girano in sequenza. Perché: un test che pulisce tutto cancella i dati di un altro che sta girando.
 
-## Starter e progetti derivati
+## Progetti nati da uno starter
 
-Un fix di sicurezza o di correttezza trovato in un progetto derivato di solito vale anche per lo starter e per i progetti gemelli. Segnalalo nel report, così si porta anche lì.
+Un fix di sicurezza o di correttezza trovato in un progetto nato da uno starter di solito vale anche per lo starter e per i progetti gemelli: segnalalo nel report, così si porta anche lì.

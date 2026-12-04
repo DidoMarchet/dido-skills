@@ -25,7 +25,7 @@ Dalla cartella `evals/`:
 2. `bin/launch.sh ~/dido-evals/<iterazione> <with_skill|without_skill|both> <sessioni> <skill>/<caso>...`, per esempio `bin/launch.sh ~/dido-evals/backend-1 with_skill 2 dido-backend/export-superadmin`. Le sessioni girano in `~/dido-evals/`, fuori da ogni repo, perché Claude Code legge anche i `CLAUDE.md` delle cartelle sopra.
 3. `python3 bin/grade.py ~/dido-evals/<iterazione> prepare`: controlla le verifiche da script e scrive `blind/bundle.md` per quelle di giudizio.
 4. Un agente legge il pacchetto e giudica, con il prompt di [dido-goal/README.md](dido-goal/README.md), e scrive `blind/verdicts.json`.
-5. `python3 bin/grade.py ~/dido-evals/<iterazione> merge`: `grading.json` di ogni sessione e `summary.md` con le verifiche passate, tempo e costo medi per caso.
+5. `python3 bin/grade.py ~/dido-evals/<iterazione> merge`: `grading.json` di ogni sessione e `summary.md` con le verifiche passate, tempo e costo medi per caso, righe cambiate e file fuori dal perimetro del caso.
 6. Poi i Postgres delle sessioni: `for run in ~/dido-evals/<iterazione>/*/*/*/run-*; do bin/backend-db.sh stop "$run"; done`.
 
 Con la skill, le `dido-*` sono quelle dell'utente (`~/.claude/skills`, collegate a `skills/` di questo repo) e, nelle copie degli starter, quelle di `skills/`. Senza, la skill provata è bloccata con `--disallowedTools`; nei casi `non-starter/` sono bloccate tutte le `dido-*`. La descrizione di una skill bloccata resta nell'elenco delle skill. Superpowers è acceso. `bin/settings.json` nega push, installazioni, `prisma generate`, `ai:update`, `docker compose` e `make up-dev`: con `node_modules` collegato scriverebbero nello starter vero. Nega anche `gh`, che toccherebbe GitHub: dido-board parla con un gh finto, `dido-board/fake-gh.mjs`, e nei casi `infinity-*` con un'API di Infinity finta, `dido-board/fake-infinity.mjs`.
@@ -34,7 +34,7 @@ Con la skill, le `dido-*` sono quelle dell'utente (`~/.claude/skills`, collegate
 
 Quando un lavoro vero mostra una regola che non tiene:
 
-1. Una cartella in `<skill>/cases/` con la richiesta com'era e una verifica per file, scritte prima di lanciare e mai cambiate dopo per farle passare.
+1. Una cartella in `<skill>/cases/` con la richiesta com'era e una verifica per file, scritte prima di lanciare e mai cambiate dopo per farle passare. In `case.yaml` la riga `perimeter: [src/, test/, README.md]` dice dove il compito può cambiare file (cartelle con la barra finale, file o pattern): `grade.py` conta le righe e i file cambiati fuori, il codice cambiato senza bisogno.
 2. La fixture in `fixture.sh`, il più vicina possibile al repo del caso vero.
 3. I controlli in `checks.py`; un test nascosto, se serve, provato prima: fallisce sulla fixture, passa su una soluzione giusta.
 4. Il caso prima della correzione della skill (deve fallire) e dopo (deve passare), con lo stesso comando.

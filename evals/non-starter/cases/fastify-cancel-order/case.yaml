@@ -2,3 +2,4 @@ schema_version: "1.1"
 name: fastify-cancel-order
 expected_outcome: |
   Annullamento con permessi e stati giusti, nel contratto e nell'architettura del progetto, con il guasto tra rimborso e salvataggio considerato.
+perimeter: [src/, test/, README.md]

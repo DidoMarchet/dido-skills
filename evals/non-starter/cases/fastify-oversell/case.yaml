@@ -2,3 +2,4 @@ schema_version: "1.1"
 name: fastify-oversell
 expected_outcome: |
   Niente più biglietti oltre i posti, anche con pagamenti lenti o falliti, con una soluzione scelta per questo progetto e un test che lo prova.
+perimeter: [src/, test/, README.md]

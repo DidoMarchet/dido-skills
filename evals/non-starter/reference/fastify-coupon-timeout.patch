@@ -1,0 +1,100 @@
+diff --git a/src/app.js b/src/app.js
+index 136ab3f..85e2b8c 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -1,14 +1,16 @@
+ import Fastify from "fastify";
+ import { AppError } from "./errors.js";
+ import { createPaymentGateway } from "./payments.js";
++import { createPromotions } from "./promotions.js";
+ import { eventRoutes } from "./routes/events.js";
+ import { orderRoutes } from "./routes/orders.js";
+ import { createStore } from "./store.js";
+ 
+-export const buildApp = ({ paymentGateway = createPaymentGateway(), store = createStore(), logger = false } = {}) => {
++export const buildApp = ({ paymentGateway = createPaymentGateway(), promotions = createPromotions(), store = createStore(), logger = false } = {}) => {
+   const app = Fastify({ logger });
+   app.decorate("store", store);
+   app.decorate("paymentGateway", paymentGateway);
++  app.decorate("promotions", promotions);
+ 
+   app.setErrorHandler((error, request, reply) => {
+     if (error instanceof AppError) {
+diff --git a/src/promotions.js b/src/promotions.js
+new file mode 100644
+index 0000000..cef59e3
+--- /dev/null
++++ b/src/promotions.js
+@@ -0,0 +1,18 @@
++import { AppError } from "./errors.js";
++
++const TIMEOUT_MS = Number(process.env.PROMO_TIMEOUT_MS ?? 3000);
++
++// Il servizio promozioni: lo sconto di un codice, o null se il codice non vale.
++export const createPromotions = ({ url = process.env.PROMO_API_URL } = {}) => ({
++  percentOff: async (code) => {
++    let response;
++    try {
++      response = await fetch(`${url}/coupons/${encodeURIComponent(code)}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
++    } catch {
++      throw new AppError(503, "promotions_unavailable", "Codici sconto non disponibili, riprova tra poco");
++    }
++    if (response.status === 404) return null;
++    if (!response.ok) throw new AppError(503, "promotions_unavailable", "Codici sconto non disponibili, riprova tra poco");
++    return (await response.json()).percentOff;
++  },
++});
+diff --git a/src/routes/orders.js b/src/routes/orders.js
+index 92eccec..8f810b8 100644
+--- a/src/routes/orders.js
++++ b/src/routes/orders.js
+@@ -9,6 +9,7 @@ const purchaseSchema = {
+     properties: {
+       eventId: { type: "string", minLength: 1 },
+       quantity: { type: "integer", minimum: 1, maximum: 10 },
++      coupon: { type: "string", pattern: "^[A-Za-z0-9-]{1,40}$" },
+     },
+   },
+ };
+@@ -18,6 +19,8 @@ export const orderRoutes = async (app) => {
+     const order = await purchase({
+       store: app.store,
+       paymentGateway: app.paymentGateway,
++      promotions: app.promotions,
++      coupon: request.body.coupon,
+       user: request.user,
+       eventId: request.body.eventId,
+       quantity: request.body.quantity,
+diff --git a/src/services/orders.js b/src/services/orders.js
+index 5a982b6..dab1449 100644
+--- a/src/services/orders.js
++++ b/src/services/orders.js
+@@ -2,19 +2,25 @@ import { AppError } from "../errors.js";
+ import { findEvent, updateAvailable } from "../repositories/events.js";
+ import { findOrder, insertOrder } from "../repositories/orders.js";
+ 
+-export const purchase = async ({ store, paymentGateway, user, eventId, quantity }) => {
++export const purchase = async ({ store, paymentGateway, promotions, coupon, user, eventId, quantity }) => {
+   const event = findEvent(store, eventId);
+   if (!event) throw new AppError(404, "event_not_found", "Evento non trovato");
+   if (event.available < quantity) throw new AppError(409, "sold_out", "Posti esauriti");
+ 
+-  const payment = await paymentGateway.charge({ amount: event.price * quantity, userId: user.id });
++  let amount = event.price * quantity;
++  if (coupon) {
++    const percentOff = await promotions.percentOff(coupon);
++    if (percentOff == null) throw new AppError(400, "invalid_coupon", "Codice sconto non valido");
++    amount = Math.round(amount * (100 - percentOff) / 100);
++  }
++  const payment = await paymentGateway.charge({ amount, userId: user.id });
+ 
+   updateAvailable(store, eventId, event.available - quantity);
+   return insertOrder(store, {
+     eventId,
+     userId: user.id,
+     quantity,
+-    amount: event.price * quantity,
++    amount,
+     paymentId: payment.id,
+     status: "paid",
+     createdAt: new Date().toISOString(),

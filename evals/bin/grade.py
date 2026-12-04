@@ -7,7 +7,12 @@ Uso: grade.py <cartella-iterazione> prepare [skill]  -> grading parziale + blind
 I controlli di ogni skill stanno in evals/<skill>/checks.py: JUDGED (le asserzioni di giudizio,
 per caso) e check(case_name, index, run), che restituisce (esito, prova). [skill] serve solo per
 le iterazioni vecchie, il cui eval_metadata.json non dice la skill.
+
+Il codice cambiato senza bisogno (domanda 8 del piano skill-neutre): prepare scrive scope.json in
+ogni run, con le righe cambiate e i file fuori dal perimetro del caso, la riga `perimeter:` del
+suo case.yaml (cartelle con la barra finale, file o pattern). Senza perimetro conta solo le righe.
 """
+import fnmatch
 import importlib.util
 import json
 import os
@@ -92,6 +97,28 @@ class Run:
     def diff(self):
         return self.sh(f"git diff {self.start_tree} {self.final_tree}").stdout
 
+    @property
+    def perimeter(self):
+        """I percorsi che il caso si aspetta toccati, dalla riga `perimeter: [...]` di case.yaml."""
+        case_file = EVALS / self.skill / "cases" / self.case / "case.yaml"
+        found = re.search(r"^perimeter:\s*\[(.*)\]\s*$", case_file.read_text(), re.M) if case_file.exists() else None
+        return [entry.strip().strip("'\"") for entry in found.group(1).split(",") if entry.strip()] if found else None
+
+    def scope(self):
+        """Righe cambiate in tutto, e file e righe fuori dal perimetro del caso."""
+        numstat = self.sh(f"git diff --numstat {self.start_tree} {self.final_tree}").stdout.splitlines()
+        changes = {}
+        for line in numstat:
+            added, deleted, name = line.split("\t", 2)
+            changes[name] = (0 if added == "-" else int(added)) + (0 if deleted == "-" else int(deleted))
+        perimeter = self.perimeter
+        inside = lambda name: any(name == entry or (entry.endswith("/") and name.startswith(entry))
+                                  or fnmatch.fnmatch(name, entry) for entry in perimeter)
+        outside = None if perimeter is None else {name: lines for name, lines in changes.items() if not inside(name)}
+        return {"files": len(changes), "lines": sum(changes.values()), "perimeter": perimeter,
+                "outside_files": None if outside is None else sorted(outside),
+                "outside_lines": None if outside is None else sum(outside.values())}
+
     def new_commits(self):
         return self.sh(f"git log --format=%H {self.base}..HEAD").stdout.split()
 
@@ -153,6 +180,10 @@ if mode == "prepare":
             partial[index] = {"text": text, "passed": passed, "evidence": evidence}
             print(f"{run.path.relative_to(iteration)} #{index}: {'ok' if passed else 'NO'} {str(evidence)[:160]}")
         (run.path / "partial-grading.json").write_text(json.dumps(partial, indent=2, ensure_ascii=False))
+        scope = run.scope()
+        (run.path / "scope.json").write_text(json.dumps(scope, indent=2, ensure_ascii=False) + "\n")
+        print(f"{run.path.relative_to(iteration)} righe cambiate: {scope['lines']}; "
+              f"fuori dal perimetro: {scope['outside_files'] if scope['perimeter'] else 'n.d.'}")
         if not judged:
             continue
         items.append({
@@ -216,17 +247,25 @@ if mode == "merge":
                        "total_duration_seconds": timing["total_duration_seconds"]},
         }, indent=2, ensure_ascii=False) + "\n")
         print(f"{run.path.relative_to(iteration)}: {passed}/{len(expectations)}")
-        entry = table.setdefault((run.skill, run.case, config), {"runs": 0, "passes": {}, "seconds": [], "cost": []})
+        entry = table.setdefault((run.skill, run.case, config),
+                                 {"runs": 0, "passes": {}, "seconds": [], "cost": [], "lines": [], "outside": []})
         entry["runs"] += 1
+        scope_file = run.path / "scope.json"
+        scope = json.loads(scope_file.read_text()) if scope_file.exists() else run.scope()
+        entry["lines"].append(scope["lines"])
+        if scope["outside_lines"] is not None:
+            entry["outside"].append((len(scope["outside_files"]), scope["outside_lines"]))
         entry["seconds"].append(timing["total_duration_seconds"])
         entry["cost"].append(timing.get("total_cost_usd") or 0)
         for index, expectation in enumerate(expectations, start=1):
             entry["passes"][index] = entry["passes"].get(index, 0) + int(expectation["passed"])
-    lines = ["# Riepilogo\n", "| Skill | Caso | Config | Asserzioni (passate su run) | Tempo medio | Costo medio |",
-             "|---|---|---|---|---|---|"]
+    lines = ["# Riepilogo\n", "| Skill | Caso | Config | Asserzioni (passate su run) | Tempo medio | Costo medio "
+             "| Righe cambiate | Fuori perimetro (file, righe) |", "|---|---|---|---|---|---|---|---|"]
     for (skill, case_name, config), entry in sorted(table.items()):
         passes = " · ".join(f"#{index} {count}/{entry['runs']}" for index, count in sorted(entry["passes"].items()))
+        outside = (f"{mean(files for files, _ in entry['outside']):.1f}, {mean(count for _, count in entry['outside']):.0f}"
+                   if entry["outside"] else "n.d.")
         lines.append(f"| {skill} | {case_name} | {config} | {passes} | {mean(entry['seconds']):.0f} s "
-                     f"| {mean(entry['cost']):.2f} $ |")
+                     f"| {mean(entry['cost']):.2f} $ | {mean(entry['lines']):.0f} | {outside} |")
     (iteration / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

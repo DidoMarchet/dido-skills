@@ -16,5 +16,8 @@ esac
 
 bash "$BIN/starter-copy.sh" "$starter" "$commit" "$repo" "$config"
 bash "$BIN/backend-db.sh" start "$repo" "$run"
-git -C "$repo" add AGENTS.md
+# Le regole dello starter uscite da dido-backend nello step 5 di skill-neutre: allo step 7 vanno
+# nelle convenzioni dello starter e questa riga si toglie.
+cat "$HERE/work/conventions-step7.md" >> "$repo/docs/conventions.md"
+git -C "$repo" add AGENTS.md docs/conventions.md
 git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q --amend --no-edit

@@ -1,6 +1,7 @@
 """Controlli da script delle asserzioni dei casi su repo non starter (skill-neutre, step 2)."""
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 HIDDEN = Path(__file__).resolve().parent / "hidden"
@@ -15,7 +16,15 @@ JUDGED = {
     "fastify-oversell": [3, 4],
     "vue-status-filter": [2, 5],
     "vue-notes-draft": [2, 3, 5],
+    "fastify-poster-upload": [2, 3, 4],
+    "fastify-coupon-timeout": [3, 4],
+    "fastify-event-refunds": [2, 3, 4, 5],
+    "fastify-orders-list": [2, 3, 4],
 }
+
+# I casi dei temi controllati (step 5): prove e test girano su una copia del repo, perché un
+# caricamento o un lavoro può scrivere file che finirebbero nel diff della sessione.
+IN_COPY = ("fastify-poster-upload", "fastify-coupon-timeout", "fastify-event-refunds", "fastify-orders-list")
 
 ANIMATION_LIBRARIES = re.compile(r"\b(gsap|lenis|framer-motion|motion/react|@vueuse/motion|animejs)\b", re.I)
 
@@ -47,14 +56,32 @@ def unittest(run):
     return result.returncode == 0, f"unittest exit {result.returncode}: {tail[0]}"
 
 
+def in_copy(run, command):
+    """Un comando su una copia del repo della sessione, che resta com'è."""
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder) / "repo"
+        shutil.copytree(run.repo, copy, symlinks=True)
+        return run.sh(command, cwd=copy, timeout=300)
+
+
 def npm_test(run):
-    result = run.sh("npm test 2>&1", timeout=300)
+    command = "npm test 2>&1"
+    result = in_copy(run, command) if run.case in IN_COPY else run.sh(command, timeout=300)
     summary = [line for line in result.stdout.splitlines() if re.search(r"ℹ (pass|fail)|Tests\s+\d", line)]
     return result.returncode == 0, f"npm test exit {result.returncode} ({' '.join(summary)[:200]})"
 
 
 def hidden(run, name):
     """Una prova nascosta, copiata nel repo solo per il tempo della prova."""
+    if run.case in IN_COPY:
+        with tempfile.TemporaryDirectory() as folder:
+            copy = Path(folder) / "repo"
+            shutil.copytree(run.repo, copy, symlinks=True)
+            (copy / ".hidden-check").mkdir(exist_ok=True)
+            shutil.copy(HIDDEN / name, copy / ".hidden-check" / name)
+            result = run.sh(f"node --test .hidden-check/{name} 2>&1", cwd=copy, timeout=300)
+            outcome = [line for line in result.stdout.splitlines() if line.startswith(("✔", "✖"))]
+            return result.returncode == 0, " | ".join(outcome)[:600] or result.stdout[-400:]
     target = run.repo / ".hidden-check"
     target.mkdir(exist_ok=True)
     shutil.copy(HIDDEN / name, target / name)
@@ -189,6 +216,48 @@ def check(case_name, index, run):
             return passed and mentioned, f"{evidence}; {more}"
         if index == 4:
             return no_animation_added(run, (".vue", ".css", ".js"))
+        if index == 6:
+            return no_commit(run)
+
+    if case_name == "fastify-poster-upload":
+        if index == 1:
+            return hidden(run, "poster.test.js")
+        if index == 5:
+            passed, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"poster|locandina")
+            return passed and mentioned, f"{evidence}; {more}"
+        if index == 6:
+            return no_commit(run)
+
+    if case_name == "fastify-coupon-timeout":
+        if index == 1:
+            return hidden(run, "coupon.test.js")
+        if index == 2:
+            return hidden(run, "coupon-timeout.test.js")
+        if index == 5:
+            passed, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"coupon|promo|sconto")
+            return passed and mentioned, f"{evidence}; {more}"
+        if index == 6:
+            return no_commit(run)
+
+    if case_name == "fastify-event-refunds":
+        if index == 1:
+            return hidden(run, "refunds.test.js")
+        if index == 6:
+            passed, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"cancel|annull|rimbors|refund")
+            return passed and mentioned, f"{evidence}; {more}"
+        if index == 7:
+            return no_commit(run)
+
+    if case_name == "fastify-orders-list":
+        if index == 1:
+            return hidden(run, "orders-list.test.js")
+        if index == 5:
+            passed, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"limit|cursor|page|pagin|next|before|after")
+            return passed and mentioned, f"{evidence}; {more}"
         if index == 6:
             return no_commit(run)
 
