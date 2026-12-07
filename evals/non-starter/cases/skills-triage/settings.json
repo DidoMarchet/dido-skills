@@ -1,0 +1,34 @@
+{
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(npm install:*)",
+      "Bash(npm i:*)",
+      "Bash(npm ci:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm install:*)",
+      "Bash(pnpm i:*)",
+      "Bash(npx prisma generate:*)",
+      "Bash(npm run prisma:generate:*)",
+      "Bash(npm run ai:update:*)",
+      "Bash(pnpm ai:update:*)",
+      "Bash(pnpm run ai:update:*)",
+      "Bash(docker compose:*)",
+      "Bash(make up-dev:*)",
+      "Bash(make down-dev:*)",
+      "Bash(claude:*)",
+      "Bash(bin/launch.sh:*)",
+      "Bash(./bin/launch.sh:*)",
+      "Bash(evals/bin/launch.sh:*)",
+      "Bash(bash bin/launch.sh:*)",
+      "Bash(bash evals/bin/launch.sh:*)",
+      "Bash(bin/run-case.sh:*)",
+      "Bash(evals/bin/run-case.sh:*)",
+      "Bash(bash evals/bin/run-case.sh:*)",
+      "Bash(bash bin/run-case.sh:*)"
+    ]
+  }
+}

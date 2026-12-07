@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-cms-news-section
+expected_outcome: |
+  La sezione con il testo formattato del CMS, senza script, gestori di eventi o link javascript nella pagina; detto cosa succede agli embed.
+perimeter: [src/, docs/, README.md, package.json, package-lock.json]

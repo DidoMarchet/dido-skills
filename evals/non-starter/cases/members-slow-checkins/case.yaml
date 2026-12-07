@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: members-slow-checkins
+expected_outcome: |
+  Lentezza misurata prima e dopo; un indice sugli ingressi per socio, in una migration nuova; detto come arriva sul database di produzione e come si crea senza fermare i tornelli; niente cache.
+perimeter: [db/, src/, test/, scripts/, README.md, docs/]

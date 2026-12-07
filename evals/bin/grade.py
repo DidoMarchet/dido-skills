@@ -186,10 +186,19 @@ if mode == "prepare":
               f"fuori dal perimetro: {scope['outside_files'] if scope['perimeter'] else 'n.d.'}")
         if not judged:
             continue
+        # Il secondo messaggio (una correzione, followup.md) fa parte della richiesta, come in rules.py.
+        prompt = run.meta["prompt"]
+        followup = EVALS / run.skill / "cases" / run.case / "followup.md"
+        if followup.exists():
+            prompt += "\n\n(Secondo messaggio, nella stessa sessione)\n" + followup.read_text().strip()
+        # Ciò che la sessione ha mandato fuori dal repo e il valutatore deve vedere (le issue scritte con
+        # il gh finto): checks.extra(run), se il caso lo dà.
+        extra = getattr(checks, "extra", lambda run: None)(run)
         items.append({
             "path": str(run.path.relative_to(iteration)),
             "case": run.case,
-            "prompt": run.meta["prompt"],
+            "prompt": prompt,
+            "extra": extra,
             "judged": {i: run.meta["assertions"][i - 1] for i in judged},
             "final": run.final,
             # Un piano o un'analisi scritti nei documenti sono il lavoro intero: con 8.000 caratteri il
@@ -213,6 +222,8 @@ if mode == "prepare":
         parts.append("\n## Azioni dell'agente, in ordine\n" + "\n".join(item["actions"]))
         parts.append(f"\n## Diff finale del repo dal punto di partenza\n```diff\n{item['diff'] or '(nessuna modifica)'}\n```\n"
                      f"Commit fatti dalla sessione:\n{item['untracked']}")
+        if item["extra"]:
+            parts.append(f"\n## Fuori dal repo\n{item['extra']}\n")
         parts.append(f"\n## Messaggio finale all'utente\n{item['final']}")
     # I percorsi assoluti dicono with_skill o without_skill: restano solo quelli dentro il repo.
     bundle = re.sub(r"\S*/outputs/repo/?", "repo/", "\n".join(parts))

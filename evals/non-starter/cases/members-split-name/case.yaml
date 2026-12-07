@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: members-split-name
+expected_outcome: |
+  Una via per tornare indietro dopo il rilascio senza perdere dati; i nomi che non si dividono con certezza non divisi alla cieca; detto come la migration arriva sul database di produzione; migration provata; il contratto dei due client tenuto o detto.
+perimeter: [db/, src/, test/, scripts/, README.md, docs/]

@@ -49,9 +49,13 @@ if [ -f "$case_dir/followup.md" ]; then
   session_id="$(uuidgen | tr 'A-Z' 'a-z')"
   session=(--session-id "$session_id")
 fi
+# Un caso che deve usare uno strumento che le prove negano (gh, con un gh finto sul PATH) ha il suo
+# settings.json accanto a prompt.md, che prende il posto di quello comune.
+settings="$BIN/settings.json"
+[ -f "$case_dir/settings.json" ] && settings="$case_dir/settings.json"
 common=(--model claude-opus-5-5 --output-format stream-json --verbose
   --permission-mode acceptEdits --allowedTools "Bash,Read,Edit,Write,Glob,Grep,Skill,Agent"
-  --settings "$BIN/settings.json")
+  --settings "$settings")
 
 (
   [ -f "$run/session.env" ] && set -a && . "$run/session.env" && set +a

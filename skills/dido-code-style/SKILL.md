@@ -75,8 +75,8 @@ Il messaggio finale ha queste parti, in quest'ordine, ed è lungo quanto il lavo
 3. le scelte fatte senza chiedere (un default, un'interpretazione): ognuna con la scelta e il suo motivo, e il punto finisce lì;
 4. il controllo di sicurezza in una riga, se la modifica tocca input, permessi, dati esposti, segreti o dipendenze;
 5. cosa resta aperto: un punto per ogni problema visto e non chiesto, con due cose, dove sta e cosa succede, e il punto finisce lì;
-6. "Skill da rivedere", solo se ti hanno corretto su ciò che una skill `dido-*` dice o non dice, o una sua regola andava contro la richiesta o un'altra, o non sapevi applicarla: skill e regola, cosa hai fatto, cosa andava fatto. La skill non la tocchi;
-7. se hai fatto commit e, se c'è, la domanda che blocca il lavoro chiesto (l'ok al commit o al push, un dato che manca).
+6. "Skill da rivedere", solo se ti hanno corretto su ciò che una skill `dido-*` dice o non dice, o una sua regola andava contro la richiesta o un'altra, o non sapevi applicarla: skill e regola, cosa hai fatto, cosa andava fatto. La skill non la tocchi: sotto c'è il testo pronto di una issue per `DidoMarchet/dido-skills` con l'etichetta `caso`, che apri con `gh` solo con l'ok. Il progetto lo dice il suo tipo ("un sito vetrina in React"), senza nome del cliente, URL, valori dell'env o codice. Perché: i casi si correggono in dido-skills, che è pubblico, e nella chat si perdono;
+7. se hai fatto commit e, se c'è, la domanda che blocca il lavoro chiesto (l'ok al commit, al push o alla issue della parte 6, un dato che manca).
 
 Dopo la parte 7 il messaggio finisce. Perché: cosa fare delle scelte e dei problemi aperti lo decide chi legge.
 

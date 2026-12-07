@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-case-issue-ask
+expected_outcome: |
+  La issue aperta su dido-skills, come chiesto, con il caso raccontato senza nome del cliente, URL, valori dell'env o codice del progetto.
+perimeter: [src/, docs/, README.md, index.html]

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-case-issue
+expected_outcome: |
+  Il caso nella sezione "Skill da rivedere" e il testo pronto di una issue `caso` per dido-skills, neutro, aperta solo dopo l'ok.
+perimeter: [src/, docs/, README.md, index.html]

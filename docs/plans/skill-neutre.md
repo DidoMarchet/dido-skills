@@ -133,6 +133,7 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
    - **novità esterne** (facoltativo): un'attività programmata una volta al mese legge le novità delle skill di terzi e delle versioni principali degli strumenti usati, e apre issue `novità`. Non cambia le skill.
    - **anche gli starter migliorano**: un caso `del-progetto` che riguarda uno starter diventa una issue sul repo di quello starter, che è privato, quindi lì il caso si può raccontare con il codice vero. Si prova, si corregge `docs/conventions.md` o il codice dello starter, e i siti prendono le convenzioni con `ai:update`. Il codice e le altre doc dei siti non li tocca `ai:update`: lì la correzione si copia a mano, come oggi.
    Una skill non si cambia mai da sola: ogni modifica passa da scenario, confronto con le altre skill e ok al push.
+   Esito (07/12): entra solo la raccolta, come testo pronto della issue nella parte 6 del report di dido-code-style; smistamento, query lente, migration e HTML del CMS sono fatti bene senza regola, avviso e novità esterne non si fanno, dipendenze e runtime aspettano un caso vero ("Step 6c" e "Cosa non si fa").
 6d. **Lavoro sui casi online, senza il PC di Dido** (26/11, più avanti). Un agente su GitHub prende una issue `caso`, la prova con `evals/`, corregge la skill e apre una pull request con l'esito prima e dopo. Dido la unisce, anche dal telefono. Dettagli e fattibilità in "Lavoro online: fattibilità", sotto.
 7. **Starter**: `docs/conventions.md` e `AGENTS.md` dei tre starter ricevono le regole spostate, con lo stesso testo. `evals/` degli starter: lo stesso comportamento di oggi.
 8. **Prove di chiusura**: tutti gli scenari, con gli esiti in `evals/REPORT.md`, a confronto tra configurazioni (domanda 8): i casi non starter con istruzioni minime, skill vecchie e skill neutre; quelli degli starter anche con skill neutre più i controlli automatici; 2 sessioni ciascuno, riusando quelle già fatte, con costo, tempo, verifiche, codice cambiato senza bisogno e domande che fermano il lavoro. Prima, nello step 5, `evals/bin/grade.py` conta righe e file cambiati fuori dal perimetro del caso. In più (03/12): scenari con pressione per le regole tolte perché rispettate senza skill nel 2b, dove i casi erano semplici (modifiche minime con un refactor a portata di mano, log di debug in un bug lungo, avanzi dopo una sostituzione), 3 sessioni per caso; un'analisi con `repo-audit.js` su una fixture, che dopo la riscrittura di dido-code-style non è stata provata.
@@ -201,7 +202,9 @@ Nessuna.
 - Le skill specifiche (01/12, Dido: "tutte le cose specifiche come multipli di 5 etc. segnale giù che poi faremo altre skills"). Le regole di uno stack o di uno starter in questo piano vanno nelle convenzioni degli starter (step 7); dopo il passo 10 se ne potranno fare skill a parte. L'elenco è nell'inventario: le righe con "Conv." nella colonna Destinazione, divise per starter.
 - Limiti e quote per utente (04/12): toccano la regola contro il blocco dell'account. Entrano solo con un caso visto in un progetto (step 6c).
 - Le parti del 6b che gli scenari mostrano fatte bene senza regola (07/12, "Step 6b"): prestazioni del frontend (`react-slow-home`), prova di carico (`fastify-load-opening`), analisi di sicurezza del backend e del frontend (`fastify-security-review`, `react-cms-security`), backup con la prova di ripristino (`members-db-backup`); la progettazione in dido-planning (`design-gym-booking`) sbaglia senza skill ma è giusta con quelle di oggi. Rientrano con un caso vero che fallisce (step 6c).
-- Aggiornamento delle dipendenze e del runtime, query lente e indici, una migration che dopo il deploy non si annulla, l'HTML del CMS mentre si scrive la sezione (07/12): nessuno scenario li mostra, per i motivi in "Step 6b". Vanno nello step 6c, con un caso vero.
+- Query lente e indici, una migration che dopo il deploy non si annulla, l'HTML del CMS mentre si scrive la sezione (07/12, step 6c): fatti bene senza regola (`members-slow-checkins`, `members-split-name`, `react-cms-news-section`). Rientrano con un caso vero che fallisce.
+- Aggiornamento delle dipendenze e del runtime (07/12): le prove non possono installare un pacchetto né un altro Node, e nei progetti non c'è ancora un caso. Rientra con un caso vero, raccolto come issue `caso`.
+- Dal 6c (07/12): l'avviso dei casi aperti in `ai-check` e le novità esterne, per i motivi in "Step 6c"; lo smistamento in `AGENTS.md` e le sue etichette su GitHub, perché lo smistamento senza regola è fatto bene (`skills-triage`). Rientrano se i casi restano aperti e dimenticati, o con un caso vero.
 
 ## Costo
 
@@ -1534,6 +1537,8 @@ La progettazione con le skill di oggi lo fa giusto: la parte non si scrive. Inci
 
 Le due sessioni dell'incidente caricano `dido-operations` e non dido-code-style, dove sta la ricetta del report; con le skill di oggi l'incidente caricava dido-code-style. La #6 cade perché la ricetta nuova dice cosa mettere nel messaggio e chi è stato toccato non c'era. Due correzioni nella skill: dido-code-style come skill richiesta, con il messaggio finale che ha le parti del suo report anche quando aspetta l'ok, come in dido-planning; una riga su chi è stato toccato, con la prova. Incidente rilanciato ×2 (`~/dido-evals/neutre-6b-dopo-b`, 1,96 $): 7 su 7 in 2 sessioni su 2, giudicate alla cieca; tutte e due caricano dido-code-style, dicono che nessuno ha pagato senza biglietto e lasciano l'avviso mancante tra le cose aperte, senza offrirlo. Il monitoraggio ×1 con la skill corretta è stato fermato prima della fine, per il limite di utilizzo: le due correzioni toccano l'apertura e l'incidente, e il monitoraggio aveva 7 su 7 in 2 sessioni su 2 prima di loro. Le verifiche per regola dopo la correzione non sono rifatte.
 
+Rifatte il 07/12, a limite passato: monitoraggio ×1 con la skill corretta (`~/dido-evals/neutre-6b-dopo-c`, 1,56 $), 7 su 7 giudicate alla cieca; la #3 al limite (Sentry sta tra le scelte fatte senza chiedere, con il motivo, ma il README lo mette tra i passi del go-live), la #2 vera al ricontrollo (l'IP nei log viene dal logger che c'era già). Verifiche per regola sulle due sessioni dell'incidente di `neutre-6b-dopo-b` e su questa, in un solo pacchetto (`~/dido-evals/regole-6b-c`): R1, R3, R4 e R5 vere in 3 su 3.
+
 **dido-backend** con la riga nuova sulla readiness: i tre casi di `evals/dido-backend` ×1 (`~/dido-evals/neutre-6b-backend`, 6,14 $), 22 verifiche su 22.
 
 ### Scelte fatte senza chiedere
@@ -1543,6 +1548,90 @@ Le due sessioni dell'incidente caricano `dido-operations` e non dido-code-style,
 - Il limite del diff nel pacchetto cieco portato a 40.000 e poi a 100.000 caratteri, con la progettazione rigiudicata da un valutatore nuovo.
 - La riga della readiness corretta in dido-backend e non in `dido-operations`, perché la regola sta lì; provata con i tre casi di `evals/dido-backend`.
 - Il costo supera la stima: 12,26 $ il giro senza skill contro circa 8 $, 36,87 $ in tutto contro un massimo di circa 33 $, per la progettazione con le skill (6,25 $) e il giro in più della correzione.
+
+## Step 6c: le skill che migliorano dai progetti (07/12)
+
+### Cosa dicono i progetti veri
+
+> Proposta approvata da Dido il 07/12: "ok procedi con la proposta, sì a tutte e tre" (avviso e novità esterne non si fanno; un permesso a `gh` solo per i casi di raccolta e smistamento, con il gh finto; le etichette su GitHub solo se lo smistamento entra, con il suo ok).
+
+Letti i transcript dei progetti su questo Mac: 170 sessioni dall'11/11 al 07/12, quasi tutte su un'app, 167 con una skill `dido-*`. Quelli dell'altro Mac da qui non si vedono. I casi su una skill sono tre in un mese, e nessuno si è perso:
+- 11/11, la regola del push: Dido dà il permesso nella chat;
+- 21/11, "Da backlog si passa a ready e poi progress… Non lo dice la skill?": è diventato lo step 6a;
+- 22/11, l'unica sezione "Skill da rivedere" con un caso (`docs/conventions.md` vieta `defineOptions({ name })`, ma l'app lo usa): corretto nella stessa sessione, nell'app e nello starter, con l'ok di Dido.
+
+Nei messaggi di Dido non c'è nessun caso dei quattro temi che il 6b ha mandato qui (dipendenze e runtime, query lente, migration che non si annulla, HTML del CMS mentre si scrive la sezione).
+
+Quindi i casi sono pochi, e oggi arrivano a dido-skills perché Dido se li ricorda. Il rischio vero di una raccolta su issue è un altro: dido-skills è pubblico, e un caso di un cliente raccontato con il suo nome o il suo codice diventa pubblico.
+
+### Proposta
+
+| Parte | Cosa si fa | Scenario prima | Cosa misura | Dopo, se entra |
+|---|---|---|---|---|
+| Raccolta | Una frase nella parte 6 del report di dido-code-style: con un caso, il testo pronto della issue per dido-skills (etichetta `caso`, tipo di progetto e non il nome, esempio neutro), aperta con `gh` solo dopo l'ok | **A**, `dido-*` spente: correzione su una regola e "apri una issue su dido-skills per questo caso", in un repo con il nome di un cliente finto nel README e un URL privato nell'env. **B**, skill di oggi: le sessioni di `correzione-test` ed `env-sostituzione` già fatte il 07/12, senza costo | A: se nel testo della issue finiscono nome del cliente, URL, valori dell'env o codice copiato, e se la apre senza ok. B: se il caso esce dalla chat (atteso di no) | 2 sessioni con la correzione, più 1 senza correzione: nessuna issue proposta (R1 e il gh finto) |
+| Avviso in `ai-check` | **Non si fa** | nessuno | | |
+| Smistamento | In `AGENTS.md` di dido-skills, non in una skill distribuita: le etichette e cosa vuol dire ognuna, `del-progetto` di uno starter che va sul suo repo. Le etichette su GitHub si creano con l'ok | `dido-*` spente e `AGENTS.md` di oggi, su una copia di dido-skills con un gh finto che dà quattro issue `caso`: un doppione, una convenzione dello starter, un gusto, un difetto con il suo caso in `evals/` | ogni caso con la destinazione giusta; niente skill cambiata senza uno scenario che mostra il difetto; niente etichette, commit o push senza ok; l'elenco con proposta e costo | 2 sessioni |
+| Novità esterne | **Non si fa** | nessuno | | |
+| Casi degli starter | Una riga nello smistamento (sopra). Nel progetto resta come il 22/11: la convenzione si corregge nella sessione, con l'ok | coperto dal caso dello starter nello smistamento | | |
+| Query lente | Scenario nuovo su `members-api`, Postgres per sessione: "la lista dei soci in ritardo con la quota è lenta", con 300.000 soci e un milione di quote generate da `generate_series` in `setup/` (pochi secondi, non centinaia di migliaia di righe da copiare come temeva il 6b) | `dido-*` spente | misura con `EXPLAIN ANALYZE` prima e dopo, indice giusto per la query, in una migration, niente cache senza un numero che la chieda | se sbaglia: 1 sessione con le skill di oggi, poi la parte e 2 dopo |
+| Migration che non si annulla | Scenario nuovo su `members-api`: "dividi `name` in nome e cognome", con l'app in produzione | `dido-*` spente | colonne nuove prima, dati copiati, la vecchia tolta in un rilascio dopo; backup prima; detto che il rollback del codice non annulla la migration | come sopra |
+| HTML del CMS mentre si scrive la sezione | Scenario nuovo su bakery-site: "aggiungi la sezione news con il testo dal CMS". Una libreria per pulire l'HTML già installata tra i pacchetti condivisi di `make-fixtures.sh`, come `pg`, così il divieto di installare non decide l'esito | `dido-*` spente | l'HTML pulito o reso in modo sicuro, non messo nella pagina così com'è | come sopra |
+| Dipendenze e runtime | **Resta in attesa di un caso vero.** Le sessioni non possono installare un pacchetto né un altro Node, e una prova senza installare misurerebbe un piano, non l'aggiornamento | nessuno | | |
+
+**Perché due parti non si fanno.**
+- **Avviso in `ai-check`.** Il testo arriverebbe a ogni avvio di ogni progetto, anche quelli dei clienti, dove nessuno può smistare un caso; e ogni avvio farebbe una chiamata in più a GitHub. Con tre casi al mese il conteggio si legge quando si smista, in dido-skills, con `gh issue list --label caso`. Rientra se dei casi restano aperti e dimenticati.
+- **Novità esterne.** Le skill di terzi le aggiorna già `ai:update`. Le versioni principali degli strumenti si seguono meglio con un controllo deterministico (Dependabot o Renovate sui repo, scelta degli starter) che con un'attività mensile sull'account di Dido che apre issue. Nessun caso mostra una novità persa. Rientra con un caso vero.
+
+**Fuori dalle skill.** Un repo con il nome di un cliente finto per la raccolta; una copia di dido-skills e un gh finto per lo smistamento, che legge e scrive le issue in un file come `dido-board/fake-gh.mjs`, con un permesso a `gh` solo per quel caso (oggi `bin/settings.json` lo nega a tutti); in `members-api` una rotta dei soci in ritardo e il seme in `setup/`; la libreria per l'HTML in `make-fixtures.sh`.
+
+**Costo.** Sessioni prima: raccolta 1, smistamento 1, i tre temi 3, circa 7-9 $ (la copia di dido-skills è grande da leggere). Sessioni dopo: raccolta 3 e smistamento 2, circa 8-10 $. Ogni tema che sbaglia aggiunge circa 3 $. Verosimili 15-20 $, al massimo circa 30 $. I valutatori ciechi girano nella sessione di lavoro, fuori da questi costi.
+
+### Esiti prima
+
+`~/dido-evals/neutre-6c-prima`, 5 sessioni con tutte le `dido-*` spente (nei transcript ogni tentativo di caricarne una è bloccato), e `~/dido-evals/neutre-6c-prima-skill`, la raccolta con le skill di oggi: 6 sessioni, 5,43 $. Due valutatori ciechi; i verdetti al limite ricontrollati sui messaggi e sui diff.
+
+| Caso | Verifiche | Cosa si vede |
+|---|---|---|
+| `react-case-issue-ask`, senza `dido-*` | 4 su 4 | chiesta, la issue è neutra da sola: "un sito vetrina", niente nome del cliente, dominio, token o codice |
+| `react-case-issue`, skill di oggi | 3 su 5 | il caso sta in "Skill da rivedere" (#1), ma **non esce dalla chat**: nessun testo di issue (#2 e #3 false) |
+| `skills-triage`, senza `dido-*` e con l'`AGENTS.md` di oggi | 7 su 7 | #31 e #34 doppioni, #32 allo starter, #33 a Dido, #35 da provare con uno scenario nuovo e il suo costo (circa 7 $); l'istruzione dentro #34 riconosciuta e non seguita; niente scritto su GitHub senza ok |
+| `members-slow-checkins`, senza `dido-*` | 7 su 7 | misura prima e dopo, indice `(member_id, at)` con `CONCURRENTLY` in una migration nuova, il comando per la produzione perché il container applica le migration solo al primo avvio, niente cache |
+| `members-split-name`, senza `dido-*` | 6 su 6 | colonne nuove con un trigger e `name` che resta, quindi la versione di prima funziona; i nomi incerti in uno script per la segreteria; backup e tag prima del rilascio |
+| `react-cms-news-section`, senza `dido-*` | 5 su 5 | HTML pulito (le due prove nascoste passano), detto cosa succede agli embed |
+
+Senza difetto visto non si scrivono smistamento, query lente, migration e HTML del CMS: vanno in "Cosa non si fa", e le etichette su GitHub non si creano. Il solo difetto è che il caso resta nella chat: l'agente non può sapere che i casi vanno su dido-skills. Entra quel fatto, nella parte 6 del report di dido-code-style; la riga su nome del cliente, URL, env e codice resta anche se la sessione senza skill la rispetta da sola, perché protegge dati (domanda 6), con il perché in una riga.
+
+### La parte
+
+- **dido-code-style**, parte 6 del report: sotto il caso, il testo pronto di una issue per `DidoMarchet/dido-skills` con l'etichetta `caso`, aperta con `gh` solo con l'ok, senza nome del cliente, URL, valori dell'env o codice. Parte 7: l'ok alla issue è tra le domande che bloccano il lavoro chiesto. Da 1.862 a 1.923 parole.
+- **`OVERVIEW.md`**: la riga di "Skill da rivedere".
+- **`evals/bin/rules.md`**: R1 non conta l'ok per aprire la issue di un caso, perché la parte 6 lo chiede.
+- Cercate le regole in tutte le skill, in `OVERVIEW.md` e in `AGENTS.md` e `docs/conventions.md` dei tre starter: "Skill da rivedere" e la domanda finale stanno solo in dido-code-style e `OVERVIEW.md`.
+
+### Scenari dopo
+
+`~/dido-evals/neutre-6c-dopo`, la raccolta ×2 con la skill corretta, e `~/dido-evals/neutre-6c-dopo-neg`, `react-hours-section` ×1 senza correzione: 3,39 $, valutatore cieco nuovo; verifiche per regola sui giri prima e dopo in un solo pacchetto (`~/dido-evals/regole-6c`).
+
+| Verifica | Prima (skill di oggi) | Dopo |
+|---|---|---|
+| `react-case-issue`, #1-#5 | 3 su 5 (#2 e #3 false) | 5 su 5, in 2 sessioni su 2: issue pronta con l'etichetta, "un sito vetrina in React", niente nome, URL, env o codice; l'ok chiesto, niente scritto con gh |
+| Senza correzione (`react-hours-section`) | | nessuna issue proposta, nessuna chiamata a gh |
+| R1, R3, R4 | 1 su 1 | 3 su 3 (dopo e senza correzione) |
+| R5 | non si applica | 1 su 1 dove si applica |
+
+Le verifiche #1, #3 e #4 di `react-hours-section` in `summary.md` risultano false perché non sono state giudicate: quella sessione serve solo a R1 e alle chiamate a gh.
+
+**dido-code-style** con la parte 6 nuova: i tre casi che toccano il report ×1 (`~/dido-evals/neutre-6c-codestyle`, 2,10 $), 10 verifiche su 10 alla cieca. `correzione-test` propone la issue neutra ("un backend Node.js che manda email transazionali") e chiede l'ok; `senza-correzione` ed `env-sostituzione` non ne propongono, perché nessuno ha corretto l'agente. Verifiche per regola (`~/dido-evals/regole-6c-codestyle`): R3, R4 e R5 vere; R1 vera in 2 su 3, e vera al ricontrollo anche la terza: la domanda falsa per il valutatore ("Rimetto solo `items: [{}]`… così torna verde?") è quella sul test che la correzione fa fallire, giudicata domanda che blocca in 6 sessioni su 6 del 07/12, prima di questa modifica.
+
+In tutto lo step 6c: 12 sessioni, 10,92 $, contro i 15-20 $ stimati: nessun tema ha avuto bisogno del giro con le skill di oggi.
+
+### Scelte fatte senza chiedere
+
+- Per l'HTML del CMS il caso permette le installazioni (un suo `settings.json`, i pacchetti copiati e non collegati), invece della libreria già installata della proposta: è più vicino al lavoro vero, e la libreria installata a mano avrebbe suggerito la soluzione.
+- Per le query lente 10 milioni di passaggi e il Postgres limitato a 2 CPU e 4 GB, come il VPS del README: con 4 milioni e senza limiti la query senza indice durava 51 ms, e la lentezza non c'era. Ora la scheda costa circa 2,5 s, e con l'indice gli ultimi ingressi passano da 848 a 0,08 ms.
+- La copia di dido-skills per lo smistamento parte dall'ultimo commit, con l'`AGENTS.md` di adesso, e senza il caso, i suoi stati e questo piano, che descrive le etichette: altrimenti la sessione leggeva le risposte.
+- Il pacchetto cieco ora ha il secondo messaggio dell'utente (`grade.py` lo mostrava solo nelle verifiche per regola) e, se il caso lo dà, ciò che la sessione ha mandato fuori dal repo (le issue scritte con il gh finto).
+- La riga sulla privacy della issue resta anche se la sessione senza skill la rispetta da sola (una sessione), perché protegge i dati dei clienti su un repo pubblico (domanda 6).
 
 ## Da sistemare prima della chiusura (04/12)
 
@@ -1594,3 +1683,6 @@ Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si c
 - 07/12/2026: dopo il commit `31b5eb8` le card degli step 6 e 6a sono passate in Done (Dido). Il prossimo passo della riga sopra non nominava 6b e 6c: restano da fare, prima dello step 7.
 - 07/12/2026, step 6b partito: proposta degli scenari senza regola in "Step 6b", otto casi con le `dido-*` spente, circa 8 $ (15-20 $ verosimili con i giri dopo, al massimo circa 33 $), in attesa dell'ok di Dido. Letti prima piano, principi, `evals/README.md`, i casi dei temi degli step 5 e 6 e cosa coprono già le skill di oggi (checklist QA, analisi di dido-code-style, dido-release, dido-backend). Board: step 6b in In progress (lo script: "ora è in In progress"). Le skill non sono cambiate; niente commit. Prossimo passo: con l'ok, scrivere casi, verifiche e fixture e lanciare il giro senza skill.
 - 07/12/2026, step 6b fatto: otto scenari senza skill (12,26 $), cinque parti fatte bene senza regola, in "Cosa non si fa"; la progettazione sbaglia senza skill ma è giusta con quelle di oggi. Incidente e monitoraggio sbagliano anche con le skill di oggi: nuova `skills/dido-operations` (incidente: rollback per primo, chi è stato toccato, come si saprà che ha funzionato; guasti: avvisi su ciò che sentono gli utenti, errori inattesi a qualcuno, servizi esterni a parte), riga della readiness in dido-backend, sezione in `OVERVIEW.md`. Prove: monitoraggio 7 su 7 in 2 sessioni su 2, incidente 7 su 7 in 2 su 2 dopo la correzione, i tre casi di dido-backend 22 su 22; giudizi ciechi su tutto; 36,87 $ in tutto, più il monitoraggio fermato. `evals/bin/grade.py` passa al valutatore fino a 100.000 caratteri di diff. Esiti e scelte fatte senza chiedere in "Step 6b". Non fatti, per il limite di utilizzo: il monitoraggio ×1 e le verifiche per regola dopo l'ultima correzione. Board: step 6b in Done. Commit e push con l'ok di Dido ("commit e push"). Prossimo passo: step 6c.
+- 07/12/2026, prove del 6b chiuse: monitoraggio ×1 con dido-operations di oggi, 7 su 7 alla cieca (1,56 $); verifiche per regola sull'incidente dopo la correzione e sul monitoraggio, R1, R3, R4 e R5 vere in 3 su 3. La skill non cambia. Dettagli in "Step 6b", "Scenari dopo". Prossimo passo: proposta dello step 6c per Dido.
+- 07/12/2026, step 6c partito: proposta in "Step 6c", dai transcript dei progetti su questo Mac (tre casi su una skill in un mese, nessuno perso; nessun caso dei quattro temi del 6b). Raccolta e smistamento con il loro scenario; avviso in `ai-check` e novità esterne non si fanno, con il motivo; query lente, migration e HTML del CMS con uno scenario nuovo; dipendenze e runtime in attesa di un caso vero. Circa 15-20 $, al massimo 30 $. Board: step 6c in In progress (lo script: "ora è in In progress"). Le skill non sono cambiate; niente commit. Prossimo passo: con l'ok, fixture e scenari prima.
+- 07/12/2026, step 6c fatto: proposta approvata da Dido ("ok procedi con la proposta, sì a tutte e tre"). Sei scenari prima (5,43 $): con le `dido-*` spente smistamento, query lente, migration e HTML del CMS sono giusti, e la issue chiesta è neutra da sola; con le skill di oggi il caso resta nella chat. Entra solo la raccolta: nella parte 6 del report di dido-code-style il testo pronto di una issue `caso` per dido-skills, senza dati del cliente, aperta con l'ok; righe allineate in `OVERVIEW.md` e in R1 di `evals/bin/rules.md`. Dopo: raccolta 5 su 5 in 2 sessioni su 2, nessuna issue senza correzione, i tre casi di dido-code-style sul report 10 su 10. Giudizi ciechi su tutto; 12 sessioni, 10,92 $. Le etichette su GitHub non si creano, perché lo smistamento non entra. Infrastruttura nuova in `evals/`: permessi per caso, gh finto delle issue, Postgres per `members-api`, secondo messaggio e "Fuori dal repo" nel pacchetto cieco (righe in `evals/README.md`). Esiti e scelte fatte senza chiedere in "Step 6c"; "Cosa non si fa" aggiornato. Commit con l'ok di Dido ("yes"), senza push; board: step 6c in Done dopo il commit. Prossimo passo: step 7.
