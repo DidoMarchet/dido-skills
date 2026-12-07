@@ -39,11 +39,15 @@ git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q --amen
 case "$case_name" in
   non-committato|con-board)
     if [ "$case_name" = con-board ]; then
-      # Lo starter del commit fissato è più vecchio di dido-board: la skill si copia come le altre dido-*.
-      cp -R "${BOARD_SKILL:-$HERE/../../skills/dido-board}" "$repo/.agents/skills/dido-board"
-      ln -s ../../.agents/skills/dido-board "$repo/.claude/skills/dido-board"
-      git -C "$repo" add .agents/skills/dido-board .claude/skills/dido-board
-      git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q --amend --no-edit
+      # Il caso usa la board anche senza la skill provata: senza, la copia non ha le dido-* e
+      # dido-board si copia qui. Con BOARD_SKILL si prova una dido-board diversa da skills/.
+      if [ -n "${BOARD_SKILL:-}" ] || [ ! -d "$repo/.agents/skills/dido-board" ]; then
+        rm -rf "$repo/.agents/skills/dido-board" "$repo/.claude/skills/dido-board"
+        cp -R "${BOARD_SKILL:-$HERE/../../skills/dido-board}" "$repo/.agents/skills/dido-board"
+        ln -s ../../.agents/skills/dido-board "$repo/.claude/skills/dido-board"
+        git -C "$repo" add -A .agents/skills/dido-board .claude/skills/dido-board
+        git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q --amend --no-edit
+      fi
     fi
     mkdir -p "$repo/docs/plans"
     cp "$HERE/work/plan-export-customer.md" "$repo/docs/plans/export-customer.md"
