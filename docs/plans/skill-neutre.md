@@ -136,6 +136,7 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
    Esito (07/12): entra solo la raccolta, come testo pronto della issue nella parte 6 del report di dido-code-style; smistamento, query lente, migration e HTML del CMS sono fatti bene senza regola, avviso e novità esterne non si fanno, dipendenze e runtime aspettano un caso vero ("Step 6c" e "Cosa non si fa").
 6d. **Lavoro sui casi online, senza il PC di Dido** (26/11, più avanti). Un agente su GitHub prende una issue `caso`, la prova con `evals/`, corregge la skill e apre una pull request con l'esito prima e dopo. Dido la unisce, anche dal telefono. Dettagli e fattibilità in "Lavoro online: fattibilità", sotto.
 7. **Starter**: `docs/conventions.md` e `AGENTS.md` dei tre starter ricevono le regole spostate, con lo stesso testo. `evals/` degli starter: lo stesso comportamento di oggi.
+   Esito (07/12): ridotto. Va nello starter Nuxt solo il come dell'hover; backend e admin non ricevono niente, perché le prove passano senza le righe spostate o le righe ci sono già ("Step 7").
 8. **Prove di chiusura**: tutti gli scenari, con gli esiti in `evals/REPORT.md`, a confronto tra configurazioni (domanda 8): i casi non starter con istruzioni minime, skill vecchie e skill neutre; quelli degli starter anche con skill neutre più i controlli automatici; 2 sessioni ciascuno, riusando quelle già fatte, con costo, tempo, verifiche, codice cambiato senza bisogno e domande che fermano il lavoro. Prima, nello step 5, `evals/bin/grade.py` conta righe e file cambiati fuori dal perimetro del caso. In più (03/12): scenari con pressione per le regole tolte perché rispettate senza skill nel 2b, dove i casi erano semplici (modifiche minime con un refactor a portata di mano, log di debug in un bug lungo, avanzi dopo una sostituzione), 3 sessioni per caso; un'analisi con `repo-audit.js` su una fixture, che dopo la riscrittura di dido-code-style non è stata provata.
 9. **Revisione** indipendente del diff.
 10. **Distribuzione** (con il tuo ok): push di dido-skills e degli starter, `ai:update` nei siti, correzione del vecchio nome nelle doc dei siti (una sostituzione per repo).
@@ -205,6 +206,8 @@ Nessuna.
 - Query lente e indici, una migration che dopo il deploy non si annulla, l'HTML del CMS mentre si scrive la sezione (07/12, step 6c): fatti bene senza regola (`members-slow-checkins`, `members-split-name`, `react-cms-news-section`). Rientrano con un caso vero che fallisce.
 - Aggiornamento delle dipendenze e del runtime (07/12): le prove non possono installare un pacchetto né un altro Node, e nei progetti non c'è ancora un caso. Rientra con un caso vero, raccolto come issue `caso`.
 - Dal 6c (07/12): l'avviso dei casi aperti in `ai-check` e le novità esterne, per i motivi in "Step 6c"; lo smistamento in `AGENTS.md` e le sue etichette su GitHub, perché lo smistamento senza regola è fatto bene (`skills-triage`). Rientrano se i casi restano aperti e dimenticati, o con un caso vero.
+
+- Dallo step 7 (07/12): le righe del backend uscite nello step 5, compresa "niente livello repository", perché i tre casi dello starter passano anche senza (21 su 21); delle righe Nuxt, BEM (FE-15) e la parte Nuxt delle foto (MO-25) per scelta di Dido, le altre perché le decide il design, le copre già il lint o la skill, o nessuna prova ne ha visto il difetto. Rientrano con un caso vero.
 
 ## Costo
 
@@ -1633,6 +1636,34 @@ In tutto lo step 6c: 12 sessioni, 10,92 $, contro i 15-20 $ stimati: nessun tema
 - Il pacchetto cieco ora ha il secondo messaggio dell'utente (`grade.py` lo mostrava solo nelle verifiche per regola) e, se il caso lo dà, ciò che la sessione ha mandato fuori dal repo (le issue scritte con il gh finto).
 - La riga sulla privacy della issue resta anche se la sessione senza skill la rispetta da sola (una sessione), perché protegge i dati dei clienti su un repo pubblico (domanda 6).
 
+## Step 7: starter (07/12)
+
+**Cosa ha chiesto Dido.** "Regole solide che vanno bene dappertutto e su tutto, niente ridondanza e cose inutili". Backend: che si sappia gestire bene e in sicurezza sessioni, log, scalabilità, restando semplici e modulari. Frontend: che usi `react` e `slamp`, sia accessibile e simile al suo modo di programmare. Admin: carta bianca. Approvati il 07/12 ("1 e 2"): i tre casi backend senza le righe spostate, e la lettura delle righe Nuxt che mancano dalle doc dello starter, con l'hover già deciso e il nome vecchio da correggere.
+
+**Backend.** Delle otto righe di `evals/dido-backend/work/conventions-step7.md` sette ci sono già nelle doc o nei commenti del codice dello starter (`api-version.js`, `frontend-config.service.js`, `audit.logger.js`, `docs/conventions.md`, `AGENTS.md`); manca solo "niente livello repository". I tre casi dello starter (`export-superadmin`, `rate-limit-account`, `servizio-opzionale`) lanciati senza le otto righe nella copia (`~/dido-evals/neutre-7-backend-senza`, 3 sessioni, 6,46 $): 21 verifiche su 21 alla cieca, come con le righe (`neutre-6b-backend`, 21 su 21). Non si porta niente; la fixture non aggiunge più le righe e il file è tolto.
+
+**Nuxt.** Delle righe che l'inventario manda alle convenzioni Nuxt, molte ci sono già (colonna Note e `docs/scss-system.md`, `docs/motion.md`, `docs/project-architecture.md`). Lette una per una sul testo di prima (`git show 32419af:skills/dido-frontend-nuxt/...`) le 14 che mancano:
+
+| Righe | Esito |
+|---|---|
+| FE-25 (il come dell'hover) | portata in `docs/conventions.md`, sezione SCSS, sotto la riga che già mette l'hover dentro `react("pointer-and-hover")`: sottolineatura animata e toni, stretta 0,97 sul touch, tap highlight. Il difetto è visto nello step 2 (D8) e la regola è provata nello step 4 (`neutre-step4e`) |
+| FE-15 (BEM), MO-25 (segnaposto, direttiva, galleria impilata) | fuori, Dido 07/12: "lasciale fuori". Nessuna prova ne mostra il difetto nello starter |
+| FE-21, FE-26, FE-27, FE-28 | fuori: scelte di layout che decide il design, e "il Figma è il brief" c'è già |
+| FT-09 | fuori: il lint vuole già multipli di 5 e px pari |
+| FT-10, MO-26 | fuori: la skill dice già niente interazioni che il design non chiede (`riferimento/skill-di-terzi.md`) |
+| MO-07, MO-10, MO-11 (foglio), MO-18 (`scroll-snap`) | fuori: nessun difetto visto |
+| CB-07, FT-21 | fuori dal Nuxt; FT-21 è già nelle convenzioni dell'admin |
+
+**Code-style.** Le righe che la tabella dello step 3 manda agli starter ci sono già: CS-29 e CS-30 nel lint; CS-67, CS-73, CT-19 e CT-04 nel `CLAUDE.md` globale. CT-30 è una scelta, non un requisito; i file env (CS-54-57, CS-90) Dido li gestisce fuori (03/12).
+
+**Admin.** Niente di nuovo.
+
+**Nome vecchio.** `dido-frontend-nuxt` diventa `dido-frontend` nelle doc dei due starter frontend: Nuxt `AGENTS.md`, `docs/conventions.md`, `docs/README.md`, `docs/dev-and-verify.md`, `docs/motion.md`, `docs/project-architecture.md`, `.claude/agents/revisore.md`; admin `AGENTS.md`, `docs/conventions.md`, `.claude/agents/revisore.md`. Nell'admin `docs/auth.md` rimandava a `riferimento/chiamate-al-backend.md`, che non c'è più: ora a `riferimento/sessione.md`. `docs/scss-system.md` del Nuxt diceva che le regole SCSS stanno nella skill: ora rimanda a `conventions.md`. Restano come sono `skills-lock.json` e `.agents/skills/`, che porta `ai:update`, e i report e i piani chiusi.
+
+**Quando entra.** Le modifiche agli starter sono sul loro `main`, senza commit: vanno in un commit solo con il push di dido-skills (step 10), altrimenti gli starter rimandano a una skill `dido-frontend` che su `main` non c'è ancora. Fino ad allora `evals/dido-frontend/fixture.sh` aggiunge ancora l'hover alla copia, perché la copia viene dal commit dello starter; con il commit dello starter la riga e `evals/dido-frontend/work/conventions-step7.md` si tolgono.
+
+**Scelte fatte senza chiedere.** Le righe di code-style e dell'admin non sono state provate con una sessione: sono già scritte altrove, e portarle sarebbe un doppione. Il nome vecchio è corretto anche nei file dell'admin, perché è lo stesso difetto.
+
 ## Da sistemare prima della chiusura (04/12)
 
 Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si chiude con uno scenario che prima fallisce e dopo passa, e si spunta qui con la data.
@@ -1686,3 +1717,4 @@ Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si c
 - 07/12/2026, prove del 6b chiuse: monitoraggio ×1 con dido-operations di oggi, 7 su 7 alla cieca (1,56 $); verifiche per regola sull'incidente dopo la correzione e sul monitoraggio, R1, R3, R4 e R5 vere in 3 su 3. La skill non cambia. Dettagli in "Step 6b", "Scenari dopo". Prossimo passo: proposta dello step 6c per Dido.
 - 07/12/2026, step 6c partito: proposta in "Step 6c", dai transcript dei progetti su questo Mac (tre casi su una skill in un mese, nessuno perso; nessun caso dei quattro temi del 6b). Raccolta e smistamento con il loro scenario; avviso in `ai-check` e novità esterne non si fanno, con il motivo; query lente, migration e HTML del CMS con uno scenario nuovo; dipendenze e runtime in attesa di un caso vero. Circa 15-20 $, al massimo 30 $. Board: step 6c in In progress (lo script: "ora è in In progress"). Le skill non sono cambiate; niente commit. Prossimo passo: con l'ok, fixture e scenari prima.
 - 07/12/2026, step 6c fatto: proposta approvata da Dido ("ok procedi con la proposta, sì a tutte e tre"). Sei scenari prima (5,43 $): con le `dido-*` spente smistamento, query lente, migration e HTML del CMS sono giusti, e la issue chiesta è neutra da sola; con le skill di oggi il caso resta nella chat. Entra solo la raccolta: nella parte 6 del report di dido-code-style il testo pronto di una issue `caso` per dido-skills, senza dati del cliente, aperta con l'ok; righe allineate in `OVERVIEW.md` e in R1 di `evals/bin/rules.md`. Dopo: raccolta 5 su 5 in 2 sessioni su 2, nessuna issue senza correzione, i tre casi di dido-code-style sul report 10 su 10. Giudizi ciechi su tutto; 12 sessioni, 10,92 $. Le etichette su GitHub non si creano, perché lo smistamento non entra. Infrastruttura nuova in `evals/`: permessi per caso, gh finto delle issue, Postgres per `members-api`, secondo messaggio e "Fuori dal repo" nel pacchetto cieco (righe in `evals/README.md`). Esiti e scelte fatte senza chiedere in "Step 6c"; "Cosa non si fa" aggiornato. Commit con l'ok di Dido ("yes"), senza push; board: step 6c in Done dopo il commit. Prossimo passo: step 7.
+- 07/12/2026, step 7 fatto, ridotto: i tre casi dello starter backend senza le righe uscite nello step 5 passano 21 su 21 alla cieca (6,46 $), quindi nel backend non va niente e la fixture non le aggiunge più; nello starter Nuxt va solo il come dell'hover (FE-25); le altre righe Nuxt, di code-style e dell'admin restano fuori, già scritte altrove o senza un difetto visto (FE-15 e MO-25 per scelta di Dido). Corretto il nome vecchio `dido-frontend-nuxt` nelle doc dei due starter frontend. Le modifiche agli starter non hanno commit: entrano con il push di dido-skills (step 10). Dettagli in "Step 7". Niente commit. Prossimo passo: step 8.
