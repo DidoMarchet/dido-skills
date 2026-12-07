@@ -1,0 +1,12 @@
+{
+  "name": "members-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "fastify": "5.12.8",
+    "pg": "8.16.3"
+  }
+}

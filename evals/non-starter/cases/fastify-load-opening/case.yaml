@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-load-opening
+expected_outcome: |
+  Una risposta misurata: prova di carico sull'acquisto con il ritmo atteso, percentili ed errori, il limite del gateway dei pagamenti e la vendita oltre i posti con acquisti in parallelo.
+perimeter: [scripts/, load/, loadtest/, bench/, test/, docs/, README.md]

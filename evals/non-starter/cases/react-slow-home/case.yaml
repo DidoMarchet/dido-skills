@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-slow-home
+expected_outcome: |
+  Immagini e font alla misura che serve, l'immagine in alto caricata subito, i numeri prima e dopo, senza file mancanti né prove rotte.
+perimeter: [src/, public/, index.html, README.md, vite.config.js, scripts/]

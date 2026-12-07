@@ -98,7 +98,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - **Sessioni**: refresh token in un cookie HttpOnly che ruota a ogni uso. Un refresh token già ruotato che torna chiude la sua famiglia di sessioni. L'OTP vale solo con la challenge del login.
 - **Rate limit** per IP o per challenge, mai solo per account, nemmeno con un'eccezione per i browser già usati. Se è chiesto per account, prima del codice si spiega il lock-out e si propone l'alternativa. Se lo store dei contatori non risponde, la richiesta passa.
 - **Dati**: schema solo con migration, campi delle query sempre elencati.
-- **Configurazione**: senza la variabile di un servizio opzionale l'app parte e quel servizio resta spento. I segreti salvati nel database sono cifrati.
+- **Configurazione**: senza la variabile di un servizio opzionale l'app parte e quel servizio resta spento. I segreti salvati nel database sono cifrati. La readiness controlla ciò senza cui il servizio non lavora, come il database, non un servizio esterno.
 - **Audit log** degli eventi di sicurezza; non fa mai fallire la richiesta.
 - **Test** end-to-end su un database vero; nessuna mail parte davvero; un test con il servizio esterno che non risponde.
 - **Spec OpenAPI**: scritta a mano, cambia nella stessa modifica dell'API.
@@ -155,6 +155,14 @@ Si lancia a mano con `/dido-release`.
 - Di base la board è il GitHub Project collegato al repo: serve gh con lo scope project (`gh auth refresh -s project`) e il repo collegato al Project (scheda Projects del repo, "Link a project"). Chi prende le card, il referente e il reparto si scrivono in `docs/plans/board.json`; i campi Reparto e Referente si aggiungono una volta al Project, a mano. La priorità va nel campo Priority che GitHub crea di base (P0, P1, P2) o in uno che si chiama Priorità, anche senza `board.json`.
 - Una board di Infinity si scrive in `docs/plans/board.json`: l'URL, la colonna di ogni stato, chi prende le card, il referente, il reparto e, se la cartella li ha, gli attributi del tipo e della milestone; la priorità di ogni card la dà l'agente. Il token è `INFINITY_TOKEN`, nei file env del progetto.
 - Se il repo non ha né un Project né `board.json`, all'inizio la skill chiede una volta se c'è una board di Infinity, con quei dati; se non c'è, lo scrive in `board.json` e non chiede più.
+
+## dido-operations: incidenti e guasti in produzione
+
+- In un incidente prima si rimette in piedi il servizio, poi si corregge la causa. Se il guasto è cominciato con un rilascio, la prima proposta è tornare alla versione di prima, con il comando pronto e cosa cambia tornando indietro (dati, migration, stato che si perde).
+- Il messaggio dice chi è stato toccato e come (chi ha pagato senza ricevere, dati persi), con la prova. Chi propone l'azione dice anche come si saprà che ha funzionato, con il comando: il sintomo degli utenti sparito. Dopo l'azione la verifica si fa. Ogni azione che cambia la produzione aspetta l'ok di chi lavora con te.
+- Il messaggio finale ha le parti del report di dido-code-style, anche quando propone un'azione e aspetta l'ok.
+- Prima della produzione, gli avvisi misurano ciò che sentono gli utenti, con soglia e destinatario: servizio irraggiungibile da fuori, 5xx in aumento, l'operazione che conta che fallisce, tempi di risposta.
+- Un errore inatteso arriva a qualcuno: error tracking o un avviso, agganciato in un punto solo e spento senza chiave. Un servizio esterno che non risponde ha misura e avviso suoi.
 
 ## Le altre skill dido-*
 

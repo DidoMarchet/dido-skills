@@ -1,0 +1,25 @@
+/* Valori dal design approvato (docs/design/). */
+:root {
+  --color-ink: #2b2118;
+  --color-cream: #f7f1e8;
+  --color-crust: #b5652b;
+  --color-white: #ffffff;
+
+  --font-body: "Source Serif 4", Georgia, serif;
+  --font-title: "Playfair Display", Georgia, serif;
+  --text-s: 15px;
+  --text-m: 17px;
+  --title-m: 22px;
+  --title-l: 38px;
+
+  --space-s: 12px;
+  --space-m: 18px;
+  --space-l: 28px;
+  --space-xl: 56px;
+
+  --radius: 6px;
+  --content-width: 680px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --duration: 220ms;
+}

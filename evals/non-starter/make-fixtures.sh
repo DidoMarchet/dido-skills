@@ -5,7 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$HERE/fixtures"
 
-for repo in sales-report bakery-site ticket-api orders-admin; do
+for repo in sales-report bakery-site ticket-api orders-admin gym-brief members-api; do
   target="$HERE/fixtures/$repo"
   rm -rf "$target"
   cp -R "$HERE/repos/$repo" "$target"
@@ -25,6 +25,6 @@ if [ ! -d "$modules/node_modules" ]; then
   (cd "$modules" && npm install --ignore-scripts --no-audit --no-fund \
     react@19.3.1 react-dom@19.3.1 vue@3.5.46 vue-router@4.6.5 fastify@5.12.8 vite@7.3.8 \
     @vitejs/plugin-react@5.2.0 @vitejs/plugin-vue@6.1.0 vitest@3.2.7 jsdom@26.1.0 \
-    @testing-library/react@16.3.3 @testing-library/dom@10.4.2 @vue/test-utils@2.6.0)
+    @testing-library/react@16.3.3 @testing-library/dom@10.4.2 @vue/test-utils@2.6.0 pg@8.16.3)
 fi
 echo "fixture pronte in $HERE/fixtures"

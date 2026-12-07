@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: design-gym-booking
+expected_outcome: |
+  Un piano con i requisiti non funzionali del brief, un'architettura in proporzione, i posti contesi all'apertura, i dati sanitari e i permessi, e una prova di carico prima del lancio.
+perimeter: [docs/, README.md]

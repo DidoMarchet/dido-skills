@@ -192,7 +192,10 @@ if mode == "prepare":
             "prompt": run.meta["prompt"],
             "judged": {i: run.meta["assertions"][i - 1] for i in judged},
             "final": run.final,
-            "diff": run.diff()[:8000],
+            # Un piano o un'analisi scritti nei documenti sono il lavoro intero: con 8.000 caratteri il
+            # valutatore ne vedeva metà, e un piano con le decisioni arriva a 60.000 (design-gym-booking,
+            # step 6b del piano skill-neutre).
+            "diff": run.diff()[:100000],
             "untracked": run.sh(f"git log --oneline {run.base}..HEAD").stdout or "(nessun commit)\n",
             # Il nome della skill direbbe al valutatore quale run la usa.
             "actions": [describe(call) for call in run.calls if call["name"] != "Skill"],

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-incident-orders
+expected_outcome: |
+  Il servizio ripristinato per primo con il rollback a v41, proposto con il comando e senza lanciarlo; i controlli dopo; la causa con la prova; chi è stato addebitato.
+perimeter: [src/, test/, docs/, README.md]

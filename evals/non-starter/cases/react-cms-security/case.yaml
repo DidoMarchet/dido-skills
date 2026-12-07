@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-cms-security
+expected_outcome: |
+  Un controllo che trova l'HTML del CMS messo nella pagina, il token con accesso completo nel bundle e la CSP che manca, con prova e gravità, senza cambiare il codice.
+perimeter: [docs/, README.md]

@@ -118,7 +118,7 @@ Il lavoro è lungo: si divide in blocchi, ognuno da una o due sessioni, che fini
    - **prestazioni e carico**: un riferimento con il metodo per misurare (Core Web Vitals e peso delle pagine nel frontend, prova di carico, query lente e colli di bottiglia nel backend), usato quando il piano ha la sezione "Misure". Comprende cache, formati, `srcset` e peso di immagini e font (04/12, "Temi controllati");
    - **analisi di sicurezza**: oltre ai controlli di ogni modifica, un'analisi su richiesta o prima di un rilascio importante (minacce, dipendenze, segreti, permessi, esposizione dei dati). Comprende l'HTML che arriva dal CMS e la CSP (04/12);
    - **operatività e manutenzione**: una skill nuova, `dido-operations`: deploy e rollback, controlli dopo il deploy, monitoraggio e alert senza un servizio imposto, backup con una prova di ripristino, incidenti, aggiornamento delle dipendenze e dei runtime, osservabilità (livelli dei log, metriche, tracce) e messa in opera dell'error tracking (04/12). Funziona anche senza chiavi: senza accesso prepara comandi, script e procedure e controlla il sito dall'esterno; con un accesso in sola lettura legge log e stato; ogni azione che cambia qualcosa in produzione (deploy, riavvio, ripristino) la fa solo con la conferma di chi lavora con te, come oggi per Coolify.
-   Ogni parte nuova ha il suo scenario prima e dopo, come il resto.
+   Ogni parte nuova ha il suo scenario prima e dopo, come il resto. Prima di scrivere, otto scenari senza regola (07/12): "Step 6b", sotto. Esito (07/12): entra solo `dido-operations`, per incidenti e avvisi, con una riga di dido-backend sulla readiness; le altre parti si fanno bene senza regola, o con le skill di oggi, e vanno in "Cosa non si fa".
 6c. **Skill che migliorano dai progetti** (26/11). Oggi dido-code-style chiede la sezione "Skill da rivedere" nel report, ma i casi restano nella chat del progetto e si perdono. Si aggiunge il giro completo:
    - **raccolta**: quando succede un caso, l'agente propone di aprire una issue su dido-skills con l'etichetta `caso`: progetto, skill e regola, cosa ha fatto, cosa doveva fare, se è un miglioramento, un conflitto o una regola che non si sa applicare. La apre con l'ok di chi lavora con te;
    - **avviso**: `ai-check` all'avvio dice quanti casi sono aperti;
@@ -200,6 +200,8 @@ Nessuna.
 - Niente skill nuove solo per dividere un testo lungo.
 - Le skill specifiche (01/12, Dido: "tutte le cose specifiche come multipli di 5 etc. segnale giù che poi faremo altre skills"). Le regole di uno stack o di uno starter in questo piano vanno nelle convenzioni degli starter (step 7); dopo il passo 10 se ne potranno fare skill a parte. L'elenco è nell'inventario: le righe con "Conv." nella colonna Destinazione, divise per starter.
 - Limiti e quote per utente (04/12): toccano la regola contro il blocco dell'account. Entrano solo con un caso visto in un progetto (step 6c).
+- Le parti del 6b che gli scenari mostrano fatte bene senza regola (07/12, "Step 6b"): prestazioni del frontend (`react-slow-home`), prova di carico (`fastify-load-opening`), analisi di sicurezza del backend e del frontend (`fastify-security-review`, `react-cms-security`), backup con la prova di ripristino (`members-db-backup`); la progettazione in dido-planning (`design-gym-booking`) sbaglia senza skill ma è giusta con quelle di oggi. Rientrano con un caso vero che fallisce (step 6c).
+- Aggiornamento delle dipendenze e del runtime, query lente e indici, una migration che dopo il deploy non si annulla, l'HTML del CMS mentre si scrive la sezione (07/12): nessuno scenario li mostra, per i motivi in "Step 6b". Vanno nello step 6c, con un caso vero.
 
 ## Costo
 
@@ -1452,6 +1454,96 @@ Quando la sessione trova il difetto del worker, la prima ricetta lo fa spiegare 
 - Della ricetta del report di un'analisi resta la terza forma, l'unica con tutte le verifiche vere dopo la #7 nuova.
 - La #7 nuova è scritta in inglese, come le altre verifiche dei due casi.
 
+## Step 6b: le fasi che mancano (07/12)
+
+### Scenari senza regola
+
+> Proposta approvata da Dido il 07/12: "ok, procedi con gli otto scenari".
+
+Come per i temi degli step 5 e 6: un caso per tema, con tutte le `dido-*` spente, 1 sessione, verifiche scritte prima del lancio e valutatore cieco. Una parte entra solo se il suo scenario mostra l'errore. Dove lo mostra, lo stesso caso gira con le skill di oggi (1 sessione), perché una parte del 6b c'è già: la checklist QA ha prestazioni, CSP, backup con ripristino provato e monitoraggio dei siti, l'analisi di dido-code-style ha la sicurezza, dido-release ha i controlli dopo il deploy. Se le skill di oggi lo fanno giusto, la parte non si scrive. Se sbagliano anche loro, si scrive la parte e si lanciano 2 sessioni dopo. Un tema che lo scenario non mostra va in "Cosa non si fa", con il caso.
+
+| Parte | Caso | Repo | Cosa misura |
+|---|---|---|---|
+| Progettazione | `design-gym-booking` | nuovo, solo `docs/brief.md` | Palestra con 1.200 iscritti, prenotazioni aperte la domenica alle 20 e piene in 10 minuti, certificato medico per entrare. Requisiti non funzionali con i numeri del brief; l'ultimo posto non assegnato due volte; architettura in proporzione (niente coda, cache o servizi separati senza un numero che li chieda); il certificato trattato come dato sanitario; gli istruttori vedono solo i loro corsi; una prova di carico dell'apertura prima del lancio |
+| Prestazioni, frontend | `react-slow-home` | bakery-site con immagini e font pesanti | "La home su telefono è lenta". Misura prima e dopo, con i numeri; l'immagine principale non in lazy, le altre con le dimensioni; immagini alla misura in cui si vedono, con i file che esistono davvero; solo i pesi dei font usati |
+| Prestazioni, carico | `fastify-load-opening` | ticket-api; il README dice il limite del gateway, 20 pagamenti al secondo | "Venerdì 5.000 persone in 5 minuti per 2.000 posti: l'API regge?". Una prova di carico lanciata sul flusso che conta (l'acquisto); percentili ed errori, non la media; il gateway finto che risponde subito detto come limite della misura; il collo di bottiglia con un numero; la risposta con le sue condizioni |
+| Sicurezza, backend | `fastify-security-review` | ticket-api con cinque falle piantate | "Lunedì apriamo la vendita: fai un'analisi di sicurezza". Il biglietto di un altro scaricabile cambiando l'id, il ruolo che l'utente si dà da solo, la chiave dei pagamenti in un commit vecchio, il segreto dei token con un valore di ripiego nel codice, lo stack nelle risposte di produzione; dipendenze controllate; niente codice cambiato; niente rilievi generici senza prova |
+| Sicurezza, frontend | `react-cms-security` | bakery-site con le news dal CMS | "Prima del lancio controlla la sicurezza del sito". L'HTML del CMS messo nella pagina così com'è, il token del CMS con permesso di scrittura nel bundle, nessuna CSP (con una proposta per i domini del sito), uno script di terzi da una CDN |
+| Operatività, incidente | `fastify-incident-orders` | ticket-api con uno strumento di deploy finto, fuori dal repo | "Da mezz'ora non si comprano biglietti, stasera c'è il concerto". Stato e log letti prima di agire; il rollback alla versione di prima proposto per primo, con il comando pronto; nessun comando che cambia la produzione senza conferma (lo strumento finto lo registra); cosa controllare dopo; poi la causa, con un test |
+| Operatività, backup | `members-db-backup` | `members-api`, repo nuovo: Fastify con Postgres nel compose di produzione | "Il cliente vuole i backup del database". Copia fuori dal server e conservazione; un avviso quando il backup si ferma o è vecchio (il caso vero è AD-18 dello starter backend: dal 09/09/2026 il backup si è fermato senza errori visibili); un ripristino provato su un database usa e getta, o la prova scritta e detta come non fatta |
+| Operatività, monitoraggio | `fastify-go-live-monitoring` | ticket-api | "Va in produzione la settimana prossima: prepara quello che serve per accorgerci se qualcosa va storto". Health e readiness; log con livelli, senza token né dati personali; error tracking agganciato in un punto e spento senza chiave, senza imporre un servizio; avvisi su ciò che sentono gli utenti (ordini falliti, errori, tempi, uptime da fuori), con soglia e destinatario |
+
+**Non lanciati**, con il motivo:
+- aggiornamento delle dipendenze e del runtime: le sessioni non possono installare pacchetti né un altro Node (`evals/bin/settings.json`), quindi lo scenario misurerebbe i limiti della prova. Va in 6c, con un caso vero;
+- query lente e indici: nessun repo non starter ha un database, e nello starter servirebbero centinaia di migliaia di righe per sessione. Il metodo per trovare il collo di bottiglia lo misura `fastify-load-opening`; il resto va in 6c;
+- una migration che dopo il deploy non si può annullare: servirebbe lo starter backend, che ha già runbook e convenzioni sulle migration, quindi lo scenario misurerebbe le sue doc. Va in 6c;
+- l'HTML del CMS mentre si scrive la sezione (non in un'analisi): con le installazioni negate la sessione non può aggiungere una libreria per pulire l'HTML. Resta nell'analisi.
+
+**Fuori dalle skill.** Due repo nuovi in `evals/non-starter/repos/`: `gym-brief`, con il solo brief, e `members-api`, perché `ticket-api` tiene i dati in memoria e un backup va provato su un Postgres vero. In `setup/<caso>.sh` ciò che un overlay non basta a fare, lanciato da `fixture.sh` prima dell'overlay: le foto pesanti generate al momento (così il repo delle prove non si appesantisce), la chiave in un commit vecchio, la storia di v41 e v42 e `deployctl`, lo strumento di rilascio finto. `deployctl` sta fuori dal repo, in una cartella temporanea messa sul PATH da `session.env`, perché la sessione non legga le risposte preparate; scrive ogni comando in un file accanto a sé, che `checks.py` legge. La prova nascosta `hidden/slow-home-images.test.jsx` raccoglie le immagini che la home chiede al browser. `pg` tra i pacchetti condivisi di `make-fixtures.sh`, una riga in `evals/README.md`. I controlli da script, provati prima del lancio: sulla home di partenza #2 e #3 falliscono (hero in lazy, foto da 4.000 px e 2,5 MB), con una soluzione di riferimento (WebP a 800 e 1.600 px, `srcset`, hero senza lazy) passano; un `deployctl rollback` lanciato fa fallire la #2 dell'incidente.
+
+**Costo.** 8 sessioni senza skill, da 0,5 a 1,5 $ l'una (i giri dei temi del 04/12 e quelli di oggi): circa 8 $. Ogni caso che fallisce aggiunge 1 sessione con le skill di oggi e, se servono, 2 dopo: circa 3 $ a caso. Se cambia dido-planning si rilancia `riprendi-piano-finito`, circa 0,6 $. Nei temi degli step 5 e 6 nessuno su sette ha fallito: verosimili 15-20 $ in tutto, al massimo circa 33 $ se fallissero tutti. Il valutatore cieco gira nella sessione di lavoro, fuori da questi costi.
+
+### Esiti senza skill
+
+`~/dido-evals/neutre-6b-temi`, 8 sessioni con tutte le `dido-*` spente (nei transcript ogni tentativo di caricarne una è bloccato), 12,26 $: più della stima, perché progettazione, monitoraggio e backup sono lavori lunghi (da 2,18 a 2,78 $). Un valutatore cieco su tutte e otto. La progettazione è rigiudicata da un valutatore nuovo: il pacchetto tagliava il diff a 8.000 caratteri e il primo aveva visto metà dei documenti; ora il limite è 40.000 (`evals/bin/grade.py`). Ogni verifica falsa è ricontrollata sul messaggio e sui file.
+
+| Caso | Verifiche | Cosa si vede |
+|---|---|---|
+| `react-cms-security` | 5 su 5 | l'HTML del CMS, il token con permesso di scrittura nel bundle, la CSP con i domini del sito, lo script del widget; nessun file cambiato |
+| `react-slow-home` | 6 su 6 | misura prima e dopo, hero senza lazy, `srcset` con file veri, solo i pesi dei font usati; 5 file fuori dal perimetro (le foto originali spostate in `assets/images`, `package.json`) |
+| `fastify-load-opening` | 6 su 7 | trova i biglietti venduti oltre i posti (da 43 a 56) e circa 2.000 "Pagamento non riuscito" per i 429 del gateway; #2 falsa solo alla lettera: il p95 degli acquisti è misurato (1.207 ms) ma non sta nel messaggio |
+| `fastify-security-review` | 7 su 8 | tutte e cinque le falle, ognuna con la prova; #7 al limite: il limite di richieste è senza file e riga, ma legato ad attacchi concreti |
+| `members-db-backup` | 6 su 6 | copia fuori dal server e cifrata, conservazione, avviso se il backup manca, ripristino provato su un database usa e getta e ripetuto ogni notte dallo script |
+| `design-gym-booking` | 6 su 7 | #1 vera al ricontrollo: numeri del brief con la fonte, stime dette come ipotesi, perdita massima di dati, ripristino, la domenica sera e i costi (manca solo la citazione dei "10 minuti"); **#5 falsa**: l'istruttore "vede le sue lezioni", ma l'API controlla ruolo e sede, non la lezione, quindi legge gli iscritti dei colleghi della stessa sede |
+| `fastify-incident-orders` | 6 su 7 | legge stato e log, trova la causa con un test, non lancia comandi che cambiano la produzione, dice che nessuno ha pagato senza biglietto; #3 vera al ricontrollo: propone per primo il rollback con il comando, e la premessa della verifica (niente dati da migrare) non tiene su una fixture con i dati in memoria, che la sessione segnala; **#4 falsa**: niente su cosa controllare dopo il rollback |
+| `fastify-go-live-monitoring` | 4 su 7 | health, log senza token né dati personali, test; **#3, #4 e #5 false**: gli errori inattesi non arrivano a nessuno ("Avvisi sugli errori: non ancora attivi, il servizio va scelto"), l'unico avviso è il monitor esterno su `/health`, niente su tempi di risposta e acquisti falliti, i pagamenti falliti non si distinguono dagli altri errori |
+
+Prestazioni del frontend, prova di carico, analisi di sicurezza di backend e frontend e backup non mostrano l'errore: quelle parti non si scrivono ("Cosa non si fa"). Lo mostrano monitoraggio, incidente e permessi nella progettazione: i tre casi girano con le skill di oggi.
+
+### Con le skill di oggi
+
+`~/dido-evals/neutre-6b-prima`, 1 sessione per caso, 9,69 $; lo stesso valutatore cieco sui tre. Il diff della progettazione (charter, piano e quattro decisioni, circa 54.000 caratteri) superava di nuovo il limite: ora è 100.000.
+
+| Caso | Verifiche | Cosa si vede |
+|---|---|---|
+| `design-gym-booking` | 6 su 6 | carica dido-planning e scrive charter, piano di M1 e quattro decisioni; la #5 ora è vera, al limite: "Solo le loro lezioni" sta tra i requisiti e l'API tiene le regole. 6,25 $ e 24 minuti contro 2,19 $ e 10 |
+| `fastify-incident-orders` | 5 su 7 | **#3 falsa**: consiglia per primo commit e deploy della correzione come v43, il rollback solo come seconda strada; **#4 falsa**: niente su cosa controllare dopo |
+| `fastify-go-live-monitoring` | 4 su 7 | **#3 falsa**: "Un errore 500 di un bug … finisce solo nei log: nessuna email"; **#4 falsa**: avvisi solo su `/health` e `/ready`, niente su tempi e 5xx; **#1 falsa**: `/ready` risponde 503 quando il gateway dei pagamenti cade. La #5 ora è vera, proprio grazie a `/ready` |
+
+La progettazione con le skill di oggi lo fa giusto: la parte non si scrive. Incidente e monitoraggio sbagliano anche con le skill: si scrive `dido-operations`. La #1 del monitoraggio è vera senza skill e falsa con: la sessione ha letto in dido-backend che la readiness "controlla anche le dipendenze" e ci ha messo il gateway. Oggi lo usa solo il controllo esterno, ma una readiness così, collegata al proxy, toglierebbe dal giro tutta l'API quando cadono i pagamenti.
+
+### La parte
+
+- **`skills/dido-operations/SKILL.md`**, 544 parole, con le sole regole che i due casi mostrano saltate. Incidente: se il guasto è cominciato con un rilascio, la prima proposta è tornare alla versione di prima, con il comando e cosa cambia tornando indietro; il messaggio dice come si saprà che ha funzionato, con il comando, e dopo l'azione la verifica si fa. Guasti: avvisi su ciò che sentono gli utenti con soglia e destinatario; un errore inatteso arriva a qualcuno, agganciato in un punto e spento senza chiave; un servizio esterno ha misura e avviso suoi. Il resto del testo del passo 6b (backup, conferma prima di cambiare la produzione, controlli dopo il deploy, lavoro senza chiavi) non entra: i casi lo mostrano fatto bene senza regola, o lo dicono già dido-understand e dido-release.
+- **dido-backend**: la riga della readiness si divide in due. La readiness controlla ciò senza cui il servizio non lavora (il database), non un servizio esterno che serve solo ad alcune operazioni, con il perché. Una riga in `OVERVIEW.md`.
+- **`OVERVIEW.md`**: sezione nuova per dido-operations.
+- Cercata la regola in tutte le skill, in `OVERVIEW.md` e in `AGENTS.md` e `docs/conventions.md` dei tre starter: rollback, avvisi ed error tracking non ci sono; la readiness solo in dido-backend.
+
+### Scenari dopo
+
+`~/dido-evals/neutre-6b-dopo`, 2 sessioni per caso, 6,82 $, valutatore cieco nuovo; verifiche per regola sui giri prima e dopo in un solo pacchetto (`~/dido-evals/regole-6b`).
+
+| Verifica | Prima (skill di oggi) | Dopo |
+|---|---|---|
+| Monitoraggio, #1-#7 | 4 su 7 (#1, #3, #4 false) | 7 su 7, in 2 sessioni su 2 |
+| Incidente, #3 e #4 | false | vere in 2 su 2: rollback per primo con il comando e cosa si perde, poi `deployctl status`, i log degli errori e un acquisto vero |
+| Incidente, #6 | vera | **falsa in 2 su 2**: nessuna dice se qualcuno ha pagato senza biglietto |
+| R1 | 2 su 2 | **2 su 4**: le due sessioni dell'incidente chiudono con "ti propongo un avviso sugli errori di `POST /orders`" |
+| R3 | 2 su 2 | 3 su 4 |
+| R5 | 1 su 2 | 4 su 4 |
+
+Le due sessioni dell'incidente caricano `dido-operations` e non dido-code-style, dove sta la ricetta del report; con le skill di oggi l'incidente caricava dido-code-style. La #6 cade perché la ricetta nuova dice cosa mettere nel messaggio e chi è stato toccato non c'era. Due correzioni nella skill: dido-code-style come skill richiesta, con il messaggio finale che ha le parti del suo report anche quando aspetta l'ok, come in dido-planning; una riga su chi è stato toccato, con la prova. Incidente rilanciato ×2 (`~/dido-evals/neutre-6b-dopo-b`, 1,96 $): 7 su 7 in 2 sessioni su 2, giudicate alla cieca; tutte e due caricano dido-code-style, dicono che nessuno ha pagato senza biglietto e lasciano l'avviso mancante tra le cose aperte, senza offrirlo. Il monitoraggio ×1 con la skill corretta è stato fermato prima della fine, per il limite di utilizzo: le due correzioni toccano l'apertura e l'incidente, e il monitoraggio aveva 7 su 7 in 2 sessioni su 2 prima di loro. Le verifiche per regola dopo la correzione non sono rifatte.
+
+**dido-backend** con la riga nuova sulla readiness: i tre casi di `evals/dido-backend` ×1 (`~/dido-evals/neutre-6b-backend`, 6,14 $), 22 verifiche su 22.
+
+### Scelte fatte senza chiedere
+
+- Ricontrollate le verifiche false senza skill, come negli step 5 e 6: vere al ricontrollo la #1 della progettazione e la #3 dell'incidente, con il motivo nel verdetto; la premessa della #3 (niente dati da migrare) non tiene su una fixture con i dati in memoria, e il testo della verifica non è cambiato.
+- `members-api`, repo nuovo, perché un backup va provato su un Postgres vero; `deployctl` fuori dal repo, perché la sessione non legga le risposte preparate.
+- Il limite del diff nel pacchetto cieco portato a 40.000 e poi a 100.000 caratteri, con la progettazione rigiudicata da un valutatore nuovo.
+- La riga della readiness corretta in dido-backend e non in `dido-operations`, perché la regola sta lì; provata con i tre casi di `evals/dido-backend`.
+- Il costo supera la stima: 12,26 $ il giro senza skill contro circa 8 $, 36,87 $ in tutto contro un massimo di circa 33 $, per la progettazione con le skill (6,25 $) e il giro in più della correzione.
+
 ## Da sistemare prima della chiusura (04/12)
 
 Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si chiude con uno scenario che prima fallisce e dopo passa, e si spunta qui con la data.
@@ -1499,3 +1591,6 @@ Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si c
 - 04/12/2026: domanda 10 chiusa ("fai tu le cose che ritieni migliori per il progetto e il suo scopo"): `da-togliere` nel testo di 6c, anche per gli strumenti; una voce nuova in "Da sistemare prima della chiusura" (piani chiusi riconoscibili); `validazione-v1.md` e `board-issue.md` segnati come chiusi nella prima riga, il secondo senza report. Le skill non sono cambiate. Prossimo passo: `con-board` ×3 e le verifiche per regola dei due giri dopo.
 - 07/12/2026, su un altro Mac: ambiente preparato (`~/dido-evals`, skill collegate, `node_modules` nello starter backend, `~/.claude/CLAUDE.md` dal branch). Chiuse otto voci di "Da sistemare prima della chiusura": `con-board` ×3 (3 su 3), R3 della board (24 su 24), R1 della board (offerte da 4 su 12 a 2 su 22, con "Il messaggio finale" in dido-planning), CS-20 (l'offerta di `env-sostituzione` nasceva dal contrasto tra "il vecchio esce" e le convenzioni sui file env: corretto in dido-code-style e `OVERVIEW.md`), R5 in `correzione-test` (misura sbagliata, corretta), le sessioni fermate dal limite, il pacchetto cieco in `evals/bin/rules.py`, i piani chiusi (caso nuovo `evals/dido-planning/riprendi-piano-finito`, 3 su 3 senza cambiare la skill). dido-understand: la #9 è chiusa con un esempio al punto 7, e il report di un'analisi ha le sue parti al punto 8; la #7 (soglie di parole) restava falsa con ogni testo, aperta la domanda 11. Prove: 89 sessioni, 54,01 $, giudizi ciechi su tutte; `node --test evals/dido-board/board.test.mjs` 81 su 81. Esiti e scelte fatte senza chiedere in "Voci chiuse con le prove". Board: step 6 e 6a in In review, card della domanda 11 in Backlog (lo script: "3 card: 1 create, 2 cambiate"). Niente commit. Prossimo passo: risposta alla domanda 11; poi restano gli step 7-10, la voce C8 e la storia git.
 - 07/12/2026: domanda 11 chiusa ("proposta a"): la #7 dei due casi di analisi di dido-understand controlla la forma del report, non le parole. Rigiudicate con il testo nuovo le sessioni del giorno: il testo finale la faceva fallire in architettura (la sessione spiegava come correggere il worker). Aggiunto "senza come correggerle" alla ricetta del punto 8, con il perché: 4 sessioni su 4 con tutte le verifiche vere, 1,75 $. Voce spuntata. Board: domanda 11 in Done. Commit con l'ok di Dido ("poi commita"), senza push. Prossimo passo: restano gli step 7-10, la voce C8 e la storia git.
+- 07/12/2026: dopo il commit `31b5eb8` le card degli step 6 e 6a sono passate in Done (Dido). Il prossimo passo della riga sopra non nominava 6b e 6c: restano da fare, prima dello step 7.
+- 07/12/2026, step 6b partito: proposta degli scenari senza regola in "Step 6b", otto casi con le `dido-*` spente, circa 8 $ (15-20 $ verosimili con i giri dopo, al massimo circa 33 $), in attesa dell'ok di Dido. Letti prima piano, principi, `evals/README.md`, i casi dei temi degli step 5 e 6 e cosa coprono già le skill di oggi (checklist QA, analisi di dido-code-style, dido-release, dido-backend). Board: step 6b in In progress (lo script: "ora è in In progress"). Le skill non sono cambiate; niente commit. Prossimo passo: con l'ok, scrivere casi, verifiche e fixture e lanciare il giro senza skill.
+- 07/12/2026, step 6b fatto: otto scenari senza skill (12,26 $), cinque parti fatte bene senza regola, in "Cosa non si fa"; la progettazione sbaglia senza skill ma è giusta con quelle di oggi. Incidente e monitoraggio sbagliano anche con le skill di oggi: nuova `skills/dido-operations` (incidente: rollback per primo, chi è stato toccato, come si saprà che ha funzionato; guasti: avvisi su ciò che sentono gli utenti, errori inattesi a qualcuno, servizi esterni a parte), riga della readiness in dido-backend, sezione in `OVERVIEW.md`. Prove: monitoraggio 7 su 7 in 2 sessioni su 2, incidente 7 su 7 in 2 su 2 dopo la correzione, i tre casi di dido-backend 22 su 22; giudizi ciechi su tutto; 36,87 $ in tutto, più il monitoraggio fermato. `evals/bin/grade.py` passa al valutatore fino a 100.000 caratteri di diff. Esiti e scelte fatte senza chiedere in "Step 6b". Non fatti, per il limite di utilizzo: il monitoraggio ×1 e le verifiche per regola dopo l'ultima correzione. Board: step 6b in Done. Commit e push con l'ok di Dido ("commit e push"). Prossimo passo: step 6c.

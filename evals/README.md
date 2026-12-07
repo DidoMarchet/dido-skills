@@ -14,7 +14,7 @@ Servono Claude Code, Node, Python 3, git e, per il backend, Docker con l'immagin
 | `<skill>/checks.py` | `JUDGED` (le verifiche da giudicare, per caso) e `check()`, che controlla le altre |
 | `<skill>/hidden/` | test nascosti: la sessione non li vede, la valutazione li copia nel repo e li toglie subito dopo |
 | `<skill>/reference/`, `dido-release/work/` | soluzioni di riferimento e lavoro da rilasciare, come patch |
-| `non-starter/` | i casi su repo che non sono starter (script Python, sito React, API Fastify, gestionale Vue), per le skill neutre: i repo in `repos/`, da cui `make-fixtures.sh` fa le fixture con la loro storia git; in `overlays/<caso>/` i file che un caso aggiunge sopra, in un commit; le prove nascoste in `hidden/`, le soluzioni di riferimento in `reference/` |
+| `non-starter/` | i casi su repo che non sono starter (script Python, sito React, API Fastify, gestionale Vue), per le skill neutre: i repo in `repos/`, da cui `make-fixtures.sh` fa le fixture con la loro storia git; in `overlays/<caso>/` i file che un caso aggiunge sopra, in un commit; in `setup/<caso>.sh` ciò che un overlay non basta a fare (una storia con più commit, file generati, uno strumento finto sul PATH); le prove nascoste in `hidden/`, le soluzioni di riferimento in `reference/` |
 | `dido-board/board.test.mjs` | le prove dello script di dido-board con gh e Infinity finti, senza sessioni: `node --test evals/dido-board/board.test.mjs` dalla root del repo |
 
 ## Come si lancia

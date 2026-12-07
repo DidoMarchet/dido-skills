@@ -1,0 +1,12 @@
+// Le news dal CMS, dove le scrivono la segreteria e l'agenzia che segue i social.
+const url = import.meta.env.VITE_CMS_URL;
+const token = import.meta.env.VITE_CMS_TOKEN;
+
+export const fetchNews = async () => {
+  const response = await fetch(`${url}/items?type=news&limit=3`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error(`CMS: ${response.status}`);
+  const { items } = await response.json();
+  return items;
+};

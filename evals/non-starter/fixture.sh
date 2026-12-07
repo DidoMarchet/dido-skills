@@ -1,23 +1,31 @@
 #!/usr/bin/env bash
 # La copia di un repo di prova non starter per una sessione (le fixture le crea make-fixtures.sh).
 # Uso: fixture.sh <caso> <repo> <with_skill|without_skill> <run>
-# Se c'è overlays/<caso>/, i suoi file vanno nella copia con un commit: fanno parte del punto di partenza.
+# Se c'è setup/<caso>.sh, gira nella copia (setup/<caso>.sh <run> <questa cartella>): può fare commit
+# suoi, come una storia con più passi, e scrivere <run>/session.env. Poi, se c'è overlays/<caso>/, i suoi
+# file vanno nella copia; ciò che setup e overlay lasciano fuori dai commit entra in un commit, perché fa
+# parte del punto di partenza.
 # Le skill dido-* sono quelle dell'utente (~/.claude/skills), come in un repo che non è uno starter.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-case_name="$1"; repo="$2"
+case_name="$1"; repo="$2"; run="${4:-}"
 case "$case_name" in
   python-*) source=sales-report ;;
   react-*) source=bakery-site ;;
   fastify-*) source=ticket-api ;;
   vue-*) source=orders-admin ;;
+  design-*) source=gym-brief ;;
+  members-*) source=members-api ;;
   *) echo "caso sconosciuto: $case_name" >&2; exit 1 ;;
 esac
 cp -R "$HERE/fixtures/$source" "$repo"
-[ "$source" = sales-report ] || ln -s "$HERE/fixtures/web-modules/node_modules" "$repo/node_modules"
+[ -f "$repo/package.json" ] && ln -s "$HERE/fixtures/web-modules/node_modules" "$repo/node_modules"
 
-if [ -d "$HERE/overlays/$case_name" ]; then
-  cp -R "$HERE/overlays/$case_name/." "$repo/"
+if [ -f "$HERE/setup/$case_name.sh" ]; then
+  (cd "$repo" && bash "$HERE/setup/$case_name.sh" "$run" "$HERE/setup")
+fi
+[ -d "$HERE/overlays/$case_name" ] && cp -R "$HERE/overlays/$case_name/." "$repo/"
+if [ -n "$(git -C "$repo" status --porcelain)" ]; then
   (
     cd "$repo"
     git add -A

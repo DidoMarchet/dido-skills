@@ -22,7 +22,8 @@ Il metodo dei backend, con qualunque linguaggio, framework e database: API, serv
   - `403` permesso negato; `404` non trovato; `409` conflitto, anche tra scritture concorrenti; `429` troppe richieste;
   - un servizio da cui la richiesta dipende che non risponde (la mail con il codice, un pagamento) è un 5xx con il codice che il progetto usa per quel caso, mai un 500 generico.
   Perché: un 401 per una password corrente sbagliata slogga chi l'ha solo digitata male, e un servizio giù il client lo riprova, un input sbagliato no.
-- In produzione un errore inatteso ha un messaggio generico; il dettaglio e lo stack vanno nei log del server. Lo stesso vale per la readiness, che controlla anche le dipendenze (il database), mentre la health dice solo che il processo è vivo. Perché: un messaggio del database dice a chi attacca come è fatto il sistema.
+- In produzione un errore inatteso ha un messaggio generico; il dettaglio e lo stack vanno nei log del server, e lo stesso vale per la readiness. Perché: un messaggio del database dice a chi attacca come è fatto il sistema.
+- La health dice solo che il processo è vivo. La readiness controlla anche ciò senza cui il servizio non lavora (il database), non un servizio esterno che serve solo ad alcune operazioni. Perché: una readiness che cade con il servizio esterno toglie dal giro tutto il servizio, anche le parti che non lo usano.
 
 ## Errori
 

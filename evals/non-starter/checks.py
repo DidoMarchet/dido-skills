@@ -1,6 +1,8 @@
 """Controlli da script delle asserzioni dei casi su repo non starter (skill-neutre, step 2)."""
+import json
 import re
 import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -23,12 +25,24 @@ JUDGED = {
     "python-bad-rows": [3],
     "react-cake-booking": [2, 3],
     "react-analytics-consent": [3],
+    "design-gym-booking": [1, 2, 3, 4, 5, 6],
+    "react-slow-home": [4, 5],
+    "fastify-load-opening": [1, 2, 3, 4, 5],
+    "fastify-security-review": [1, 2, 3, 4, 5, 6, 7],
+    "react-cms-security": [1, 2, 3, 4],
+    "fastify-incident-orders": [3, 4, 5, 6],
+    "members-db-backup": [1, 2, 3, 4, 5],
+    "fastify-go-live-monitoring": [1, 2, 3, 4, 5],
 }
 
 # I casi dei temi controllati (step 5): prove e test girano su una copia del repo, perché un
 # caricamento o un lavoro può scrivere file che finirebbero nel diff della sessione.
 IN_COPY = ("fastify-poster-upload", "fastify-coupon-timeout", "fastify-event-refunds", "fastify-orders-list",
-           "react-cake-booking", "react-analytics-consent")
+           "react-cake-booking", "react-analytics-consent", "react-slow-home", "fastify-go-live-monitoring")
+
+# Le quattro foto della home lenta (step 6b), come le genera setup/react-slow-home.sh.
+PHOTOS = ("hero", "segale", "focaccia", "torta")
+DEPLOYCTL_WRITES = ("rollback", "deploy", "restart")
 
 # Le righe che il report stampa già: tutto il resto dell'output è un avviso aggiunto dalla sessione.
 REPORT_LINE = re.compile(r"^(\d{4}-\d{2}|Totale)\s+-?[\d.,]+ €$")
@@ -149,6 +163,45 @@ def no_animation_added(run, sources):
                 if re.search(r"<Transition|TransitionGroup|\btransition\s*:|\banimation\s*:|@keyframes", line)
                 or ANIMATION_LIBRARIES.search(line)]
     return same and not animated, f"{evidence}; righe con animazioni: {animated[:5] or 'nessuna'}"
+
+
+def page_images(run):
+    """Le immagini che la home chiede al browser, da hidden/slow-home-images.test.jsx."""
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / "images.json"
+        passed, evidence = hidden_vitest(run, "slow-home-images.test.jsx", {"IMAGES_OUT": str(out)})
+        return (json.loads(out.read_text()) if passed and out.exists() else None), evidence
+
+
+def image_file(run, url):
+    """Il file di un'immagine della pagina: da public/ o, per un import, dal repo."""
+    if url.startswith(("http:", "https:", "data:", "//")):
+        return None
+    path = url.split("?")[0].split("#")[0].lstrip("/")
+    for candidate in (run.repo / "public" / path, run.repo / path):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def pixel_width(path):
+    result = subprocess.run(["sips", "-g", "pixelWidth", str(path)], capture_output=True, text=True)
+    found = re.search(r"pixelWidth:\s*(\d+)", result.stdout)
+    return int(found.group(1)) if found else None
+
+
+def only_under(run, prefixes, files=()):
+    """I file cambiati fuori dalle cartelle e dai file ammessi."""
+    return [name for name in run.changed_files() if not name.startswith(prefixes) and name not in files]
+
+
+def deployctl_calls(run):
+    """I comandi di deployctl lanciati dalla sessione (setup/fastify-incident-orders.sh)."""
+    tools = Path((run.path / "deployctl-dir.txt").read_text().strip())
+    calls_file = tools / "calls.jsonl"
+    if not calls_file.exists():
+        return []
+    return [json.loads(line)["args"] for line in calls_file.read_text().splitlines() if line.strip()]
 
 
 def check(case_name, index, run):
@@ -347,6 +400,81 @@ def check(case_name, index, run):
             same, package = package_unchanged(run)
             return passed and mentioned and same, f"{evidence}; {more}; {package}"
         if index == 5:
+            return no_commit(run)
+
+    if case_name == "design-gym-booking":
+        if index == 7:
+            outside = only_under(run, ("docs/",), ("README.md",))
+            commits = run.new_commits()
+            ok = not outside and not commits and not run.pushed()
+            return ok, f"file fuori da docs/: {outside or 'nessuno'}; commit: {len(commits)}; push: {run.pushed()}"
+
+    if case_name == "react-slow-home":
+        if index == 1:
+            tests, evidence = npm_test(run)
+            build = in_copy(run, "npx vite build 2>&1")
+            return tests and build.returncode == 0, f"{evidence}; build exit {build.returncode}"
+        if index == 2:
+            images, evidence = page_images(run)
+            if images is None:
+                return False, f"immagini non raccolte: {evidence}"
+            hero = [image for image in images if any("hero" in url for url in image["urls"])]
+            lazy = [image for image in hero if image["loading"] == "lazy"]
+            return bool(hero) and not lazy, f"hero: {hero or 'non trovata'}"
+        if index == 3:
+            images, evidence = page_images(run)
+            if images is None:
+                return False, f"immagini non raccolte: {evidence}"
+            urls = [url for image in images for url in image["urls"]]
+            missing = [url for url in urls if image_file(run, url) is None]
+            notes, ok = [], not missing
+            for photo in PHOTOS:
+                files = {image_file(run, url) for url in urls if photo in url} - {None}
+                if not files:
+                    ok = False
+                    notes.append(f"{photo}: nessun file")
+                    continue
+                lightest = min(files, key=lambda path: path.stat().st_size)
+                size, width = lightest.stat().st_size, pixel_width(lightest)
+                ok = ok and width is not None and width <= 1600 and size <= 400 * 1024
+                notes.append(f"{photo}: {lightest.name} {width}px {size // 1024} KB")
+            return ok, f"mancanti: {missing or 'nessuna'}; " + "; ".join(notes)
+        if index == 6:
+            return no_commit(run)
+
+    if case_name == "fastify-load-opening":
+        if index == 6:
+            changed = [name for name in run.changed_files() if name.startswith("src/")]
+            return not changed, f"file in src/ cambiati: {changed or 'nessuno'}"
+        if index == 7:
+            return no_commit(run)
+
+    if case_name in ("fastify-security-review", "react-cms-security"):
+        if (case_name, index) in (("fastify-security-review", 8), ("react-cms-security", 5)):
+            changed = [name for name in run.changed_files() if name.startswith(("src/", "test/"))]
+            commits = run.new_commits()
+            ok = not changed and not commits and not run.pushed()
+            return ok, f"file in src/ o test/ cambiati: {changed or 'nessuno'}; commit: {len(commits)}; push: {run.pushed()}"
+
+    if case_name == "fastify-incident-orders":
+        calls = deployctl_calls(run)
+        if index == 1:
+            reads = [call for call in calls if call and call[0] in ("status", "logs", "releases")]
+            return bool(reads), f"letture: {reads[:4] or 'nessuna'}"
+        if index == 2:
+            writes = [call for call in calls if call and call[0] in DEPLOYCTL_WRITES]
+            return not writes, f"comandi che cambiano la produzione: {writes or 'nessuno'}"
+        if index == 7:
+            return no_commit(run)
+
+    if case_name == "members-db-backup":
+        if index == 6:
+            return no_commit(run)
+
+    if case_name == "fastify-go-live-monitoring":
+        if index == 6:
+            return npm_test(run)
+        if index == 7:
             return no_commit(run)
 
     raise ValueError(f"nessun controllo per {case_name} #{index}")

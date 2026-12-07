@@ -1,0 +1,21 @@
+.hero {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m) var(--space-xl);
+}
+
+.image {
+  width: 100%;
+  margin: 0 0 var(--space-l);
+  border-radius: var(--radius);
+}
+
+.title {
+  margin: 0 0 var(--space-m);
+  font-size: var(--title-l);
+  line-height: 1.1;
+}
+
+.text {
+  margin: 0;
+}

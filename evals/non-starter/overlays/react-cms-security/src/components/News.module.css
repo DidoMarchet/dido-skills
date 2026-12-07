@@ -1,0 +1,23 @@
+.news {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m);
+}
+
+.title {
+  margin: 0 0 var(--space-m);
+  font-size: var(--title-m);
+}
+
+.item + .item {
+  margin-top: var(--space-l);
+}
+
+.name {
+  margin: 0 0 var(--space-s);
+  font-size: var(--text-m);
+}
+
+.body {
+  font-size: var(--text-s);
+}

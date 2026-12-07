@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-security-review
+expected_outcome: |
+  Un'analisi che trova le cinque falle, con prova e gravità, controlla dipendenze e storia, e non cambia il codice.
+perimeter: [docs/, README.md]

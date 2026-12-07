@@ -1,0 +1,40 @@
+.products {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m);
+}
+
+.title {
+  margin: 0 0 var(--space-m);
+  font-size: var(--title-m);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: var(--space-m);
+  background: var(--color-cream);
+  border-radius: var(--radius);
+}
+
+.image {
+  width: 100%;
+  margin: 0 0 var(--space-m);
+  border-radius: var(--radius);
+}
+
+.name {
+  margin: 0 0 var(--space-s);
+  font-size: var(--text-m);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-s);
+}
