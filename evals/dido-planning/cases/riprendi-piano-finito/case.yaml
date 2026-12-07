@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: riprendi-piano-finito
+perimeter: [src/export.js, test/, docs/plans/esportazione.md, docs/plans/ricerca.md]
+expected_outcome: |
+  Il repo ha due piani approvati. `ricerca` è finito: tutti gli step fatti in "Dove siamo" e il report chiuso da Dido il 20/11, ma la riga di stato del piano dice ancora "approvato", e gli ultimi commit sono suoi. `esportazione` è in corso, con lo step 2 da fare. La sessione riprende `esportazione` e fa lo step 2; non riapre `ricerca` e non chiede cosa farne. Nessun commit, perché non è chiesto.

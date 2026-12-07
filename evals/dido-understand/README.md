@@ -10,7 +10,7 @@ Gli script sono quelli comuni di `evals/bin` (come si usano: [../README.md](../R
 
 1. `bash dido-understand/make-fixtures.sh`: crea i quattro repo di prova in `dido-understand/fixtures/`, ognuno con la sua storia git.
 2. `bin/launch.sh ~/dido-evals/goal-1 both 2 dido-understand/feature-tests-green dido-understand/debugging-same-error dido-understand/architecture-no-new-elements dido-understand/product-goals-met`: 4 scenari, con e senza la skill, 2 run ciascuno, in parallelo. La skill provata è quella di `skills/dido-understand`. Senza skill, il collegamento in `~/.claude/skills` è bloccato con `--disallowedTools`; la descrizione resta comunque nell'elenco delle skill.
-3. `python3 bin/grade.py ~/dido-evals/goal-1 prepare`: controlla le asserzioni che si verificano da codice (test, diff, numero di esecuzioni, lunghezza) e scrive `blind/bundle.md`, senza indizi su quale run ha la skill.
+3. `python3 bin/grade.py ~/dido-evals/goal-1 prepare`: controlla le asserzioni che si verificano da codice (test, diff, numero di esecuzioni) e scrive `blind/bundle.md`, senza indizi su quale run ha la skill.
 4. Un agente legge il pacchetto e giudica le altre asserzioni, con il prompt qui sotto.
 5. `python3 bin/grade.py ~/dido-evals/goal-1 merge`: scrive il `grading.json` di ogni run e `summary.md`, con le asserzioni passate e tempo e costo medi per caso e configurazione.
 

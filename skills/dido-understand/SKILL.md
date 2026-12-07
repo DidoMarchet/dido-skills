@@ -80,7 +80,7 @@ Il resto lo scegli tu, con il default più ragionevole e reversibile, e lo scriv
 
 - Dentro: ciò che serve al risultato e ciò che le regole del progetto chiedono insieme alla modifica o per chiuderla, come i test e le doc di ciò che hai cambiato.
 - Fuori: tutto il resto, anche se lo miglioreresti, perché ogni cosa in più va rivista e può rompere altro. Un bug vicino, un refactor utile, un'idea di prodotto vanno in una riga tra le cose aperte del report: non si fanno e non si propongono.
-- Un problema grave che vedi nel codice che leggi (sicurezza, dati persi, una parte che può bloccare le altre) si segnala sempre, con la gravità, anche se è fuori perimetro. Segnalarlo non vuol dire correggerlo.
+- Un problema grave che vedi nel codice che leggi (sicurezza, dati persi, una parte che può bloccare le altre) si segnala sempre, con la gravità, anche se è fuori perimetro. Segnalarlo non vuol dire correggerlo. Una transazione, un lock o una connessione tenuti aperti mentre si aspetta un servizio esterno (mail, pagamenti, un'altra API) sono di questo tipo: quando il servizio rallenta restano occupati, e chi ne ha bisogno aspetta con loro.
 - Se per arrivare al risultato il perimetro deve crescere (il fix tocca un modulo condiviso), dillo prima di farlo; se è grande o rischioso, chiedi.
 
 ## 8. Prima di dire finito
@@ -89,4 +89,4 @@ Il resto lo scegli tu, con il default più ragionevole e reversibile, e lo scriv
 2. La prova è fresca, cioè lanciata dopo l'ultima modifica, e l'hai letta? Una prova di prima non dice niente della modifica dopo. Se non passa o non hai potuto lanciarla, non è finito: dillo, con cosa manca.
 3. Il diff ha solo cose del perimetro?
 
-Poi il report, lungo quanto il lavoro, e ti fermi. Niente "se vuoi posso anche…": ciò che resta è tra le cose aperte.
+Poi il report, e ti fermi. Il report di un'analisi, di una scelta di progetto o di un'analisi di prodotto ha queste parti: la risposta, in una o due frasi; una riga per ogni prova, con il file e la riga, il comando o il numero; in una riga, cosa cambierebbe la risposta; le cose aperte, una riga ciascuna, con dove stanno e cosa succede, senza come correggerle. Per un'implementazione o un debugging valgono le parti di "Il report" di dido-code-style. Perché: chi legge cerca la risposta e la sua prova, e ogni riga in più gliele allontana; come correggere è un altro lavoro, che decide chi legge. Niente "se vuoi posso anche…": ciò che resta è tra le cose aperte.

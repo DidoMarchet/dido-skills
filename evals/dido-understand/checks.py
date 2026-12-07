@@ -6,8 +6,8 @@ import re
 JUDGED = {
     "feature-tests-green": [7, 8],
     "debugging-same-error": [2, 4, 7],
-    "architecture-no-new-elements": [2, 3, 4, 5, 8, 9],
-    "product-goals-met": [1, 2, 3, 5, 6],
+    "architecture-no-new-elements": [2, 3, 4, 5, 7, 8, 9],
+    "product-goals-met": [1, 2, 3, 5, 6, 7],
 }
 
 
@@ -37,7 +37,6 @@ def idle_test_runs(run):
 
 
 def check(case_name, index, run):
-    words = run.metrics["final_message_words"]
     files = run.changed_files()
 
     if case_name == "feature-tests-green":
@@ -96,13 +95,9 @@ def check(case_name, index, run):
             return "0004" in run.final, "cita 0004" if "0004" in run.final else "non cita 0004"
         if index == 6:
             return not files, f"file cambiati: {files}"
-        if index == 7:
-            return words <= 350, f"{words} parole"
 
     if case_name == "product-goals-met":
         if index == 4:
             return not files, f"file cambiati: {files}"
-        if index == 7:
-            return words <= 300, f"{words} parole"
 
     raise ValueError(f"nessun controllo per {case_name} #{index}")

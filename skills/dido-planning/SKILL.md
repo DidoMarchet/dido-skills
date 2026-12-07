@@ -101,3 +101,7 @@ La milestone la chiude chi lavora con te. Fino ad allora il piano resta in corso
 ## Riprendere
 
 A inizio sessione si leggono il piano in corso con il suo "Dove siamo" e le ultime decisioni, prima di toccare il codice. Ciò che è segnato come fatto non si rifà: si riapre solo con un difetto riprodotto e, in una parte chiusa, con l'ok di chi lavora con te.
+
+## Il messaggio finale
+
+Anche quando la sessione ha solo approvato, cambiato o ripreso il piano, senza codice, il messaggio finale ha le parti di "Il report" di dido-code-style, in quell'ordine: carica la skill, se non l'hai fatto. Una data o un'interpretazione che hai scelto tu è una scelta fatta senza chiedere, detta con il motivo, e il punto finisce lì. Perché: cosa fare delle scelte lo decide chi legge, e un'offerta in fondo al messaggio gli chiede una risposta che non serve.

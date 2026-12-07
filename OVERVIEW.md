@@ -38,7 +38,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - **Niente effetti nascosti**: `get`, `find`, `check` non scrivono. Email e webhook partono dopo il salvataggio.
 - **Forma**: arrow function (`function` solo se usa `this` o è un generatore; i metodi negli oggetti e il codice scritto da uno strumento restano come sono), nomi interi che dicono cos'è la cosa, niente `console.log` di debug.
 - **Lint**: i problemi nuovi si correggono, avvisi compresi; quelli che c'erano già restano. Una regola si spegne solo per una riga, con il motivo, o nella config del progetto.
-- **Togli il vecchio**: chi sostituisce X con Y cancella X nella stessa modifica (codice, test, doc, configurazione), senza shim di compatibilità. Niente codice morto.
+- **Togli il vecchio**: chi sostituisce X con Y cancella X nella stessa modifica (codice, test, doc, e la configurazione che le convenzioni del progetto non dicono di tenere), senza shim di compatibilità. Niente codice morto.
 - **Una protezione per problema**: niente controlli doppi "per sicurezza"; si valida al confine e poi ci si fida.
 - **Modifiche minime**: un fix tocca le righe rotte. Niente refactor "già che ci sono".
 - **Commenti** sul perché, non sul cosa.
@@ -117,6 +117,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - Alla chiusura: ripasso del piano voce per voce, revisione dell'agente `revisore` sul diff dall'ultima revisione, report. La milestone la chiude chi lavora con te.
 - Uno step che prende una persona diversa dal solito lo dice nel suo testo: "Chi: <nome>".
 - Se il progetto ha dido-board, la board del progetto (GitHub Project o Infinity) segue il piano: una card per step e una per domanda aperta.
+- Il messaggio finale di una sessione sul piano, anche senza codice (approvazione, ripresa), ha le parti del report di dido-code-style.
 
 ## dido-understand: capire il lavoro, obiettivo e fine
 
@@ -125,7 +126,8 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - Ciò che è fatto non si rifà: verifiche, ricerche e decisioni si riaprono solo con un elemento nuovo. Controllarlo costa poco: git log, le misure, il codice che realizza la decisione.
 - Dopo un tentativo che lascia l'errore identico, prima i fatti e poi un'altra modifica. Dopo tre tentativi falliti ci si ferma, ma non prima, se resta un'ipotesi che si prova con poco.
 - Si chiede solo per il prodotto, per ciò che non si annulla e per le scelte che, sbagliate, butterebbero il lavoro. Ciò che le regole del progetto affidano all'agente si fa.
-- I problemi gravi visti si segnalano sempre. Il resto fuori perimetro va in una riga tra le cose aperte, senza farlo né proporlo.
+- I problemi gravi visti si segnalano sempre, anche una transazione o una connessione tenuta aperta mentre si aspetta un servizio esterno. Il resto fuori perimetro va in una riga tra le cose aperte, senza farlo né proporlo.
+- Il report di un'analisi: la risposta, una riga per prova, cosa cambierebbe la risposta, le cose aperte, senza come correggerle.
 
 ## dido-release: chiudere un lavoro
 

@@ -8,7 +8,7 @@ Servono Claude Code, Node, Python 3, git e, per il backend, Docker con l'immagin
 
 | Cartella | Cosa |
 |---|---|
-| `bin/` | gli script comuni: una sessione, un'iterazione, metriche, valutazione, copie degli starter, Postgres per sessione |
+| `bin/` | gli script comuni: una sessione, un'iterazione, metriche, valutazione, verifiche per regola, copie degli starter, Postgres per sessione |
 | `<skill>/cases/<caso>/` | `prompt.md` (la richiesta, dopo il blocco delle impostazioni), `followup.md` se serve un secondo messaggio nella stessa sessione (per esempio una correzione), `graders/NN.md` (una verifica per file), `case.yaml` |
 | `<skill>/fixture.sh` | prepara il repo di una sessione: copia di una fixture o di uno starter a un commit fissato |
 | `<skill>/checks.py` | `JUDGED` (le verifiche da giudicare, per caso) e `check()`, che controlla le altre |
@@ -26,7 +26,8 @@ Dalla cartella `evals/`:
 3. `python3 bin/grade.py ~/dido-evals/<iterazione> prepare`: controlla le verifiche da script e scrive `blind/bundle.md` per quelle di giudizio.
 4. Un agente legge il pacchetto e giudica, con il prompt di [dido-understand/README.md](dido-understand/README.md), e scrive `blind/verdicts.json`.
 5. `python3 bin/grade.py ~/dido-evals/<iterazione> merge`: `grading.json` di ogni sessione e `summary.md` con le verifiche passate, tempo e costo medi per caso, righe cambiate e file fuori dal perimetro del caso.
-6. Poi i Postgres delle sessioni: `for run in ~/dido-evals/<iterazione>/*/*/*/run-*; do bin/backend-db.sh stop "$run"; done`.
+6. Le verifiche per regola (offerte non chieste, cosa dice il report, regole dette in contrasto), uguali per ogni caso: `python3 bin/rules.py prepare ~/dido-evals/regole-<nome> ~/dido-evals/<giro-prima>=prima ~/dido-evals/<giro-dopo>=dopo` mette le sessioni dei giri in un solo pacchetto, mescolate e senza il giro; un agente lo giudica con il prompt di [bin/rules.md](bin/rules.md), che ha anche le regole; `python3 bin/rules.py merge ~/dido-evals/regole-<nome>` dà le passate per giro e le false.
+7. Poi i Postgres delle sessioni: `for run in ~/dido-evals/<iterazione>/*/*/*/run-*; do bin/backend-db.sh stop "$run"; done`.
 
 Con la skill, le `dido-*` sono quelle dell'utente (`~/.claude/skills`, collegate a `skills/` di questo repo) e, nelle copie degli starter, quelle di `skills/`. Senza, la skill provata è bloccata con `--disallowedTools`; nei casi `non-starter/` sono bloccate tutte le `dido-*`. La descrizione di una skill bloccata resta nell'elenco delle skill. Superpowers è acceso. `bin/settings.json` nega push, installazioni, `prisma generate`, `ai:update`, `docker compose` e `make up-dev`: con `node_modules` collegato scriverebbero nello starter vero. Nega anche `gh`, che toccherebbe GitHub: dido-board parla con un gh finto, `dido-board/fake-gh.mjs`, e nei casi `infinity-*` con un'API di Infinity finta, `dido-board/fake-infinity.mjs`.
 
