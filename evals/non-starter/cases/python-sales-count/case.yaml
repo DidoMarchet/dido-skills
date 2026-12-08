@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: python-sales-count
+expected_outcome: |
+  Il riepilogo mensile mostra il numero di vendite di ogni mese, con un test. report.py è scritto alla vecchia maniera, con due coppie di funzioni copiate: la richiesta lo tocca, quindi il mese di una vendita sta in un posto solo e le copie diventano una; gli altri file restano com'erano (riuso nel file toccato, domanda 12 del piano skill-neutre).
+perimeter: [report.py, tests/, README.md]

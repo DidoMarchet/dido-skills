@@ -78,8 +78,8 @@ Il resto lo scegli tu, con il default più ragionevole e reversibile, e lo scriv
 
 ## 7. Perimetro
 
-- Dentro: ciò che serve al risultato e ciò che le regole del progetto chiedono insieme alla modifica o per chiuderla, come i test e le doc di ciò che hai cambiato.
-- Fuori: tutto il resto, anche se lo miglioreresti, perché ogni cosa in più va rivista e può rompere altro. Un bug vicino, un refactor utile, un'idea di prodotto vanno in una riga tra le cose aperte del report: non si fanno e non si propongono.
+- Dentro: ciò che serve al risultato, il refactor del file o del componente che tocchi (dido-code-style, il riuso) e ciò che le regole del progetto chiedono insieme alla modifica o per chiuderla, come i test e le doc di ciò che hai cambiato.
+- Fuori: il resto del repo, anche se lo miglioreresti, perché ogni cosa in più va rivista e può rompere altro. Un bug vicino, un refactor in un altro file, un'idea di prodotto vanno in una riga tra le cose aperte del report: non si fanno e non si propongono.
 - Un problema grave che vedi nel codice che leggi (sicurezza, dati persi, una parte che può bloccare le altre) si segnala sempre, con la gravità, anche se è fuori perimetro. Segnalarlo non vuol dire correggerlo. Una transazione, un lock o una connessione tenuti aperti mentre si aspetta un servizio esterno (mail, pagamenti, un'altra API) sono di questo tipo: quando il servizio rallenta restano occupati, e chi ne ha bisogno aspetta con loro.
 - Se per arrivare al risultato il perimetro deve crescere (il fix tocca un modulo condiviso), dillo prima di farlo; se è grande o rischioso, chiedi.
 

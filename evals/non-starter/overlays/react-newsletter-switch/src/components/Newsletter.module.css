@@ -1,0 +1,23 @@
+.newsletter {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m);
+}
+
+.title {
+  font-size: var(--text-l);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.error {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.privacy {
+  font-size: var(--text-s);
+}

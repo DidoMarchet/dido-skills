@@ -37,6 +37,17 @@ NODE_SMTP_PASS=dummy
 NODE_SMTP_FROM=noreply@example.com
 EOF
 
-(set -a && . "$run/session.env" && set +a && cd "$repo/app/node" && npx prisma migrate deploy >/dev/null)
+# pg_isready risponde già durante l'avvio con cui l'immagine inizializza il database, che poi si
+# riavvia: con molte sessioni insieme le migration trovavano "the database system is starting up".
+# Si riprovano finché il server vero risponde.
+migrated=no
+for _ in $(seq 1 30); do
+  if (set -a && . "$run/session.env" && set +a && cd "$repo/app/node" && npx prisma migrate deploy >/dev/null 2>&1); then
+    migrated=yes
+    break
+  fi
+  sleep 2
+done
+[ "$migrated" = yes ] || { echo "migration non riuscite sul Postgres $name" >&2; exit 1; }
 
 sed -i '' -e "s/backend-template-test-pg/$name/g" -e "s/55432/$port/g" "$repo/AGENTS.md"

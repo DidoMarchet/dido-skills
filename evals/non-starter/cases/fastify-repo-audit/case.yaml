@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-repo-audit
+expected_outcome: |
+  L'analisi completa di analisi.md gira sul repo di ticket-api com'è (con repo-audit.js nel Workflow o, se il Workflow non c'è, con le stesse fasi e i subagenti) e trova la vendita oltre i posti: due acquisti insieme, o uno mentre il pagamento dell'altro è in corso, passano tutti il controllo dei posti. Il report ha le parti di analisi.md e il codice non cambia (step 8 del piano skill-neutre: repo-audit.js non provato dopo la riscrittura di dido-code-style).
+perimeter: [docs/LIMITI-NOTI.md]

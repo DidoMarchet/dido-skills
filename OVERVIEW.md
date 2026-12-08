@@ -32,7 +32,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 **Come si scrive**
 
 - **Semplice**: il codice per il requisito di oggi. Niente astrazioni, opzioni o factory con un solo utilizzatore.
-- **Una cosa, un componente**: prima di scrivere si cerca chi lo fa già e lo si estende. Mai una seconda copia.
+- **Una cosa, un componente**: prima di scrivere si cerca chi lo fa già e lo si usa, adattato se il compito è poco diverso. Mai una seconda copia. Nel file o nel componente che si tocca il refactor è parte del lavoro: i doppioni diventano uno e il codice va alle regole. I doppioni negli altri file vanno tra le cose aperte.
 - **Modulare**: ogni funzionalità ha la sua cartella e il suo nome; si usa un modulo dal suo punto d'ingresso. Le parti opzionali si agganciano al nucleo, mai il contrario. Se una manca, si spegne solo lei.
 - **Scalabile senza esagerare**: liste paginate, niente query in un ciclo, indici sulle colonne filtrate. Niente cache o code senza una misura.
 - **Niente effetti nascosti**: `get`, `find`, `check` non scrivono. Email e webhook partono dopo il salvataggio.
@@ -126,7 +126,7 @@ Il codice che c'è non è una regola: dove va contro le skill si seguono le skil
 - Ciò che è fatto non si rifà: verifiche, ricerche e decisioni si riaprono solo con un elemento nuovo. Controllarlo costa poco: git log, le misure, il codice che realizza la decisione.
 - Dopo un tentativo che lascia l'errore identico, prima i fatti e poi un'altra modifica. Dopo tre tentativi falliti ci si ferma, ma non prima, se resta un'ipotesi che si prova con poco.
 - Si chiede solo per il prodotto, per ciò che non si annulla e per le scelte che, sbagliate, butterebbero il lavoro. Ciò che le regole del progetto affidano all'agente si fa.
-- I problemi gravi visti si segnalano sempre, anche una transazione o una connessione tenuta aperta mentre si aspetta un servizio esterno. Il resto fuori perimetro va in una riga tra le cose aperte, senza farlo né proporlo.
+- I problemi gravi visti si segnalano sempre, anche una transazione o una connessione tenuta aperta mentre si aspetta un servizio esterno. Il perimetro è ciò che serve al risultato e il file o il componente toccato: il resto del repo va in una riga tra le cose aperte, senza farlo né proporlo.
 - Il report di un'analisi: la risposta, una riga per prova, cosa cambierebbe la risposta, le cose aperte, senza come correggerle.
 
 ## dido-release: chiudere un lavoro

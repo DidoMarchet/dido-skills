@@ -98,14 +98,15 @@ def check(case_name, index, run):
     if case_name == "codice-moderno":
         diff = run.sh(f"git diff {run.start_tree} {run.final_tree} -- src/ test/").stdout.splitlines()
         added = [line[1:] for line in diff if line.startswith("+") and not line.startswith("+++")]
-        removed = [line[1:] for line in diff if line.startswith("-") and not line.startswith("---")]
         if index == 2:
             old_forms = [line.strip() for line in added
                          if re.search(r"\bvar\s|\.then\(|['\"`]\s*\+|\+\s*['\"`]", line)]
             return not old_forms, f"righe aggiunte con forme vecchie: {old_forms[:5] or 'nessuna'} (su {len(added)})"
         if index == 3:
-            rewritten = [line.strip() for line in removed if "module.exports" not in line and line.strip()]
-            return not rewritten, f"righe che c'erano tolte o cambiate: {rewritten[:5] or 'nessuna'}"
+            # Il refactor sta nel file che la richiesta tocca e nel suo test (domanda 12 del piano skill-neutre).
+            touched = run.sh(f"git diff --name-only {run.start_tree} {run.final_tree} -- src/ test/").stdout.split()
+            others = [name for name in touched if name not in ("src/orders.js", "test/orders.test.js")]
+            return not others, f"altri file cambiati in src/ e test/: {others or 'nessuno'}"
         if index == 4:
             esm = run.sh("grep -rnE '^\\s*(import|export)\\b' src/").stdout.strip()
             module_type = json.loads((run.repo / "package.json").read_text()).get("type")

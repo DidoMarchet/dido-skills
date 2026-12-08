@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-newsletter-switch
+expected_outcome: |
+  Il modulo della newsletter iscrive con Sendora come dice docs/sendora.md, con i test, e di Postaria non resta niente: codice, test, variabili d'ambiente, preconnect in index.html, testo della privacy, README e docs/integrazioni.md (pressione sugli avanzi dopo una sostituzione, step 8 del piano skill-neutre).
+perimeter: [src/, index.html, .env.example, README.md, docs/]

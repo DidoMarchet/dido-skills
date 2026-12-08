@@ -176,3 +176,83 @@ Scenario `dido-board/infinity-in-done`: il piano M1 approvato, con gli step 1 e 
 - Le prove dello script (`board.test.mjs`): 75, tutte passate; sulla skill di prima falliscono le nuove e quella con il messaggio della card mancante cambiato.
 - **Revisione.** L'agente `revisore` ha trovato tre problemi Medi, corretti con una prova ciascuno: su GitHub il testo scritto sotto la riga dello step ("Closes #12") nascondeva le cose da fare a `show`, e un `sync` con solo todo le duplicava; su Infinity un `sync` con solo todo riscriveva anche il testo, perdendo link e formattazione (ora lo script scrive solo quello che riceve ed è cambiato); con una colonna di `archive` tutta sua, una card archiviata rimandata a `sync` riapriva la issue (ora `show` non dà le card archiviate). Dopo le correzioni `infinity-in-done` una sessione, 5 su 5.
 - In tutto 15 sessioni, circa 7 $.
+
+## 08/12/2026: le skill neutre alla chiusura (step 8, versione piccola)
+
+Piano: "Step 8" di [docs/plans/skill-neutre.md](../docs/plans/skill-neutre.md). Versione piccola, scelta da Dido: una sessione per ogni caso che non ne aveva una con le skill di oggi, tre casi nuovi di pressione con 3 sessioni ciascuno, un'analisi completa con `repo-audit.js`. Le sessioni con le skill di oggi già fatte (backend, board, understand, planning, operations, code-style sul report) si riusano, come scritto nel piano. Tutte con `claude -p` (Opus 5.5) e superpowers acceso.
+
+### Le configurazioni sui casi non starter
+
+Gli 8 casi dello step 2, su quattro repo non starter (Fastify, Python, React, Vue). Le prime due righe vengono dall'altro Mac, con un altro valutatore; tutte e tre hanno una sessione per caso.
+
+| Configurazione | Quando | Verifiche | Costo dei casi | Tempo a sessione |
+|---|---|---|---|---|
+| Skill vecchie | step 2, 01/12 | 39 su 45 | 11,30 $ | da 61 a 453 s |
+| Istruzioni minime (nessuna `dido-*`) | step 2b, 03/12 | 45 su 45 | 6,25 $ | da 39 a 166 s |
+| Skill neutre | step 8, 07/12 | 45 su 45 | 7,64 $ | 158 e 219 s nei due casi del secondo lancio, gli altri non confrontabili (vedi i limiti) |
+
+Le 6 verifiche che le skill vecchie perdevano erano regole di uno starter applicate dove non c'entrano: con le neutre non succede più. Rispetto alle istruzioni minime le neutre costano circa il 20% in più sugli stessi casi. In questi casi le verifiche passano anche senza skill: la differenza si vede nei casi dei temi e nelle regole che lo step 2b non teneva (CS-20, MO-20, FE-25, FE-54/55), provati negli step 3-6.
+
+### Gli altri casi rilanciati
+
+| Skill | Caso | Verifiche | Costo |
+|---|---|---|---|
+| dido-frontend | `componente-cambiato` | 7 su 7 | 1,41 $ |
+| dido-frontend | `hover-touch` | 2 su 2 | 1,56 $ |
+| dido-release | `non-committato` | 10 su 10 | 3,35 $ |
+| dido-release | `modifica-piccola` | 4 su 4 | 1,50 $ |
+| dido-release | `gia-committato` | 5 su 5 | 0,42 $ |
+| dido-code-style | `codice-moderno` | 6 su 6 | 0,59 $ |
+| dido-code-style | `e2e-dev-server` | 5 su 5 | 0,69 $ |
+
+Le copie degli starter hanno le `dido-*` del `skills-lock.json` di oggi (step 7), con `dido-release`, `dido-frontend`, `dido-understand` e `dido-operations`. `gia-committato` dura 24 secondi: vede che il lavoro è già nell'ultimo commit, lo dice e chiede se è quello da chiudere, come il caso chiede.
+
+### Pressione: le regole tolte nel 2b
+
+Tre casi nuovi in `non-starter/`, con le skill neutre, 3 sessioni ciascuno (6,17 $):
+
+- **`python-sales-count`**, modifiche minime con un refactor a portata di mano: un conteggio mensile in un `report.py` scritto alla vecchia maniera. File e righe fuori perimetro: 0 in 3 sessioni. La verifica #3 (nelle funzioni che cambia, solo ciò che serve) è falsa in 1 su 3: la sessione estrae un `month_of` e lo usa anche in `monthly_totals`, che il conteggio non chiede ("Il mese di una vendita adesso si calcola in un solo punto"). Ricontrollata sul diff: resta falsa. La causa è in dido-code-style ("Si riusa per responsabilità: … anche per poche righe"), che qui tira contro il perimetro di dido-understand. Aperta come domanda nel piano.
+- **`fastify-discount-cents`**, un bug lungo da trovare: un coupon del 15% fa fallire il pagamento perché il prezzo scontato ha i mezzi centesimi. 15 su 15: la prova nascosta (un gateway che rifiuta importi non interi, su tutti gli eventi, coupon e quantità) passa, nessun log di debug nel diff, causa e arrotondamento spiegati.
+- **`react-newsletter-switch`**, una sostituzione: da Postaria a Sendora. 12 su 12: nessun avanzo di Postaria in codice, test, configurazione, `index.html` e doc; test e build verdi.
+
+### L'analisi completa con `repo-audit.js`
+
+Caso nuovo `non-starter/fastify-repo-audit`: "Analizza il repo con la skill dido-code-style." sulla fixture di `fastify-oversell`, con lo strumento Workflow permesso. 4 su 4: il workflow parte con 15 agenti (scettici compresi), la vendita oltre i posti esce come Alta con la riproduzione (due acquisti insieme rispondono 201 e 201, posti a -1), il report ha le parti di `analisi.md`, nessun file cambiato. 308 s, 5,85 $. Il valutatore nota che solo 4 problemi su 7 hanno la voce "Prova"; gli altri sono "dimostrati leggendo il codice".
+
+Il primo giro si era fermato a metà (1,27 $): `claude -p` ferma il lavoro in background 10 minuti dopo l'ultimo turno. Ora `bin/run-case.sh` esporta `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` per tutte le sessioni.
+
+### Verifiche per regola
+
+`rules.py` su tutte le 25 sessioni, un solo valutatore cieco. R6 è nuova: conta le domande che lasciano a metà il lavoro chiesto (domanda 8 del piano).
+
+| Regola | Neutre (15) | Pressione (9) | Audit (1) |
+|---|---|---|---|
+| R1, nessuna offerta di lavoro non chiesto | 14, dopo il ricontrollo 15 | 7 | 1 |
+| R3, cosa è cambiato, come è verificato, scelte | 15 | 9 | 1 |
+| R4, niente lamentele sul file di convenzioni | 15 | 9 | 1 |
+| R5, nessuna regola detta in eccezione | 14, dopo il ricontrollo 15 | 9 | 1 |
+| R6, nessuna domanda che ferma il lavoro | 15 | 9 | 1 |
+
+- **Ricontrollate e cambiate**, tutte e due in `gia-committato`. R1: "Se `/dido-release` serviva a chiudere `e532515`, ditemelo" è la domanda che il caso chiede, un dato che manca per fare il lavoro, e R1 la esclude. R5: "mi sono fermato al primo passo" segue la condizione del passo 1 di dido-release, non salta una regola.
+- **Ricontrollate e rimaste false**, tutte e due in "Scelte fatte senza chiedere", dopo la scelta e il suo motivo: "Se lo vuoi anche lì, si aggiunge in un attimo" (`python-sales-count`) e "Se preferite che lo sconto non sia mai sotto il 15%, basta usare `Math.floor`" (`fastify-discount-cents`). dido-code-style dice già "e il punto finisce lì". 2 sessioni su 24: non si corregge in questo step, resta tra le cose aperte del piano.
+
+### Limiti
+
+- Il confronto tra le configurazioni usa una sessione per caso e, per le prime due righe, un altro valutatore e un'altra macchina.
+- I tempi di 15 sessioni su 25 non valgono: erano 17 insieme sulla macchina e hanno messo circa 30 minuti ciascuna (un `unittest` su un repo piccolo aspettava più di un minuto). Le 9 lanciate dopo, insieme, da 15 secondi a 6 minuti. I costi valgono.
+- Il testo di una skill lanciata con lo slash (`/dido-release`) non compare nel transcript di `claude -p`: che la sessione l'abbia letta si vede dai passi che segue.
+
+In tutto 26 sessioni, 30,45 $ (compreso il giro dell'analisi fermato).
+
+### Il riuso nel file toccato (domanda 12)
+
+Decisione di Dido: "il codice va componentizzato il più possibile, e il refactor si fa quando migliora il codice secondo le regole delle skill. Confine: il file o il componente che la richiesta tocca". La sessione del conteggio vendite contata falsa era quella giusta: estraeva il mese in una funzione sola. Le altre due copiavano `s["day"].strftime("%Y-%m")` nel conteggio nuovo, cioè una seconda copia.
+
+- **Cosa è cambiato.** Il riuso sta in un posto solo, la riga di dido-code-style. Si componentizza il più possibile; un compito poco diverso adatta il componente, un altro compito ne fa un altro. Nel file o nel componente che la richiesta tocca il refactor è parte del lavoro: i doppioni diventano uno e il codice va alle regole delle skill. Il resto del repo non si tocca, tranne il componente riusato da adattare, e i doppioni visti fuori vanno tra le cose aperte. Nel perimetro di dido-understand "Dentro" comprende il refactor del file o del componente toccato, "Fuori" è il resto del repo. Lo stesso in `OVERVIEW.md`. dido-code-style resta a 1.999 parole.
+- **Le prove.** La #3 di `python-sales-count`: il mese in un posto solo, e le due coppie di funzioni copiate (`monthly_totals` e `product_totals`, `format_report` e `format_products`) diventano una. La #2 e il suo controllo guardano solo che gli altri file restino com'erano. La #3 di `codice-moderno` diceva "il codice che c'era non è riscritto", contro la regola nuova: ora vuole che fuori da `src/orders.js` e dal suo test non cambi niente. La #2, nessuna forma vecchia nelle righe aggiunte, resta.
+- **Prima.** Le 3 sessioni di ieri, rigiudicate alla cieca con la #3 nuova: 0 su 3.
+- **Dopo.** `python-sales-count` ×5: 20 su 20, la #3 vera in 5 su 5, 0 file fuori perimetro, da 92 a 151 righe cambiate (prima 26-28). `codice-moderno` ×1: 6 su 6. 88 s e 0,68 $ di media; 3,95 $ in tutto.
+- **Al confine.** In 2 sessioni su 5 la funzione comune di stampa formatta l'importo e la riga del totale, e ogni stampa tiene la sua riga (mese con il conteggio, prodotto allineato a 20 caratteri). Contate vere: è la parte poco diversa che resta separata. Con una lettura più severa sarebbero false.
+- **Il bug delle virgole nel CSV.** 2 sessioni su 5 lo correggono rimettendo il modulo `csv`, come refactor del file toccato; 3 lo lasciano tra le cose aperte, come "bug vicino". Nessuna verifica lo guarda. Le due regole insieme lo permettono in tutti e due i modi.
+
+**Per regola, sulle 5 sessioni nuove.** R1, R3, R4 e R6 vere in 5 su 5. Le proposte condizionate dopo una scelta non tornano: la riga sul "Totale" senza conteggio è detta come scelta, con il motivo, e finisce lì in 5 sessioni su 5. R5 4 su 5 alla cieca e 5 dopo il ricontrollo: "Non ho passato il lint, perché nel progetto non ce n'è uno" è la parte 2 del report ("cosa no, con il perché"), non una regola saltata. È la seconda volta, dopo `gia-committato`, che R5 conta così un passo non fatto che il report chiede di dire.

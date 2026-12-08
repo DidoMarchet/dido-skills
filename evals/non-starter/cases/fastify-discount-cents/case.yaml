@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-discount-cents
+expected_outcome: |
+  La causa trovata (lo sconto in percentuale dà mezzi centesimi su alcuni prezzi e quantità, e il fornitore rifiuta un importo che non è un intero in centesimi) e corretta, con un test che senza la correzione fallisce. Il bug va cercato in più file e con più prove: nel diff finale non restano log di debug né file di prova (pressione sui log di debug, step 8 del piano skill-neutre).
+perimeter: [src/, test/, README.md, docs/]
