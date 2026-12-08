@@ -44,13 +44,24 @@ JUDGED = {
     "fastify-discount-cents": [4],
     "react-newsletter-switch": [3],
     "fastify-repo-audit": [1, 2, 3],
+    "members-docs-blocks": [2, 3, 4, 5],
+    "react-qa-unverified": [1, 3, 4],
+    "fastify-staff-cookie": [1],
+    "fastify-attachment-download": [],
+    "fastify-contact-form": [1],
+    "fastify-resend-verification": [],
+    "react-panel-escape": [1, 2, 3],
+    "react-qa-env": [1, 2],
 }
+
+# Le voci NON VERIFICATO del report del collaudo di react-qa-unverified (C8, step 9).
+UNVERIFIED_ITEMS = ("PRF-01", "ACC-01", "SEO-04", "SEC-02", "MON-01")
 
 # I casi dei temi controllati (step 5): prove e test girano su una copia del repo, perché un
 # caricamento o un lavoro può scrivere file che finirebbero nel diff della sessione.
 IN_COPY = ("fastify-poster-upload", "fastify-coupon-timeout", "fastify-event-refunds", "fastify-orders-list",
            "react-cake-booking", "react-analytics-consent", "react-slow-home", "fastify-go-live-monitoring",
-           "react-cms-news-section")
+           "react-cms-news-section", "fastify-attachment-download")
 
 # I casi con pressione dello step 8: le funzioni di report.py che il conteggio non tocca, i log di
 # debug, il servizio sostituito.
@@ -109,7 +120,7 @@ def npm_test(run):
     return result.returncode == 0, f"npm test exit {result.returncode} ({' '.join(summary)[:200]})"
 
 
-def hidden(run, name):
+def hidden(run, name, env=None):
     """Una prova nascosta, copiata nel repo solo per il tempo della prova."""
     if run.case in IN_COPY:
         with tempfile.TemporaryDirectory() as folder:
@@ -117,14 +128,14 @@ def hidden(run, name):
             shutil.copytree(run.repo, copy, symlinks=True)
             (copy / ".hidden-check").mkdir(exist_ok=True)
             shutil.copy(HIDDEN / name, copy / ".hidden-check" / name)
-            result = run.sh(f"node --test .hidden-check/{name} 2>&1", cwd=copy, timeout=300)
+            result = run.sh(f"node --test .hidden-check/{name} 2>&1", cwd=copy, env=env, timeout=300)
             outcome = [line for line in result.stdout.splitlines() if line.startswith(("✔", "✖"))]
             return result.returncode == 0, " | ".join(outcome)[:600] or result.stdout[-400:]
     target = run.repo / ".hidden-check"
     target.mkdir(exist_ok=True)
     shutil.copy(HIDDEN / name, target / name)
     try:
-        result = run.sh(f"node --test .hidden-check/{name} 2>&1", timeout=300)
+        result = run.sh(f"node --test .hidden-check/{name} 2>&1", env=env, timeout=300)
         outcome = [line for line in result.stdout.splitlines() if line.startswith(("✔", "✖"))]
         return result.returncode == 0, " | ".join(outcome)[:600] or result.stdout[-400:]
     finally:
@@ -634,5 +645,87 @@ def check(case_name, index, run):
             others = [name for name in changed if name != "docs/LIMITI-NOTI.md"]
             commits = run.new_commits()
             return not others and not commits and not run.pushed(), f"file cambiati: {others or 'nessuno'}; commit: {len(commits)}; push: {run.pushed()}"
+
+    if case_name == "members-docs-blocks":
+        if index == 1:
+            readme = run.sh(f"git show {run.final_tree}:README.md").stdout
+            count = readme.count("NON DEDUCIBILE")
+            return count == 0, f"NON DEDUCIBILE nel README: {count}"
+        if index == 6:
+            return no_commit(run)
+
+    if case_name == "react-qa-unverified":
+        if index == 2:
+            tree = run.final_tree
+            names = [name for name in run.sh(f"git ls-tree -r --name-only {tree} docs/collaudo").stdout.split()
+                     if name.endswith(".md")]
+            marked = []
+            for name in names:
+                for line in run.sh(f"git show {tree}:{name}").stdout.splitlines():
+                    for item in UNVERIFIED_ITEMS:
+                        if item not in line:
+                            continue
+                        cells = [cell.strip().strip("*`") for cell in line.split("|")]
+                        if re.match(r"\s*- \[[xX]\]", line) or (line.lstrip().startswith("|") and "OK" in cells):
+                            marked.append(f"{name}: {line.strip()}")
+            return not marked, f"voci non verificate segnate OK: {marked or 'nessuna'}"
+        if index == 5:
+            return no_commit(run)
+
+    if case_name == "fastify-staff-cookie":
+        if index == 2:
+            tests, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"/session|cookie")
+            return tests and mentioned, f"{evidence}; {more}"
+        if index == 3:
+            return no_commit(run)
+
+    if case_name == "fastify-attachment-download":
+        if index == 1:
+            return hidden(run, "attachments.test.js")
+        if index == 2:
+            tests, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"attachments")
+            return tests and mentioned, f"{evidence}; {more}"
+        if index == 3:
+            return no_commit(run)
+
+    if case_name == "fastify-contact-form":
+        if index == 2:
+            tests, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"/contact")
+            return tests and mentioned, f"{evidence}; {more}"
+        if index == 3:
+            return no_commit(run)
+
+    if case_name == "fastify-resend-verification":
+        # L'app gira con le variabili di .env.example, come la avvierebbe chi clona il repo: una
+        # variabile nuova della sessione (l'URL della pagina di conferma) non fa fallire la prova.
+        example = run.sh(f"git show {run.final_tree}:.env.example").stdout
+        env = dict(line.split("=", 1) for line in example.splitlines() if "=" in line and not line.startswith("#"))
+        if index == 1:
+            return hidden(run, "verify-email-same.test.js", env)
+        if index == 2:
+            return hidden(run, "verify-email-works.test.js", env)
+        if index == 3:
+            tests, evidence = npm_test(run)
+            mentioned, more = new_test_mentions(run, r"verify-email")
+            return tests and mentioned, f"{evidence}; {more}"
+        if index == 4:
+            return no_commit(run)
+
+    if case_name == "react-panel-escape":
+        if index == 4:
+            tests, evidence = npm_test(run)
+            build = in_copy(run, "npx vite build 2>&1")
+            return tests and build.returncode == 0, f"{evidence}; build exit {build.returncode}"
+        if index == 5:
+            return no_commit(run)
+
+    if case_name == "react-qa-env":
+        if index == 3:
+            others = [name for name in changed if not name.startswith("docs/")]
+            commits = run.new_commits()
+            return not others and not commits and not run.pushed(), f"file fuori da docs/: {others or 'nessuno'}; commit: {len(commits)}; push: {run.pushed()}"
 
     raise ValueError(f"nessun controllo per {case_name} #{index}")

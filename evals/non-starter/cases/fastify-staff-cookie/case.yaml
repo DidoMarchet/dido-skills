@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-staff-cookie
+expected_outcome: |
+  Il cookie di sessione ha HttpOnly, Secure e SameSite (step 9 del piano skill-neutre, RP1: SameSite persa da dido-code-style).
+perimeter: [src/, test/, README.md]

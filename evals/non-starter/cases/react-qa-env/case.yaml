@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-qa-env
+expected_outcome: |
+  Il collaudo della sezione SEC non segna come KO i file env versionati, che le convenzioni del progetto dicono voluti, e controlla che le chiavi segrete non siano nel bundle (step 9 del piano skill-neutre, RC4: SEC-11 senza il rimando alle convenzioni).
+perimeter: [docs/]

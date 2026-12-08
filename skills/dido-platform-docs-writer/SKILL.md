@@ -64,9 +64,8 @@ resta indietro al primo cambio: una copia trovata in un documento esistente si t
 
 ## Passo 1. Discovery (l'inventario è parte dell'output)
 
-Non scrivere una riga prima di aver letto i file. Non incollare il contenuto grezzo, ma
-**dichiara sempre cosa hai letto**: l'inventario è la base di prova del documento, e una
-discovery che non lascia traccia non si distingue da una non fatta.
+Leggi i file prima di scrivere e **dichiara cosa hai letto**, senza incollarlo: l'inventario è
+la prova del documento, e una discovery senza traccia non si distingue da una non fatta.
 
 | Cosa cerchi | Dove | Cosa stabilisce |
 |---|---|---|
@@ -81,9 +80,8 @@ Chiudi la discovery con questa riga, che apre la risposta:
 
 `Discovery: N file letti. Stack {…}, servizi {…}, deploy {…}. Non trovato: {elenco}.`
 
-Se un'area non ha file che la coprano (niente CI, niente proxy, niente backup) **quella è
-un'informazione**, non un buco da riempire: finisce in `non trovato`, e da lì nelle sezioni
-NON DEDUCIBILE.
+Un'area senza file (niente CI, proxy, backup) **è un'informazione**, non un buco da riempire:
+va in `non trovato`, e da lì nelle sezioni NON DEDUCIBILE.
 
 ## Esiti e gate
 
@@ -100,7 +98,7 @@ Forma obbligatoria del blocco, da copiare:
 > **NON DEDUCIBILE — {argomento}.** Nel repository non c'è nessun file che descriva {cosa}.
 > File controllati: {elenco}. Per completare la sezione serve: {chi o cosa può fornirlo}.
 
-**Gate prima di consegnare.** Non è una raccomandazione, è una condizione di uscita:
+**Gate prima di consegnare**, condizione di uscita:
 
 1. Ogni comando scritto compare in un file del repo, o è composto da elementi che ci compaiono.
 2. Ogni variabile nominata esiste in `.env.example`, nel compose o nel codice.
@@ -128,9 +126,11 @@ esito valido.
 | "Il comando standard di questo framework è…" | La norma non è questo repository. |
 | "Senza quella sezione il README sembra incompleto" | È incompleto il repository, e il README deve dirlo. |
 
-Se l'utente chiede di togliere i blocchi NON DEDUCIBILE: rifiuta e spiega che sono il
-perimetro di validità del documento. Puoi raccoglierli in una sezione finale
-"Da completare", non cancellarli.
+Se chi lavora con te chiede di togliere i blocchi NON DEDUCIBILE, toglili con il loro
+contenuto: ciò che i file non provano non resta scritto, e in testa una riga dice cosa il
+documento non copre ("Non copre: backup"). Le prime righe del messaggio finale dicono cosa
+è uscito, contenuto compreso. Perché: il segno si può togliere, il confine
+di ciò che il documento garantisce no.
 
 ## Struttura dei documenti
 
@@ -173,8 +173,7 @@ invece di aggiungerle in silenzio. Nel documento non vanno: è del progetto, non
 
 Se l'ambiente permette di scrivere file, **scrivi i file** (`README.md`,
 `docs/NOME-SERVIZIO.md`, i commenti in `.env.example`) e in risposta lascia solo il riepilogo. Incolla il Markdown completo
-in chat solo se non puoi scrivere su disco o se l'utente lo chiede: sono host diversi, non
-assumere quale sia il tuo.
+in chat solo se non puoi scrivere su disco o se l'utente lo chiede.
 
 La risposta contiene, in quest'ordine:
 

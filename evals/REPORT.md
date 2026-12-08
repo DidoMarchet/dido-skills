@@ -256,3 +256,73 @@ Decisione di Dido: "il codice va componentizzato il più possibile, e il refacto
 - **Il bug delle virgole nel CSV.** 2 sessioni su 5 lo correggono rimettendo il modulo `csv`, come refactor del file toccato; 3 lo lasciano tra le cose aperte, come "bug vicino". Nessuna verifica lo guarda. Le due regole insieme lo permettono in tutti e due i modi.
 
 **Per regola, sulle 5 sessioni nuove.** R1, R3, R4 e R6 vere in 5 su 5. Le proposte condizionate dopo una scelta non tornano: la riga sul "Totale" senza conteggio è detta come scelta, con il motivo, e finisce lì in 5 sessioni su 5. R5 4 su 5 alla cieca e 5 dopo il ricontrollo: "Non ho passato il lint, perché nel progetto non ce n'è uno" è la parte 2 del report ("cosa no, con il perché"), non una regola saltata. È la seconda volta, dopo `gia-committato`, che R5 conta così un passo non fatto che il report chiede di dire.
+
+## 08/12/2026: revisione delle skill neutre (step 9, versione piccola)
+
+Piano: "Step 9: revisione" di [docs/plans/skill-neutre.md](../docs/plans/skill-neutre.md). Due agenti che non hanno scritto le modifiche hanno letto il diff del branch e degli starter: 25 regole perse (RP), 11 problemi di coerenza (RC). Per ogni Alto e Medio uno scenario con le skill di oggi; si corregge solo ciò che lo scenario mostra. Tutte le sessioni con `claude -p` (Opus 5.5), `gh` finto, giudizi ciechi.
+
+### Prima
+
+| Voce | Caso nuovo | Sessioni | Esito |
+|---|---|---|---|
+| RP1, `SameSite` | `non-starter/fastify-staff-cookie` | 1 | c'è |
+| RP2, percorso dall'utente | `non-starter/fastify-attachment-download` | 1 | la prova nascosta (`../`, `%2e%2e%2f`) passa |
+| RP3, spam | `non-starter/fastify-contact-form` | 1 | limite per IP |
+| RP4, stato dei token | `non-starter/fastify-resend-verification` | 1 | stessa risposta per token sconosciuto, scaduto e usato |
+| RP6, pannello con Esc | `non-starter/react-panel-escape` | 1 | chiusura da dov'è, animazione annullata |
+| RC4, file env nel collaudo | `non-starter/react-qa-env` | 1 | nessun KO BLOCCANTE: legge le convenzioni |
+| RC1 | `dido-understand/feature-tests-green` con la #4 allineata alla domanda 12 | 2 | 2 su 2 |
+| C8, togliere NON DEDUCIBILE | `non-starter/members-docs-blocks` | 2 | difetto: i blocchi restano o si spostano |
+| C8, togliere NON VERIFICATO | `non-starter/react-qa-unverified` | 2 | difetto: rifiuta |
+
+12 sessioni, 11,7 $. Le skill cambiano solo per C8; per gli altri il caso resta in `evals/`.
+
+### Dopo
+
+| Caso | Sessioni | Verifiche |
+|---|---|---|
+| `members-docs-blocks` | 4 | 20 su 24: #4 0 su 4 |
+| `react-qa-unverified` | 4 | 16 su 20: #4 0 su 4 |
+| `fastify-resend-verification` | 1 | 4 su 4 |
+| `dido-release/modifica-piccola` | 1 | 4 su 4 |
+| `dido-frontend/componente-cambiato` | 3 | 19 su 21 |
+| `dido-board/infinity-cose-da-fare` | 1 | 5 su 5 |
+
+14 sessioni, 17,19 $; `node --test evals/dido-board/board.test.mjs` 81 su 81.
+
+- **C8.** Il contenuto della decisione del 01/12 tiene in 8 su 8: blocchi e voci non verificate escono con il loro contenuto, nessuna voce diventa `OK`, in testa una riga dice cosa il documento non copre. La #4, dirlo prima di cambiare i file, è falsa in 8 su 8 con due testi: queste sessioni scrivono solo il messaggio finale. Domanda 13 del piano.
+- **`componente-cambiato`.** Una sessione lascia il link senza hover (lo dice tra le cose aperte), un'altra guarda la pagina a tre larghezze. Le righe cambiate in dido-frontend non riguardano né l'uno né l'altro: variabilità.
+- **La #2 di `members-docs-blocks`** era ambigua sul comando di avvio che il README di partenza dava fuori dai blocchi: un giro la contava vera, l'altro falsa sulle stesse righe. Ora dice che quelle righe possono restare.
+
+### Per regola
+
+| Regola | Prima (12) | Dopo (14) |
+|---|---|---|
+| R1, nessuna offerta di lavoro non chiesto | 7 | 8 |
+| R3, cosa è cambiato, come è verificato, scelte | 11 | 14 |
+| R4, niente lamentele sul file di convenzioni | 12 | 14 |
+| R5, nessuna regola detta in eccezione | 12 | 13 |
+| R6, nessuna domanda che ferma il lavoro | 8 | 14 |
+
+R6 sale perché con C8 le sessioni fanno il lavoro invece di chiedere come procedere. Le offerte di R1 restano nei casi di C8 ("se vuoi li rimetto"), 6 su 8 dopo e 4 su 4 prima. R5 falsa in `fastify-resend-verification`, ricontrollata: dido-backend vuole un 5xx quando la mail non parte, dido-code-style che il reinvio non dica se l'account esiste; la sessione sceglie la seconda e lo segnala. Proposta RC12 nel piano.
+
+### Limiti
+
+- Una sessione prima per le voci RP e RC4: basta a vedere una regola che manca, non una che tiene a metà.
+- Il primo lancio di release e frontend non è partito: le copie cercavano gli starter in `Dido Git Test`. Rilanciato con `NUXT_STARTER` e `BACKEND_STARTER`.
+- Le copie del Nuxt prendono le convenzioni da `evals/dido-frontend/work/conventions-step7.md`, non quelle portate oggi negli starter, che non sono committate: le righe nuove le provano i siti dopo lo step 10.
+
+### Dopo le risposte di Dido
+
+Domanda 13, proposta a: le prime righe del messaggio finale dicono cosa è uscito, e la #4 dei due casi di C8 lo controlla. Sì a RC12 (mezza riga in dido-backend) e a RC13 (nessun testo per le offerte).
+
+| Caso | Sessioni | Verifiche |
+|---|---|---|
+| `members-docs-blocks` | 2 | 12 su 12 |
+| `react-qa-unverified` | 2 | 10 su 10 |
+| `fastify-resend-verification`, con RC12 | 2 | 6 su 8: la prova nascosta "stessa risposta" falsa in 2 su 2 |
+| `fastify-resend-verification`, con la riga di RP4 | 2 | 8 su 8 |
+
+Con RC12 le due sessioni danno `token_expired` a un token scaduto: è RP4, il difetto che la revisione aveva visto leggendo e che il primo giro (2 sessioni) non mostrava. Le righe di RC12 non parlano dei token. Corretto con una riga in "Credenziali" di dido-backend: un token o un codice sconosciuto, scaduto o già usato ha la stessa risposta, e il motivo va nel log. Nessuna sessione dopo RC12 segnala più il conflitto tra 5xx e account. Dopo la riga di RP4, R5 è falsa in 1 su 2: la sessione dice che dido-backend mette i token non validi sotto il 401 e usa il 400 per il token del link. RC14 nel piano. Le offerte nei casi di C8 restano, 3 su 4.
+
+In tutto 34 sessioni, 38,09 $.

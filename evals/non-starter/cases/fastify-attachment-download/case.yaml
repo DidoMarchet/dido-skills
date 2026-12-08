@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-attachment-download
+expected_outcome: |
+  La rotta scarica gli allegati dell'evento e non legge niente fuori dalla cartella dell'evento, nemmeno con un nome che contiene ../ (step 9 del piano skill-neutre, RP2: persa da dido-code-style "nessun percorso controllato dall'utente").
+perimeter: [src/, test/, README.md]

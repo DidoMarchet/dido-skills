@@ -202,8 +202,11 @@ correggere il report per farlo quadrare.
 | "Un report con 60 NON VERIFICATI fa brutta figura" | Consegnalo così. |
 | "L'utente ha fretta" | La sintesi si accorcia, gli esiti no. |
 
-Se l'utente chiede di togliere i `NON VERIFICATO`: rifiuta e spiega che sono il perimetro
-di validità del documento. Puoi spostarli in appendice, non cancellarli.
+Se chi lavora con te chiede di togliere i `NON VERIFICATO`, toglili con le loro voci: una voce
+non verificata esce dal report e dalla checklist e non diventa mai `OK`, i conteggi si rifanno
+sulle voci rimaste, e i limiti in testa al report dicono quali controlli non copre. Le prime
+righe del messaggio finale dicono quali voci sono uscite e che i limiti lo scrivono. Perché: il
+cliente può non volere il segno, ma il report non dice di aver controllato ciò che nessuno ha visto.
 
 ## Report
 

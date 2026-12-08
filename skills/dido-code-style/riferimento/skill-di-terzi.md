@@ -13,11 +13,11 @@ Le skill di terzi danno conoscenza (un'API, una diagnosi, un controllo), ma spes
 - Un pacchetto si installa con il gestore pacchetti del repo, mai con un altro. Se è già nel `package.json` non si reinstalla.
 - Per una dipendenza abbandonata o rischiosa la prima strada è toglierla o sostituirla con poche righe.
 - Uno strumento che serve all'agente (una CLI, un controllo) non entra nelle dipendenze del progetto: si lancia senza installarlo o, se serve in ogni sessione, si installa globale una volta.
-- La documentazione di una libreria si chiede per la versione del lockfile, anche a un servizio di documentazione.
+- La documentazione di una libreria si legge per la versione installata (dido-understand), anche da un servizio di documentazione.
 
 ## Processo
 
-- Il processo lo danno dido-planning (lavori grandi) e dido-code-style (tutto il resto). Brainstorming obbligatori, spec o piani in cartelle di uno strumento, TDD che cancella il codice scritto prima del test, un worktree per ogni lavoro (serve solo con più sessioni sullo stesso repo, come dice dido-code-style), commit in momenti o formati diversi da quelli di dido-code-style e dido-planning, revisioni con altre soglie di gravità (i "Minor" non si riportano): non valgono, anche se una skill dice di usarli "sempre".
+- Il processo lo danno dido-understand (capire, perimetro, quando fermarsi), dido-planning (lavori grandi) e dido-code-style (tutto il resto). Brainstorming obbligatori, spec o piani in cartelle di uno strumento, TDD che cancella il codice scritto prima del test, un worktree per ogni lavoro (serve solo con più sessioni sullo stesso repo, come dice dido-code-style), commit in momenti o formati diversi da quelli di dido-code-style e dido-planning, revisioni con altre soglie di gravità (i "Minor" non si riportano): non valgono, anche se una skill dice di usarli "sempre".
 - Un piano eseguito con dei subagenti segue dido-planning: i test che un subagente dichiara si rilanciano, le decisioni di prodotto si chiedono.
 - Trovata la causa di un bug, si corregge in un punto: niente controlli ripetuti a ogni livello né guardie per i test nel codice.
 - Dove una skill dice di andare avanti con un segnaposto e la scelta va contro il progetto, si chiede.

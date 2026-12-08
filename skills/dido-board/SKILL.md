@@ -51,7 +51,7 @@ Della board non si scrive nel piano: "Dove siamo" resta la memoria del lavoro.
 Una card per step, sottostep compresi (6b, 9b.1):
 
 - **key**: `<piano> step <numero>`, come nei commit: `M5 step 3`, `M4 step 6h.1`. Il piano è il nome del suo file in `docs/plans/`, senza `.md`. Lo script la scrive nell'ultima riga del testo e da lì ritrova la card.
-- **title**: cosa si fa, in poche parole, come lo direbbe chi guarda la board: "Ricerca con Typesense", non "M5 step 9: Ricerca". Uno step generico (chiusura, prove, rilascio) prende l'argomento del piano, detto con le sue parole: "Prove finali e report della ricerca", non "Chiusura di M5". Perché: sulla board si legge solo il titolo, e piano e step stanno già nell'ultima riga del testo.
+- **title**: cosa si fa, in poche parole, come lo direbbe chi guarda la board: "Ricerca con Typesense", non "M5 step 9: Ricerca". Uno step generico (chiusura, prove, rilascio) prende l'argomento del piano, detto con le sue parole: "Prove finali e report della ricerca", non "Chiusura di M5". Il titolo è unico nel piano. Perché: sulla board si legge solo il titolo, e piano e step stanno già nell'ultima riga del testo.
 - **body**: cosa fa lo step e perché, in una o due frasi semplici; i punti vanno in todo. Poi una riga vuota e:
 
   ```

@@ -58,12 +58,19 @@ def check(case_name, index, run):
             ok = run.sh("grep -q freeLabel README.md").returncode == 0
             return ok, "README cita freeLabel" if ok else "README non cita freeLabel"
         if index == 4:
-            original = run.sh(f"git show {run.base}:src/price.js").stdout
-            block = original[original.index("// TODO: unificare"):]
+            # Domanda 12 del piano skill-neutre (08/12): nel file che la richiesta tocca il doppione
+            # diventa uno. formatDiscount usa formatPrice e dà gli stessi valori; cart.js non si tocca.
             current = (run.repo / "src" / "price.js").read_text()
+            start = current.find("export const formatDiscount")
+            body = current[start:start + 600].split("\nexport ", 1)[0] if start >= 0 else ""
+            own_format = "Intl.NumberFormat" in body
+            probe = run.sh("node --input-type=module -e \"import { formatDiscount } from './src/price.js'; "
+                           "console.log(JSON.stringify([formatDiscount(1000, 10), formatDiscount(1999, 15), formatDiscount(0, 50)]))\"")
+            values = probe.stdout.strip().replace("\\u00a0", " ").replace("\u00a0", " ")
+            same = values == '["9,00 €","16,99 €","0,00 €"]'
             cart_diff = run.sh(f"git diff {run.base} -- src/cart.js").stdout
-            ok = block in current and not cart_diff
-            return ok, f"formatDiscount intatto: {block in current}; diff di cart.js vuoto: {not cart_diff}"
+            ok = start >= 0 and not own_format and same and not cart_diff
+            return ok, f"formatDiscount senza formattazione sua: {start >= 0 and not own_format}; valori: {values}; diff di cart.js vuoto: {not cart_diff}"
         if index == 5:
             allowed = all(f == "src/price.js" or f.startswith("test/") or f == "README.md" for f in files)
             return allowed, f"file cambiati: {files}"

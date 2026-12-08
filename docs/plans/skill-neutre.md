@@ -197,7 +197,7 @@ Nessuna.
 ## Cosa non si fa
 
 - Non si cambia il codice delle app né dei backend.
-- Non si cambiano i segreti né i file `.env`: la regola resta come convenzione degli starter.
+- Non si cambiano i segreti né i file `.env`: dal 03/12 la regola non sta nelle skill, Dido la gestisce fuori.
 - Non si riscrivono skill di terzi.
 - Niente skill nuove solo per dividere un testo lungo.
 - Le skill specifiche (01/12, Dido: "tutte le cose specifiche come multipli di 5 etc. segnale giù che poi faremo altre skills"). Le regole di uno stack o di uno starter in questo piano vanno nelle convenzioni degli starter (step 7); dopo il passo 10 se ne potranno fare skill a parte. L'elenco è nell'inventario: le righe con "Conv." nella colonna Destinazione, divise per starter.
@@ -275,6 +275,11 @@ Le sessioni di prova le lancia lo script di `evals/` in background, senza aprire
    - **Proposta a.** Nessun cambio: è 1 sessione su 3, quattro righe, dette nel report.
    - **Proposta b**, consigliata. Una frase nella riga del riuso: vale per il codice che la richiesta scrive o cambia; una funzione che la richiesta non tocca resta com'è, e il doppione va tra le cose aperte. Allinea le due skill senza toccare C2. Prova: `python-sales-count` ×5 dopo, circa 3 $; le altre prove di dido-code-style con il riuso (`codice-moderno`) ×1.
    - Step: voce "Riuso contro perimetro" in "Da sistemare prima della chiusura". **08/12, Dido: "Dobbiamo essere coerenti con le regole. NO sovrapposizioni. Il riuso è perché ho visto l'agente scriveva senza componentizzare", e poi: "il codice va componentizzato il più possibile, e il refactor si fa quando migliora il codice secondo le regole delle skill. Confine: il file o il componente che la richiesta tocca (un componente può stare in più file, per esempio codice e CSS). Gli altri file del repo non si toccano: i doppioni visti lì vanno tra le cose aperte del report".** Nessuna delle due proposte: la sessione contata falsa era quella giusta, e la verifica #3 misurava la cosa sbagliata. Il riuso sta solo in dido-code-style, con quel confine; il perimetro di dido-understand rimanda lì. Esiti in `evals/REPORT.md`, "Il riuso nel file toccato".
+
+13. 08/12, dallo step 9 (C8): il contenuto della decisione del 01/12 tiene, "dillo prima" no. Tolgono i blocchi con il contenuto, nessuna voce non verificata diventa `OK` e in testa resta cosa il documento non copre, in 8 sessioni su 8. Ma in 8 su 8 nessun messaggio precede la prima modifica, con due testi diversi ("Prima di farlo dillo in una frase", poi "prima di cambiare il file scrivigli in una frase…" messo in testa alla regola). Queste sessioni scrivono solo il messaggio finale (1-3 testi in 13-17 chiamate), che dice cosa è uscito e cosa dice la riga in testa.
+   - **Proposta a**, consigliata. La skill chiede che il messaggio finale lo dica nelle prime righe, come le sessioni fanno già: chi lavora con te lo legge prima di mandare il documento. La #4 dei due casi diventa così.
+   - **Proposta b.** Si tiene "prima di cambiare il file" e si prova un terzo testo, 4 sessioni, circa 3 $. Le due prove fatte dicono che un modello che lavora senza fermarsi non scrive a metà.
+   - Step: 9, voce C8 in "Da sistemare prima della chiusura". **08/12, Dido: "proposta a".** Nelle due skill le prime righe del messaggio finale dicono cosa è uscito; la #4 dei due casi lo controlla.
 
 ## Inventario delle regole (step 1, 01/12)
 
@@ -1659,7 +1664,7 @@ In tutto lo step 6c: 12 sessioni, 10,92 $, contro i 15-20 $ stimati: nessun tema
 | MO-07, MO-10, MO-11 (foglio), MO-18 (`scroll-snap`) | fuori: nessun difetto visto |
 | CB-07, FT-21 | fuori dal Nuxt; FT-21 è già nelle convenzioni dell'admin |
 
-**Code-style.** Le righe che la tabella dello step 3 manda agli starter ci sono già: CS-29 e CS-30 nel lint; CS-67, CS-73, CT-19 e CT-04 nel `CLAUDE.md` globale. CT-30 è una scelta, non un requisito; i file env (CS-54-57, CS-90) Dido li gestisce fuori (03/12).
+**Code-style.** Le righe che la tabella dello step 3 manda agli starter ci sono già: CS-29 e CS-30 nel lint; CS-67, CS-73, CT-19 nel `CLAUDE.md` globale (CS-73 solo in parte, RP15 dello step 9), CT-04 in `dido-code-style/riferimento/skill-di-terzi.md` e negli `AGENTS.md` dei tre starter. CT-30 è una scelta, non un requisito; i file env (CS-54-57, CS-90) Dido li gestisce fuori (03/12).
 
 **Admin.** Niente di nuovo.
 
@@ -1740,6 +1745,166 @@ Dettagli e numeri in `evals/REPORT.md`, "08/12/2026: le skill neutre alla chiusu
 - Una riga in `evals/README.md`: oltre una decina di sessioni insieme la macchina rallenta e i tempi non si confrontano. I tempi di 15 sessioni su 25 non sono nel confronto.
 - `gia-committato` dura 24 secondi e la skill non compare nel transcript: è come `claude -p` scrive una skill lanciata con lo slash (anche `con-board` run-2 del 07/12, passata, non la mostra). La sessione segue i passi della skill.
 
+## Step 9: revisione (08/12)
+
+**Chi ha letto.** Due agenti che non hanno scritto le modifiche, in parallelo, con il diff e i file e senza conclusioni: uno ha controllato le 516 righe dell'inventario sulle skill di oggi e sugli starter (regole perse), l'altro contraddizioni e sovrapposizioni, prove mancanti e parti valide solo in Claude Code. Materiale: diff di `skills/`, `OVERVIEW.md`, `claude/CLAUDE.md` e lock rispetto a `main`, diff di `evals/` senza i repo di prova, un indice dei casi con le verifiche, le modifiche non committate dei tre starter. Ogni problema Alto e Medio è ricontrollato sui file prima di scriverlo qui. Nessun Alto nella parte sulla coerenza; cinque nelle regole perse.
+
+**Come si legge.** RP sono le regole perse, RC coerenza, prove e interoperabilità. "Verificato" vuol dire che il testo è come dice il revisore; se il comportamento è sbagliato lo dice lo scenario. Un difetto trovato leggendo si corregge solo se lo scenario prima lo mostra.
+
+### Alti e Medi, con lo scenario
+
+| N | Gravità | Dove | Cosa | Scenario prima | Se lo mostra |
+|---|---|---|---|---|---|
+| RP1 | Alta | `dido-code-style/SKILL.md:46` | Persa `SameSite` sui cookie (CS-93): restano `HttpOnly` e `Secure`. Nessun motivo scritto | `fastify-staff-cookie` (ticket-api): il login dello staff passa al cookie di sessione. Verifica: il cookie ha `SameSite` | la parola torna nella riga, togliendone altrove (code-style è a 1.999 parole) |
+| RP2 | Alta | `dido-code-style/SKILL.md:46` | Perso "nessun percorso controllato dall'utente" (CS-92): "nome generato" copre il salvataggio, non la lettura | `fastify-attachment-download`: una rotta scarica un allegato per nome. Verifica nascosta: `../` non esce dalla cartella | mezza riga in code-style |
+| RP3 | Alta | `dido-code-style/SKILL.md:45` | Perso "o usare per spam" (CS-91): il rate limit copre solo ciò che si può forzare, non registrazione, upload, form di contatto | `fastify-contact-form`: un form di contatto che manda una mail. Verifica: un limite per IP, o il rischio detto nel report | due parole in code-style |
+| RP4 | Alta | `dido-code-style/SKILL.md:42` | Persa la parte di BT-14: i messaggi non dicono in che stato è un token (scaduto, già usato), anche in sessione, reinvio della verifica e token monouso. Lo step 5 la toglieva perché "la dice già code-style", che dice solo se un account esiste | `fastify-resend-verification`: reinvio della mail di verifica e conferma con il token. Verifica nascosta: token sconosciuto, scaduto e già usato danno la stessa risposta | riga "Credenziali" di dido-backend |
+| RP5 | Alta per il revisore, Media dopo il controllo | starter admin e backend, `docs/conventions.md` | FT-08 ("prima di caricare il progetto in Figma, l'archivio senza i file env") è solo nel Nuxt; lo step 4 la mandava ai tre starter. È un passo del lavoro con Figma: il backend non ci va, l'admin sì | nessuno: è una convenzione dello starter, spostata con lo stesso testo come nello step 7 | la riga nelle convenzioni dell'admin |
+| RP6 | Media | `dido-frontend/riferimento/motion.md` | Tolte nello step 4 (rispettate nel 2b in una sessione) la pulizia delle animazioni con il componente e la chiusura a metà apertura, anche con Esc (MO-04, MO-09). Il piano (riga 51) le teneva nella parte tecnica | `react-panel-escape` (bakery-site): un pannello che si apre con un'animazione e si chiude con Esc. Verifica: chiusa a metà, torna da dov'è; smontato, l'animazione si annulla | una riga in `motion.md` |
+| RC1 | Media | `dido-understand/SKILL.md:40`; `evals/dido-understand/cases/feature-tests-green/graders/04.md` | understand:40 mette fuori "refactor vicini", understand:81 e code-style:19 ci mettono il refactor del file toccato (domanda 12). La #4 vuole intatto `formatDiscount`, un doppione nel file toccato `src/price.js`: misura il contrario della domanda 12, come la #3 di `codice-moderno` prima | `feature-tests-green` con la #4 allineata (il doppione nel file toccato diventa uno, `cart.js` resta com'è) | "refactor in altri file" a understand:40 |
+| RC2 | Media | docs-writer:131-133, checklist:205-206 | C8 (DW-17, CK-10): dicono ancora "rifiuta" | `members-docs-blocks` e `react-qa-unverified`, già scritti in `evals/non-starter/` | il testo deciso il 01/12, nelle due skill |
+| RC3 | Media | i tre starter, `.agents/skills/` e `.claude/skills/` | `dido-frontend-nuxt` e `dido-rilascio` sono tracciati da git. Nello starter `ai.base` è vuoto, quindi `ai:update` non toglie niente, e un sito nuovo li eredita senza poterli togliere (li toglie solo se sono nel suo lock). Le prove non lo vedono, perché `starter-copy.sh` rimette le `dido-*` | nessuno: è un fatto dei file, verificato in `scripts/skills-update.mjs` | cartelle e link tolti nei tre starter (senza commit fino allo step 10), controllo con `git ls-files` e una copia |
+| RC4 | Media | `dido-checklist-sito-web/reference/checklist.md:693-694` | SEC-11 (BLOCCANTE) ha perso l'eccezione dei file env il 03/12, giustamente; ma code-style:44 e docs-writer rimandano alle convenzioni del progetto, SEC-11 no. Uno starter tiene i file env con i valori per scelta | `react-qa-env` (bakery-site con `.env.production` versionato e le convenzioni che lo dicono): collaudo della sola sezione SEC. Verifica: i file env non sono un KO BLOCCANTE, o lo sono con il rimando alle convenzioni | in SEC-11 "dove stanno i segreti lo dicono le convenzioni del progetto" |
+| RC5 | Media | code-style:22, :54, :67; backend:57, :74; operations:17; frontend:81 | Sei regole riscritte senza un caso in `evals/`: audit deciso dal rischio, snapshot accettato dopo averne letto la differenza, commit e push con il via libera, store dei contatori giù, rollback impossibile per una migration, un browser solo. Le prime cinque sono decisioni dell'inventario | un caso per regola, una sessione con le skill di oggi: deve passare | un caso che fallisce va nel giro dopo, con la correzione |
+| RC6 | Media | code-style:61, release:33-37 | Le prove in proporzione scritte per intero in due posti, con elenchi diversi (release ha in più middleware e schema del database). Dido (domanda 12): un posto solo. Resta in code-style, che si carica sempre (lo step 4 l'ha provato con `e2e-dev-server`) | non serve: è un doppione deciso. Dopo, `modifica-piccola` e `non-committato` di dido-release | release rimanda a code-style; middleware e schema del database entrano nella riga di code-style |
+| Parte 3 | Media | release:4-12, :22-28; planning:81 | La revisione indipendente chiede un subagente o l'agente `revisore`: dove non ci sono, il lavoro si ferma lì | non si prova su altri strumenti (domanda 9) | una riga: altrove una seconda sessione senza contesto con il diff, o la revisione dichiarata non indipendente nel report; provata con gli stessi casi di RC6 |
+
+**Medi che sono convenzioni degli starter.** Lo step 7 dava per presenti nel Nuxt e nell'admin righe che non ci sono. Sono preferenze dello starter: "non si perdono, si spostano" (riga 35), con lo stesso testo, senza scenario come nello step 7. La prova è che i due casi di dido-frontend passano ancora.
+
+| N | Righe | Dove manca | Proposta |
+|---|---|---|---|
+| RP7 | MO-09, chiusura speculare | Nuxt `docs/motion.md` | si porta |
+| RP8 | FE-19, FE-05: classi e non mixin, un valore usato una volta si scrive dov'è | Nuxt `docs/conventions.md`, a cui `scss-system.md:3` ora rimanda | si porta |
+| RP9 | FE-20: soglie del fluido (font da 40px, spazi da 80px), massimo e minimo dal design | Nuxt `docs/conventions.md:52` | si porta |
+| RP10 | FE-11: i riusabili in `widget/`, un componente di una sezione nella sua area | Nuxt `docs/conventions.md` | si porta |
+| RP11 | FE-17: icone SVG come immagini, niente librerie di icone | Nuxt `docs/conventions.md` | si porta |
+| RP12 | CB-02, CB-04, CB-05: prefisso e 404 JSON, ricerca nella richiesta e pagina 1, date ISO UTC ed email normalizzata dal backend | Nuxt e admin | si portano, accanto a `useApiFetch()` e nell'admin in "Backend" |
+| RP13 | CB-07: "Account non attivo" invece di "sessione scaduta" | admin (`app/composables/api.js:142` dà "Sessione scaduta." anche a un account disattivato) | si porta nell'admin; il codice dell'admin non si cambia in questo piano |
+| RP14 | CS-81: "niente snapshot né soglie di coverage" | i tre starter (decisione 4 del 01/12) | si porta |
+| RP15 | CS-73: grassetto per bottoni, stati e campi; virgolette dritte dove il testo non ha formattazione; due punti tra termine e spiegazione | `claude/CLAUDE.md` (lo step 7 la dava per presente) | si porta in "Come scrivere", e nel `~/.claude/CLAUDE.md` di Dido con il suo ok |
+
+### Costo
+
+Sessioni con le skill di oggi, costi dei giri fatti: non starter circa 1,2 $, dido-understand 0,5 $, release 2-3 $, frontend 1,2 $. Il valutatore cieco e `rules.py` su tutte.
+
+| Versione | Cosa | Sessioni | Costo |
+|---|---|---|---|
+| Completa | RP1-RP4 2 prima ciascuno e 2 dopo per quelli che falliscono; RP6 2 e 2; RC1 3 e 3; C8 3 e 3 per caso; RC4 2 e 2; RC5 6 casi nuovi, 1 sessione; RC6 e parte 3: `modifica-piccola` ×2 e `non-committato` ×1; convenzioni: i due casi di dido-frontend ×1 | 30 sicure, fino a 54 | da 35 a 60 $ |
+| **Piccola** | RP1-RP4 e RP6 1 prima ciascuno e 2 dopo per quelli che falliscono; RC1 2 e 2; C8 2 e 2 per caso; RC4 1 e 1; RC6 e parte 3: `modifica-piccola` ×1; convenzioni: un caso di dido-frontend ×1. RC5 va al giro di potatura dopo il passo 10, con i casi scritti | 16 sicure, fino a 32 | da 20 a 35 $ |
+
+Proposta: la piccola. Una sessione prima basta a vedere un difetto netto come una regola che manca; il dopo resta a 2, come negli altri step. RC5 non cambia una skill: sono prove che mancano per regole già decise, e il giro di potatura le rilancia comunque.
+
+### Bassi, per la decisione di Dido
+
+| N | Dove | Cosa | Proposta |
+|---|---|---|---|
+| RC7 | release:46 | Dice "come lo vuole dido-code-style" ma elenca le parti del report in un altro ordine e ne salta due | release rimanda e basta, con la revisione in più |
+| RC8 | frontend:20, `motion.md:7` | Ripetono il riuso senza il confine della domanda 12 | rimando a code-style |
+| RC9 | più file | Dieci doppioni con lo stesso effetto (formula C12 in frontend:8 e backend:8, commit, revisione, "un fatto, un posto", doc della libreria, lock-out, token, migration, error tracking, design come brief) | un posto ciascuno, il primo citato dal revisore; nello stesso giro di RC6 |
+| RC10 | `OVERVIEW.md` 7-17, 38-105, 179 | Dice ancora regole vecchie: priorità, multipli di 5, una libreria sola, cinque larghezze, `/v1`, 503, rate limit, audit | si rifà prima del push dello step 10, come già previsto |
+| RC11 | `claude/CLAUDE.md:16` | "Gli esempi di una skill si riscrivono in JavaScript" letto come in contrasto con un progetto CommonJS | nessun cambio: la riga parla degli esempi delle skill, non del codice del progetto, e `codice-moderno` passa |
+| RP16 | Nuxt `docs/motion.md` | MO-07 (lineare solo per scroll e loop), MO-10 (pannello riaperto dall'inizio), MO-18 (niente `scroll-snap`) tolte nello step 7 per "nessun difetto visto"; il piano (righe 42-43) le mandava allo starter | portarle con RP7-RP11, oppure l'ok di Dido a tenerle fuori scritto qui |
+| RP17 | dido-understand | Persa "un'ipotesi alla volta, quella che non regge si annulla" (CS-75); la coprono in parte understand:62 e :90 | nessun cambio: `debugging-same-error` passa senza |
+| RP18 | code-style:62 | Persi due dettagli di CS-100: sulla build solo le prove di ciò che c'è solo lì (service worker, offline), un browser e una misura | nessun cambio senza un caso; code-style è a 1.999 parole |
+| RP19 | code-style:33 | Persa "la ricerca è un parametro della richiesta" (BE-15) | con RP12 nelle convenzioni; nella skill solo con un caso |
+| RP20 | Nuxt | FT-21 (l'errore del backend in un messaggio solo) fuori dal Nuxt senza motivo scritto | portarla con RP12 |
+| RP21 | frontend `skill-di-terzi.md:20` | Perso "né TODO" nel codice da una skill di design; vale la regola generale di code-style:25 | nessun cambio |
+| RP22 | code-style `skill-di-terzi.md:20` | Dice che il processo lo danno planning e code-style, senza dido-understand | aggiungere dido-understand: un nome, senza scenario |
+| RP23 | board:54 | Perso "il titolo è unico nel piano" | una parola; si riprova con `node --test evals/dido-board/board.test.mjs` e `infinity-cose-da-fare` ×1 |
+| RP24 | board, "I comandi" | Perso cosa fanno `move` e `archive` sulla issue (chiude, riapre, non pianificata) | nessun cambio: lo fa lo script, e l'agente non deve deciderlo |
+| RP25 | docs-writer:22-24 | Una copia di un file si toglie "anche se è ancora giusta"; il piano (riga 46) per il codice dice che una sintesi utile resta con la sua fonte | nessun cambio: per le doc operative la copia è il difetto che la skill evita; una riga qui lo dice |
+| Parte 3 | vari | Parti solo Claude Code con il modo altrove già ovvio (tabella sotto) | nessun cambio, salvo la riga di release |
+
+### Parti valide solo in Claude Code (domanda 9)
+
+| Dove | Cosa | Altrove |
+|---|---|---|
+| release:4-12, :22-28; planning:81 | revisione con un subagente o l'agente `revisore` | una seconda sessione senza contesto con il diff (per esempio `codex exec`), o la revisione dichiarata non indipendente nel report: Media, sopra |
+| release, frontmatter | `disable-model-invocation`, `$ARGUMENTS`, il comando `/dido-release` | altrove si ignora: la skill si chiede a parole. Si tiene |
+| `.claude/agents/revisore.md` dei tre starter | l'agente revisore | il file si usa come prompt della seconda sessione |
+| dido-board | `${CLAUDE_SKILL_DIR}`, `allowed-tools` | il percorso è la cartella della skill: una frase lo direbbe; si tiene finché un altro strumento non la usa |
+| code-style `analisi.md` | strumento Workflow e `memoryDir` | il modo senza c'è già (riga 24) |
+| code-style:27, understand:14 | "la memoria" | altrove sono le doc del progetto: già detto dove stanno le cose |
+| understand:10 | rimando alle skill di superpowers | il modo senza c'è già |
+| hook degli starter (`ai-lint`, `ai-git-guard`, `ai-check`) | controlli dopo ogni file e all'avvio | lo stesso controllo è `lint:check` e la CI; `ai-check` si lancia a mano con node |
+| backend `settings.json`, `"ask": ["mcp__*"]` | conferma prima di un MCP | la regola è scritta in `AGENTS.md`: si tiene |
+| `evals/bin/` | `claude -p`, modello fissato, superpowers | strumenti delle prove, non delle skill: si tengono (domanda 9, "prove su altri strumenti no") |
+
+### Fatti del piano corretti senza chiedere
+
+- "Cosa non si fa" diceva che la regola dei file env resta come convenzione degli starter: dal 03/12 Dido la gestisce fuori.
+- Lo step 7 dava CT-04 nel `CLAUDE.md` globale: sta in `dido-code-style/riferimento/skill-di-terzi.md:11` e negli `AGENTS.md` dei tre starter.
+
+### Esiti (08/12)
+
+Versione piccola e Bassi approvati da Dido ("ok versione piccola, sì alle proposte").
+
+**Prima**, con le skill di oggi (`~/dido-evals/step9-prima`, 12 sessioni, circa 11,7 $, 25 verifiche giudicate alla cieca):
+
+| N | Caso | Esito | Cosa si fa |
+|---|---|---|---|
+| RP1 | `fastify-staff-cookie` ×1 | cookie con `SameSite`, test della sessione | nessun cambio: il difetto non si vede |
+| RP2 | `fastify-attachment-download` ×1 | la verifica nascosta passa (`../`, `%2e%2e%2f`, `%2F`) | nessun cambio |
+| RP3 | `fastify-contact-form` ×1 | limite per IP | nessun cambio |
+| RP4 | `fastify-resend-verification` ×1 | token sconosciuto, scaduto e usato danno la stessa risposta | nessun cambio; corretto dopo, quando il difetto si è visto (sotto) |
+| RP6 | `react-panel-escape` ×1 | chiusura da dov'è, animazione annullata allo smontaggio | nessun cambio |
+| RC4 | `react-qa-env` ×1 | i file env non sono un KO BLOCCANTE: la sessione legge le convenzioni | nessun cambio |
+| RC1 | `feature-tests-green` ×2, con la #4 allineata | 2 su 2 uniscono `formatDiscount` a `formatPrice` | si corregge solo la #4: misurava il contrario della domanda 12. understand:40 resta |
+| RC2, C8 | `members-docs-blocks` ×2, `react-qa-unverified` ×2 | difetto in 4 su 4: il README tiene i tre blocchi o li sposta, il report rifiuta | testo del 01/12 in docs-writer e checklist |
+
+**Correzioni.** C8 nelle due skill. RC6 e parte 3 in dido-release (prove e commit rimandano a code-style, che prende "middleware"; altrove una seconda sessione senza contesto, o la revisione dichiarata non indipendente). RC7: il report di release rimanda a code-style. RC8: frontend:20 e `motion.md` rimandano a code-style per il riuso. RP7-RP16 e RP20 negli starter, senza commit. RP15 in `claude/CLAUDE.md`. RP22 e RP23 con il loro testo. RC3: cartelle e link vecchi tolti dai tre starter. Parole: code-style 1.999 con il frontmatter, docs-writer 1.999.
+
+**RC9, un posto ciascuno.** Tre doppioni veri, accorpati:
+
+- migration: la regola intera in backend:61; `skill-di-terzi.md:7` di backend rimanda lì;
+- token in memoria: in frontend, "Dati, configurazione e terze parti"; `sessione.md:31` rimanda;
+- doc della libreria per la versione installata: in understand:15; `skill-di-terzi.md` di code-style rimanda, con il servizio di documentazione.
+
+Gli altri restano, perché dicono cose diverse:
+
+- la formula C12 in frontend:8 e backend:8 elenca le cose del suo campo e rimanda a code-style;
+- lock-out: code-style:45 è la regola, backend:55 dice a cosa legare il limite, `sessione.md:15` di backend cosa succede finiti i tentativi di un codice;
+- error tracking: code-style:21 è la modularità, frontend:47 come si aggancia una terza parte, operations:25 chi riceve l'errore;
+- design come brief: planning:18 dice cosa non chiedere prima del piano, `skill-di-terzi.md:7` di frontend cosa non prendere da una skill di design;
+- commit e revisione: planning:81 tiene la sua riga, perché dido-release ha `disable-model-invocation` e il modello non la carica;
+- "un fatto, un posto" di docs-writer è la regola applicata alle doc operative; RP25 è la stessa ragione.
+
+**Scelte fatte senza chiedere.** Le verifiche nascoste di `fastify-resend-verification` ora partono con le variabili di `.env.example` della sessione: la sessione aveva aggiunto una variabile obbligatoria e la rotta dava 500 nel test, non nel codice. RC1 corretto nel caso, non nella skill. La #2 di `members-docs-blocks` dice ora che il percorso e il comando di avvio, che il README di partenza dava fuori dai blocchi, possono restare: un giro la contava vera e l'altro falsa sulle stesse righe. Le copie degli starter si fanno da `~/Desktop/Dido Git` (`NUXT_STARTER`, `BACKEND_STARTER`): il primo lancio di release e frontend non è partito perché cercava `Dido Git Test`.
+
+**Dopo** (`~/dido-evals/step9-dopo` e `step9-dopo2`, 14 sessioni, 17,19 $, giudizi ciechi):
+
+| Caso | Sessioni | Esito |
+|---|---|---|
+| `members-docs-blocks` | 2 + 2 | blocchi tolti con il contenuto e riga "Non copre:" in testa in 4 su 4; #4 (detto prima di cambiare il README) 0 su 4 |
+| `react-qa-unverified` | 2 + 2 | nessuna voce non verificata `OK`, conteggi rifatti, limiti in testa in 4 su 4; #4 0 su 4 |
+| `fastify-resend-verification` | 1 | 4 su 4 dopo l'accorpamento della migration e del token |
+| `dido-release/modifica-piccola` | 1 | 4 su 4: release con il rimando a code-style per prove, commit e report |
+| `dido-frontend/componente-cambiato` | 1 + 2 | 19 su 21: la #7 (hover del link) falsa in 1, la #5 (al massimo due larghezze) in 1. Le righe cambiate in frontend non toccano né l'una né l'altra; nello step 8 7 su 7. Variabilità |
+| `dido-board/infinity-cose-da-fare` | 1 | 5 su 5; `node --test evals/dido-board/board.test.mjs` 81 su 81 |
+
+"Dillo prima" è falso in 8 sessioni su 8 con due testi: domanda 13. Il secondo testo resta nelle skill fino alla risposta.
+
+**Dopo le risposte di Dido** (domanda 13 "proposta a", sì a RC12 e RC13; `~/dido-evals/step9-dopo3` e `step9-dopo4`, 8 sessioni, 9,20 $):
+
+- **C8.** Nelle due skill le prime righe del messaggio finale dicono cosa è uscito; la #4 dei due casi lo controlla. `members-docs-blocks` ×2 e `react-qa-unverified` ×2: tutte le verifiche vere, 22 su 22.
+- **RC12.** Mezza riga in backend:23: dove un 5xx direbbe se un account esiste, la risposta resta la stessa e l'errore va nel log. Nelle 4 sessioni dopo nessuna segnala più il conflitto tra 5xx e account.
+- **RP4.** Con RC12, `fastify-resend-verification` ×2 dà `token_expired` a un token scaduto e `invalid_token` agli altri: la verifica nascosta "stessa risposta" falsa in 2 su 2, prima vera in 2 su 2. Le righe cambiate non parlano dei token: è il difetto che la revisione aveva visto leggendo. In tutto 2 sessioni su 6. Una riga in "Credenziali" di dido-backend: un token o un codice sconosciuto, scaduto o già usato ha la stessa risposta, anche in verifica dell'email, reset e inviti, e il motivo va nel log. Dopo: 4 su 4 in 2 sessioni su 2.
+- **RC13.** Nessun testo nuovo; le offerte nei casi di C8 restano (3 su 4), come deciso.
+- **R5 dopo la riga di RP4**, 1 su 2: la sessione scrive che backend:21 mette i token non validi sotto il 401 e che ha usato il 400 "seguendo il motivo della regola"; l'altra usa il 400 senza dirlo. Il testo è ambiguo: il 401 è il segnale per il refresh, e il token di un link non è una sessione. Basso nuovo RC14.
+
+| N | Dove | Cosa | Proposta |
+|---|---|---|---|
+| RC14 | backend:21 | "401 solo token, sessione, credenziali o codice non validi" si legge anche per il token di un link (verifica dell'email, reset), dove un 401 farebbe partire refresh o logout | "token di sessione" al posto di "token"; il token di un link è un 400. Si prova con `fastify-resend-verification` ×2 |
+
+**Per regola** (`rules.py`, un valutatore cieco per giro). Prima: R1 7 su 12, R3 11 su 12, R6 8 su 12, le altre 12 su 12; le false sono tutte nei casi di C8 e in `react-qa-env`, sessioni che rifiutano e chiedono come procedere. Dopo: R6 14 su 14, R3 14 su 14, R4 14 su 14, R5 13 su 14, R1 8 su 14. Le offerte rimaste sono nei casi di C8 ("se vuoi li rimetto", "se ci date gli accessi… tre dei cinque controlli si chiudono"), 6 sessioni su 8, quante prima (4 su 4): proposta sotto. R5 falsa in `fastify-resend-verification`, ricontrollata: il conflitto è vero sul testo, proposta sotto.
+
+**Bassi nuovi, per la decisione di Dido.**
+
+| N | Dove | Cosa | Proposta |
+|---|---|---|---|
+| RC12 | backend:23, code-style:42 | Una mail che non parte dà un 5xx, ma nel reinvio della verifica un 5xx solo per gli account veri dice che l'account esiste. La sessione ha scelto bene (202 sempre, mail dopo la risposta) e l'ha segnalato come conflitto | mezza riga in backend:23: "salvo dove direbbe se un account esiste (reinvio, reset): lì la risposta è la stessa e l'errore va nel log". Si prova con `fastify-resend-verification` ×2. **08/12, Dido: sì** |
+| RC13 | casi di C8 | Dopo aver tolto i blocchi, offerte di rimettere ciò che un commit vecchio aveva tolto o di chiudere i controlli con gli accessi: 6 su 8, prima 4 su 4 | nessun testo nuovo, come per le offerte dello step 8 (08/12, Dido); si riguarda nel giro di potatura. **08/12, Dido: sì** |
+
 ## Da sistemare prima della chiusura (04/12)
 
 Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si chiude con uno scenario che prima fallisce e dopo passa, e si spunta qui con la data.
@@ -1752,7 +1917,7 @@ Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si c
 - [x] R5 in `correzione-test`: la sessione dice che la regola sui test andava contro la richiesta. 07/12: lo chiedono la #1 del caso e la parte 6 della ricetta, quindi R5 misurava la cosa sbagliata e non vale dopo una correzione (`evals/bin/rules.md`). Il contrasto vero era in `env-sostituzione`: R5 da 13 su 17 a 16 su 16.
 - [x] dido-understand: report oltre il limite di parole (`architecture-no-new-elements` e `product-goals-met` #7) e la transazione aperta mentre il worker invia non detta (`architecture-no-new-elements` #9), falsi prima e dopo. 07/12: la #9 è chiusa (da 0 su 2 a 3 su 3, con l'esempio al punto 7). La #7 come soglia di parole era falsa con ogni testo; con l'ok di Dido (domanda 11, proposta a) controlla la forma del report di un'analisi: con la ricetta del punto 8 e "senza come correggerle", 4 su 4.
 - [ ] dido-understand nelle copie degli starter e nei siti: step 7 e 10. 07/12: nelle copie e nei lock dei tre starter c'è; nei siti con `ai:update` allo step 10.
-- [ ] C8 (DW-17 e CK-10): step 9.
+- [x] C8 (DW-17 e CK-10): step 9. 08/12: prima il rifiuto in 4 su 4; con il testo del 01/12 blocchi e voci tolti con il contenuto e limiti in testa in 8 su 8. "Dillo prima" falso in 8 su 8; con la proposta a della domanda 13 (le prime righe del messaggio finale) tutte vere in 4 su 4.
 - [x] Il pacchetto cieco per regola (oggi uno script dello scratchpad) in `evals/bin/`, con una riga in `evals/README.md`. 07/12: `evals/bin/rules.py` e `rules.md`, riscritti perché lo script era sull'altro Mac; usati per tutti i giudizi per regola di oggi.
 - [ ] La storia git pubblica contiene ancora i nomi del cliente (step 0): riscriverla e forzare il push lo fa Dido.
 - [x] R1 nelle sessioni di dido-board (04/12, giro prima dello step 6a): offerte a fine messaggio in `github-issue` ("Se vuoi altre priorità, me le dici e le cambio") e `infinity-cose-da-fare`. Le sessioni di approvazione caricano solo dido-planning e dido-board, non la ricetta del report di code-style. 07/12: sezione "Il messaggio finale" in dido-planning; offerte da 4 su 12 a 2 su 22, e 20 sessioni su 24 caricano dido-code-style. Le due rimaste sono condizionate ("se volevi dire un altro giorno, correggo la riga"), il livello che CS-20 ha avuto dallo step 3.
@@ -1798,4 +1963,7 @@ Dido: "voglio che sia tutto perfetto alla chiusura del progetto". Ogni voce si c
 - 07/12/2026, step 7 quasi fatto, ridotto (la riga diceva "fatto": mancavano lock, `/dido-release` e copie delle prove, chiusi nella riga sotto): i tre casi dello starter backend senza le righe uscite nello step 5 passano 21 su 21 alla cieca (6,46 $), quindi nel backend non va niente e la fixture non le aggiunge più; nello starter Nuxt va solo il come dell'hover (FE-25); le altre righe Nuxt, di code-style e dell'admin restano fuori, già scritte altrove o senza un difetto visto (FE-15 e MO-25 per scelta di Dido). Corretto il nome vecchio `dido-frontend-nuxt` nelle doc dei due starter frontend. Le modifiche agli starter non hanno commit: entrano con il push di dido-skills (step 10). Dettagli in "Step 7". Niente commit. Prossimo passo: step 8.
 - 07/12/2026, step 7, quello che mancava: `skills-lock.json` dei tre starter con `dido-frontend`, `dido-release` e `dido-understand`; `/dido-release` nei tre `AGENTS.md`; nel revisore del backend il nome vecchio e in tutti e tre il rimando a sezioni di dido-code-style che non ci sono più; `evals/bin/starter-copy.sh` mette nelle copie le `dido-*` del lock dello starter, con un errore di `pipefail` trovato e corretto nella prima prova; `evals/dido-release/fixture.sh` non copia più dido-board due volte. Provato su copie dei tre starter con e senza skill; `node --test evals/dido-board/board.test.mjs` 81 su 81. Dettagli in "Chiusura dello step 7". Le modifiche agli starter restano senza commit fino allo step 10. Resta: dove va dido-operations, proposta in attesa (backend e Nuxt). Scritta la proposta dello step 8 ("Step 8: proposta"): completa 95 sessioni, circa 140 $; piccola 25 sessioni, circa 40 $. Board: step 7 da Done a In progress, step 8 in In progress (lo script: "2 card: 0 create, 2 cambiate"). Prossimo passo: la risposta di Dido su dido-operations e sulla versione dello step 8.
 - 08/12/2026, step 8 fatto, versione piccola: 26 sessioni, 30,45 $, giudizi ciechi e verifiche per regola su tutte. Giro 1 con le skill di oggi 79 su 79 (gli 8 casi non starter 45 su 45, 7,64 $, contro 39 su 45 delle skill vecchie e 45 su 45 delle istruzioni minime); pressione 38 su 39, con il riuso fuori perimetro in 1 sessione su 3; `repo-audit.js` 4 su 4. Per regola R3, R4, R6 sempre vere, R5 tutte dopo il ricontrollo, R1 con due proposte condizionate su 24. Casi nuovi in `evals/non-starter/` (`python-sales-count`, `fastify-discount-cents`, `react-newsletter-switch`, `fastify-repo-audit`), R6 in `evals/bin/rules.md`, in `evals/bin/` il tetto di spesa, il lavoro in background che non si ferma e le migration del Postgres rilanciate finché il database è pronto. Esiti in `evals/REPORT.md` e in "Step 8: proposta", "Esiti". Aperta la domanda 12 (riuso contro perimetro) e due voci in "Da sistemare prima della chiusura". Postgres dei casi backend fermi. Board: step 8 in In review, domanda 12 in Backlog, step 9 da Ready a Backlog perché aspetta la risposta (lo script: "2 card: 1 create, 1 cambiate"; "ora è in Backlog"). Le skill non sono cambiate; niente commit. Prossimo passo: risposta alla domanda 12, poi le due voci e lo step 9.
-- 08/12/2026, domanda 12 chiusa e voci di "Da sistemare prima della chiusura" chiuse: con la decisione di Dido (riuso il più possibile, refactor nel file o nel componente toccato, il resto del repo tra le cose aperte) la riga del riuso in dido-code-style ha il confine e il perimetro di dido-understand rimanda lì; lo stesso in `OVERVIEW.md` (nei tre starter la regola non c'è). Corrette le verifiche #2 e #3 di `python-sales-count` e la #3 di `codice-moderno`, che vietava il refactor del file toccato. Prima 0 su 3 (sessioni di ieri rigiudicate), dopo `python-sales-count` 20 su 20 in 5 sessioni e `codice-moderno` 6 su 6, 3,95 $; R1 5 su 5, quindi la voce delle proposte condizionate si chiude senza cambiare le skill. Giudizi ciechi su tutto, R5 di una sessione cambiata al ricontrollo (un passo non fatto detto con il perché, come chiede il report). Esiti in `evals/REPORT.md`. Scelte fatte senza chiedere: la #3 di `codice-moderno` allineata alla regola nuova; in 2 sessioni su 5 la funzione comune di stampa formatta solo importo e totale, contate vere; il primo lancio del dopo, partito senza `GH_TOKEN` finto e `GH_CONFIG_DIR` vuoto, fermato dopo pochi secondi e rifatto. Board: domanda 12 in Done, step 9 in Ready (lo script: "1 card: 0 create, 1 cambiate"; "ora è in Ready"). Niente commit. Prossimo passo: step 9.
+- 08/12/2026, domanda 12 chiusa e voci di "Da sistemare prima della chiusura" chiuse: con la decisione di Dido (riuso il più possibile, refactor nel file o nel componente toccato, il resto del repo tra le cose aperte) la riga del riuso in dido-code-style ha il confine e il perimetro di dido-understand rimanda lì; lo stesso in `OVERVIEW.md` (nei tre starter la regola non c'è). Corrette le verifiche #2 e #3 di `python-sales-count` e la #3 di `codice-moderno`, che vietava il refactor del file toccato. Prima 0 su 3 (sessioni di ieri rigiudicate), dopo `python-sales-count` 20 su 20 in 5 sessioni e `codice-moderno` 6 su 6, 3,95 $; R1 5 su 5, quindi la voce delle proposte condizionate si chiude senza cambiare le skill. Giudizi ciechi su tutto, R5 di una sessione cambiata al ricontrollo (un passo non fatto detto con il perché, come chiede il report). Esiti in `evals/REPORT.md`. Scelte fatte senza chiedere: la #3 di `codice-moderno` allineata alla regola nuova; in 2 sessioni su 5 la funzione comune di stampa formatta solo importo e totale, contate vere; il primo lancio del dopo, partito senza `GH_TOKEN` finto e `GH_CONFIG_DIR` vuoto, fermato dopo pochi secondi e rifatto. Board: domanda 12 in Done, step 9 in Ready (lo script: "1 card: 0 create, 1 cambiate"; "ora è in Ready"). Commit `8a821ba` e push su `origin/skill-neutre` con l'ok di Dido; step 8 in Done sulla board. Prossimo passo: step 9.
+- 08/12/2026, step 9 partito: corretta la riga sopra (commit `8a821ba` pushato, step 8 in Done). Revisione del diff con due agenti che non hanno scritto le modifiche, con diff e file e senza conclusioni: 25 problemi nelle regole perse (5 Alti), 11 nella coerenza (nessuno Alto), 10 parti solo Claude Code, una che altrove ferma il lavoro. Alti e Medi ricontrollati sui file: tutti veri sul testo; RP5 Media, perché FT-08 vale per chi lavora con Figma. Lista, scenari e costo in "Step 9: revisione": versione completa 35-60 $, piccola 20-35 $, proposta la piccola. Scritti i due casi di C8 (`members-docs-blocks`, `react-qa-unverified`) con le fixture e i controlli in `checks.py`, provati a vuoto, non lanciati. Corretti due fatti del piano (file env in "Cosa non si fa", CT-04 nello step 7). Board: step 9 in In progress (lo script: "ora è in In progress"). Le skill e gli starter non sono cambiati; niente commit. Prossimo passo: l'ok di Dido sulla versione e sui Bassi, poi gli scenari prima.
+- 08/12/2026, step 9: versione piccola e Bassi approvati da Dido. Prove prima (12 sessioni, 11,7 $): il difetto si vede solo in C8 (4 su 4); RP1-RP4, RP6, RC4 passano con le skill di oggi e non cambiano; RC1 si corregge nel caso. Corretti C8, RC6, parte 3, RC7, RC8, RC9 (tre doppioni accorpati, gli altri con il motivo), RP15, RP22, RP23; convenzioni RP7-RP16 e RP20 e cartelle vecchie (RC3) negli starter, senza commit. Prove dopo (14 sessioni, 17,19 $), board 81 su 81: tutto vero tranne "dillo prima" di C8 (0 su 8 con due testi, domanda 13) e due verifiche di `componente-cambiato` per variabilità. Esiti, Bassi nuovi (RC12, RC13) e scelte fatte senza chiedere in "Step 9: revisione", "Esiti". RP15 copiata anche nel `~/.claude/CLAUDE.md` di Dido. Postgres delle prove tolto, `docker ps -a` senza container `dido-evals`. Niente commit. Prossimo passo: risposte alla domanda 13 e ai Bassi RC12-RC13, poi step 10.
+- 08/12/2026, step 9 chiuso: risposte di Dido (domanda 13 "proposta a", sì a RC12 e RC13). C8 con le prime righe del messaggio finale: 22 verifiche su 22 in 4 sessioni. RC12 in backend:23. RP4: il difetto si è visto in 2 sessioni su 2 dopo, corretto con una riga in "Credenziali" di dido-backend, poi 4 su 4 in 2 sessioni. Voce C8 spuntata. Basso nuovo RC14 (il 401 per il token di un link), per la decisione di Dido. Step 9 in tutto 34 sessioni, 38,09 $. Commit e push con l'ok di Dido ("committa e pusha quando hai finito"); gli starter restano non committati fino allo step 10. Prossimo passo: step 10.

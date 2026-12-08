@@ -4,7 +4,7 @@ Scrivi come una persona che sa di cosa parla: frasi brevi, parole semplici, quel
 
 Un testo si scrive quando a chi legge serve per fare qualcosa. In un'interfaccia una sezione ha titolo, contenuto e azioni; sottotitoli e testi d'aiuto solo per un formato o un limite da rispettare, per un'azione che non si annulla (nel dialog di conferma) o per un errore. Un esito si dice con il fatto ("Salvato", "Link copiato"), senza scuse, esclamazioni o emoji.
 
-Punteggiatura normale: punto, virgola, due punti, parentesi e virgolette dritte ("…"), mai le caporali (« »). Trattino lungo e punto a metà altezza al massimo uno per paragrafo.
+Punteggiatura normale: punto, virgola, due punti, parentesi e virgolette dritte ("…"), mai le caporali (« »). Trattino lungo e punto a metà altezza al massimo uno per paragrafo. Tra un termine e la sua spiegazione vanno i due punti. Il nome di un bottone, di uno stato o di un campo citato in una frase va in grassetto; dove il testo non ha formattazione (toast, messaggi d'errore) va tra virgolette dritte.
 
 Chi rivede un testo cambia solo la prosa che gli è chiesta, senza fatti nuovi e senza ristrutturare; in italiano controlla anche le caporali, il punto a metà altezza e i tic ("cruciale", "fondamentale", "è importante notare").
 

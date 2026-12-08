@@ -20,7 +20,7 @@ Il metodo dei backend, con qualunque linguaggio, framework e database: API, serv
   - `400` input sbagliato, anche con un token valido (una password corrente errata);
   - `401` solo token, sessione, credenziali o codice non validi: è il segnale per il refresh o il logout;
   - `403` permesso negato; `404` non trovato; `409` conflitto, anche tra scritture concorrenti; `429` troppe richieste;
-  - un servizio da cui la richiesta dipende che non risponde (la mail con il codice, un pagamento) è un 5xx con il codice che il progetto usa per quel caso, mai un 500 generico.
+  - un servizio da cui la richiesta dipende che non risponde (la mail con il codice, un pagamento) è un 5xx con il codice che il progetto usa per quel caso, mai un 500 generico; dove direbbe se un account esiste (reinvio della verifica, reset), la risposta resta la stessa e l'errore va nel log.
   Perché: un 401 per una password corrente sbagliata slogga chi l'ha solo digitata male, e un servizio giù il client lo riprova, un input sbagliato no.
 - In produzione un errore inatteso ha un messaggio generico; il dettaglio e lo stack vanno nei log del server, e lo stesso vale per la readiness. Perché: un messaggio del database dice a chi attacca come è fatto il sistema.
 - La health dice solo che il processo è vivo. La readiness controlla anche ciò senza cui il servizio non lavora (il database), non un servizio esterno che serve solo ad alcune operazioni. Perché: una readiness che cade con il servizio esterno toglie dal giro tutto il servizio, anche le parti che non lo usano.
@@ -46,6 +46,7 @@ Il metodo dei backend, con qualunque linguaggio, framework e database: API, serv
 
 - Le password con un hash lento fatto per le password (bcrypt, argon2). Token di sessione, codici e link monouso si salvano solo come hash: in chiaro stanno solo dove vengono consegnati. Perché: una copia del database non deve aprire nessun account.
 - Il login con un utente che non esiste fa lo stesso lavoro di uno vero (l'hash di una password finta). Perché: dai tempi di risposta si capirebbe quali account esistono.
+- Un token o un codice sconosciuto, scaduto o già usato ha la stessa risposta, anche nella verifica dell'email, nel reset e negli inviti; il motivo va nel log. Perché: chi prova token a caso non deve sapere quali sono esistiti.
 - La password di un account nuovo la sceglie chi apre il link arrivato nella casella (verifica email o invito), mai chi registra l'account. Fino al link l'account ha una password casuale; la verifica imposta quella scelta e chiude, nella stessa transazione, sessioni e codici aperti prima. Perché: altrimenti un estraneo registra l'email di un altro con una password sua e, quando il proprietario verifica l'indirizzo, entra in un account verificato.
 - Disattivare un account o cambiarne la password chiude le sue sessioni nella stessa transazione. Perché: una sessione rubata deve finire quando il proprietario cambia la password.
 
@@ -58,7 +59,7 @@ Il metodo dei backend, con qualunque linguaggio, framework e database: API, serv
 
 ## Dati
 
-- Lo schema cambia solo con le migration del progetto. Perché: uno schema cambiato a mano non si ripete in produzione né sul database di un collega.
+- Lo schema cambia solo con una migration versionata, creata con il comando del progetto: mai con comandi che allineano lo schema senza migration, SQL lanciato da un client o un'interfaccia grafica, nemmeno per le estensioni o il DDL temporaneo. Perché: uno schema cambiato a mano non si ripete in produzione né sul database di un collega.
 - Le query prendono i campi da un elenco esplicito. Perché: un campo nuovo, come un hash o un token, non finisce in una risposta per sbaglio.
 - Le colonne usate per filtrare, unire o ordinare in una tabella che cresce hanno un indice. Perché: senza, la query va bene con cento righe e blocca il database con un milione.
 - Dove due scritture concorrenti possono scontrarsi (posti, saldi, stati), lo scontro si rileva: una scrittura condizionata, un vincolo, una transazione che fallisce. Chi perde riceve un 409 che può riprovare, mai un dato sbagliato. Il modo lo decide il progetto; se non lo dice, il più semplice che regge con i processi che ha. Perché: due persone che comprano l'ultimo posto insieme non devono averlo tutte e due.

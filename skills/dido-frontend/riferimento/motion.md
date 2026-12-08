@@ -4,7 +4,7 @@ Da leggere prima di toccare qualcosa che si muove: un'animazione, una modale, un
 
 ## Come si anima
 
-- Un tipo di movimento si fa sempre con la stessa tecnica, e un movimento che si ripete esiste una volta sola, riusato dagli altri. Perché: due tecniche per lo stesso gesto si muovono in modo diverso e si rompono in punti diversi.
+- Un tipo di movimento si fa sempre con la stessa tecnica, e un movimento che si ripete si riusa come dice dido-code-style. Perché: due tecniche per lo stesso gesto si muovono in modo diverso e si rompono in punti diversi.
 - Gli strumenti temporanei (selettori di varianti, dati di prova, pagine di prototipo, marcatori di debug) non toccano i componenti del sito e si tolgono prima di chiudere. Perché: restano nel sito senza che nessuno li veda.
 
 ## Modali e popover

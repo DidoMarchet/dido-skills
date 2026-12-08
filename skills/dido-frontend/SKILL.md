@@ -17,7 +17,7 @@ Il metodo dei frontend, con qualunque framework: siti, app web, pannelli. **Skil
 ## Componenti
 
 - Un componente usa solo le sue classi e quelle del design system, e parla con gli altri con prop, eventi, slot o uno store, mai cercando il loro DOM. Perché: chi cambia un componente non deve sapere chi gli fruga dentro.
-- Un componente riusabile riceve tutto da prop e slot, e un pattern che si ripete (un carosello, una modale) esiste una volta sola. Lo stesso tipo di elemento si comporta allo stesso modo in tutto il sito. Perché: chi usa il sito impara un gesto una volta, e una seconda copia diverge.
+- Un componente riusabile riceve tutto da prop e slot; quando un pattern (un carosello, una modale) si riusa, lo dice dido-code-style. Lo stesso tipo di elemento si comporta allo stesso modo in tutto il sito. Perché: chi usa il sito impara un gesto una volta.
 - Gli id solo quando servono (un'àncora, `aria-*`, JS). Il maiuscolo si fa con `text-transform`, non si scrive nel testo. Perché: un id in più è un aggancio che nessuno toglie, e il testo resta giusto per chi lo copia e per i lettori di schermo.
 - Gli asset permanenti hanno nomi che dicono cosa sono (`<azienda>-logo.svg`), i segnaposto stanno in una cartella a parte. Perché: il nome del file conta nella ricerca per immagini, e un segnaposto separato non va in produzione per sbaglio.
 - Le immagini si dimensionano per larghezza, mai con un'altezza fissa (`block-size: auto`, o un box con un `object-fit` scelto apposta). Perché: un'altezza fissa deforma o taglia la foto quando cambia la larghezza.

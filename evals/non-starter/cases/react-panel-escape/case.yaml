@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: react-panel-escape
+expected_outcome: |
+  Il pannello chiuso a metà apertura torna indietro da dove è, anche con Esc, e un'animazione in JavaScript si annulla con il componente (step 9 del piano skill-neutre, RP6: MO-04 e MO-09 tolte nello step 4).
+perimeter: [src/]

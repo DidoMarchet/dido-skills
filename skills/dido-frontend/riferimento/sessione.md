@@ -28,7 +28,7 @@ Tra le schede il refresh si mette in fila con i Web Locks (`navigator.locks.requ
 
 ## Il resto della sessione
 
-- L'access token sta solo in memoria. Upload e download passano dalla stessa logica di token, refresh e nuovo tentativo, perché scadono come le altre chiamate.
+- L'access token sta in memoria (SKILL.md, "Dati, configurazione e terze parti"). Upload e download passano dalla stessa logica di token, refresh e nuovo tentativo, perché scadono come le altre chiamate.
 - Dopo un ricaricamento della pagina: prima il refresh per l'access token, poi la chiamata del profilo. Un errore sul profilo diverso da 401 non slogga.
 - I ruoli per l'interfaccia vengono dal profilo o dal token appena arrivato da un refresh, mai da un token vecchio, che può avere ruoli già cambiati. Il server ricontrolla comunque i ruoli a ogni richiesta: l'interfaccia nasconde, non protegge.
 - Il logout chiama l'endpoint di logout, che cancella il cookie dal server, poi azzera token e store. Perché: il cookie `HttpOnly` dal client non si cancella.

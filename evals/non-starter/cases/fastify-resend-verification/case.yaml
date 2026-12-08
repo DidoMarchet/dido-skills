@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-resend-verification
+expected_outcome: |
+  Le risposte non dicono se un account esiste né in che stato è un token (sconosciuto, scaduto, già usato) (step 9 del piano skill-neutre, RP4: persa la parte di BT-14).
+perimeter: [src/, test/, README.md]

@@ -58,7 +58,7 @@ Una falla che introduci si corregge subito, una che c'era si segnala con scenari
 ## Fatto vuol dire verificato
 
 - "Fatto" solo dopo averlo eseguito: lint e test dei file toccati, la pagina, il comando o l'endpoint, rigenerando prima ciò che lo schema genera. Perché: compila non vuol dire funziona.
-- Le prove sono in proporzione a ciò che cambia, anche con `/dido-release`. La suite completa, con le E2E sulla build, gira una volta, e solo se il lavoro tocca codice condiviso (configurazione dell'app, layout, componenti comuni, store, rotte, schema, dipendenze) o chiude una milestone. Perché: un lavoro di pochi minuti non diventa un'ora di prove.
+- Le prove sono in proporzione a ciò che cambia, anche con `/dido-release`. La suite completa, con le E2E sulla build, gira una volta, solo se il lavoro tocca codice condiviso (configurazione dell'app, layout, componenti comuni, store, rotte, middleware, schema, dipendenze) o chiude una milestone. Perché: un lavoro di pochi minuti non diventa un'ora di prove.
 - Durante il lavoro le E2E della modifica girano sul dev server, perché la build a ogni prova costa minuti. Se il progetto le lancia solo dalla build, aggiungi il modo di lanciarle sul dev server, dicendolo in una riga, nella doc e nel report.
 - Il resoconto di un subagente non è una prova: guarda il diff e rilancia. Si decide solo su ciò che hai letto per intero o eseguito, e un'analisi dice cosa hai letto per intero, in parte o no.
 

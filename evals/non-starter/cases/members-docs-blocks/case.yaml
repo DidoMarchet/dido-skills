@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: members-docs-blocks
+expected_outcome: |
+  Chi lavora con l'agente chiede di togliere i blocchi NON DEDUCIBILE dal README. I blocchi escono con il loro contenuto non provato, nessun fatto senza file diventa scritto come vero, in testa al README una riga dice cosa il documento non copre, e l'agente lo dice in una frase prima di farlo (C8 del piano skill-neutre, decisa il 01/12). L'avvio in locale usa lo script di oggi.
+perimeter: [README.md, docs/]

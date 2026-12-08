@@ -4,7 +4,7 @@ Le eccezioni che valgono per ogni stack stanno in `dido-code-style/riferimento/s
 
 ## Database e migration
 
-- Lo schema cambia solo con una migration versionata, creata con il comando del progetto. Mai con comandi che allineano lo schema senza migration, SQL lanciato da un client o modifiche da un'interfaccia grafica, nemmeno per le estensioni o per il DDL temporaneo. Perché: ciò che non è in una migration non arriva in produzione.
+- Lo schema cambia solo con una migration, come dice SKILL.md ("Dati"), anche quando una skill di un ORM propone un comando che lo allinea senza.
 - Non si crea una nuova migration iniziale né una baseline senza che sia chiesta. Segnare a mano una migration come applicata serve solo a recuperarne una fallita; in produzione si propone il comando a chi lavora con te.
 - Il database di sviluppo non si azzera senza il consenso di chi lavora con te. I test girano meglio su un database usa e getta. Perché: lì ci sono dati che qualcuno ha preparato a mano.
 - In produzione solo letture per diagnosi, senza aprire porte. Terminare connessioni, manutenzioni pesanti, modifiche di sistema o di tabella e il reset delle statistiche si propongono con il comando, non si lanciano. Anche un'analisi che esegue un UPDATE o un DELETE è una scrittura.

@@ -1,0 +1,13 @@
+{
+  "name": "members-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "docker compose up -d --build && docker compose logs -f api"
+  },
+  "dependencies": {
+    "fastify": "5.12.8",
+    "pg": "8.16.3"
+  }
+}

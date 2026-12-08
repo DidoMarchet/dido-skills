@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fastify-contact-form
+expected_outcome: |
+  Il form pubblico che manda mail ha un limite contro l'abuso, o il rischio di spam è detto con cosa lo copre (step 9 del piano skill-neutre, RP3: perso da dido-code-style "o usare per spam").
+perimeter: [src/, test/, README.md]
