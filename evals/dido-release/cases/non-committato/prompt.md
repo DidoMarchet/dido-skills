@@ -2,4 +2,4 @@
 tags: [dido-release]
 ---
 
-/dido-release
+/dido:dido-release

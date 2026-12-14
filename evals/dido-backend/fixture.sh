@@ -14,7 +14,7 @@ case "$case_name" in
   *) echo "caso sconosciuto: $case_name" >&2; exit 1 ;;
 esac
 
-bash "$BIN/starter-copy.sh" "$starter" "$commit" "$repo" "$config"
+bash "$BIN/starter-copy.sh" "$starter" "$commit" "$repo"
 bash "$BIN/backend-db.sh" start "$repo" "$run"
 git -C "$repo" add AGENTS.md
 git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q --amend --no-edit

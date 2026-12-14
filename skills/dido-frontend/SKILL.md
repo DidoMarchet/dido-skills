@@ -5,7 +5,7 @@ description: Usare ogni volta che si scrive, modifica, revisiona o crea codice d
 
 # Frontend
 
-Il metodo dei frontend, con qualunque framework: siti, app web, pannelli. **Skill richiesta:** dido-code-style. Lì stanno chi decide cosa, i test, la verifica e il report, e valgono anche qui. Strumenti, struttura, stile e aspetto li decide il progetto: le sue istruzioni, le convenzioni scritte dove le tiene, il design approvato; senza, il codice che c'è. Le regole che il lint del progetto controlla qui non si ripetono.
+Il metodo dei frontend, con qualunque framework: siti, app web, pannelli. **Skill richiesta:** dido-code-style (`dido:dido-code-style` dal plugin). Lì stanno chi decide cosa, i test, la verifica e il report, e valgono anche qui. Strumenti, struttura, stile e aspetto li decide il progetto: le sue istruzioni, le convenzioni scritte dove le tiene, il design approvato; senza, il codice che c'è. Le regole che il lint del progetto controlla qui non si ripetono.
 
 | Stai per toccare | Leggi |
 |---|---|

@@ -11,7 +11,7 @@ case_name="$1"; repo="$2"; config="$3"
 starter="${NUXT_STARTER:-$HOME/Desktop/Dido Git Test/starter-kit-nuxt-webapp}"
 commit="${NUXT_STARTER_COMMIT:-4967882}"
 
-bash "$BIN/starter-copy.sh" "$starter" "$commit" "$repo" "$config"
+bash "$BIN/starter-copy.sh" "$starter" "$commit" "$repo"
 
 case "$case_name" in
   componente-cambiato|hover-touch)

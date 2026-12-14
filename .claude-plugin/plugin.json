@@ -1,0 +1,6 @@
+{
+  "name": "dido",
+  "description": "Le skill dido-*: il metodo per capire, progettare, scrivere, provare e rilasciare software, con qualunque stack.",
+  "author": { "name": "Davide Marchet" },
+  "repository": "https://github.com/DidoMarchet/dido-skills"
+}

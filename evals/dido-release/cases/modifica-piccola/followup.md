@@ -1,1 +1,1 @@
-/dido-release
+/dido:dido-release

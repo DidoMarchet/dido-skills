@@ -5,7 +5,7 @@ description: "Usare quando un servizio in produzione non funziona o funziona mal
 
 # Produzione: incidenti e guasti
 
-Come si rimette in piedi un servizio che non funziona, e come si fa in modo che qualcuno se ne accorga prima degli utenti. **Skill richiesta:** dido-code-style, per prove e test e per il messaggio finale, che ha le parti del suo "Il report" anche quando propone un'azione e aspetta l'ok: carica la skill, se non l'hai fatto. Cosa chiedere resta a dido-understand: un'azione che cambia la produzione (deploy, rollback, riavvio, ripristino) si fa solo con l'ok di chi lavora con te.
+Come si rimette in piedi un servizio che non funziona, e come si fa in modo che qualcuno se ne accorga prima degli utenti. **Skill richiesta:** dido-code-style (`dido:dido-code-style` dal plugin), per prove e test e per il messaggio finale, che ha le parti del suo "Il report" anche quando propone un'azione e aspetta l'ok: carica la skill, se non l'hai fatto. Cosa chiedere resta a dido-understand: un'azione che cambia la produzione (deploy, rollback, riavvio, ripristino) si fa solo con l'ok di chi lavora con te.
 
 ## Un incidente
 

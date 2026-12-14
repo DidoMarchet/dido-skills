@@ -4,11 +4,13 @@
 #
 # La copia la prepara la skill con evals/<skill>/fixture.sh <caso> <repo> <config> <run>,
 # che può scrivere <run>/session.env (variabili esportate per la sessione).
+# Le dido-* arrivano solo dal plugin di questo repo, con --plugin-dir, in tutte e due le config.
 # Senza skill, la skill provata è bloccata con --disallowedTools; nei casi non-starter, che
 # provano le dido-* insieme, sono bloccate tutte. La descrizione resta comunque nell'elenco delle skill.
 set -uo pipefail
 BIN="$(cd "$(dirname "$0")" && pwd)"
 EVALS="$(dirname "$BIN")"
+PLUGIN="$(dirname "$EVALS")"
 iteration="$1"; skill="$2"; case_name="$3"; config="$4"; run_name="$5"
 run="$iteration/$skill/$case_name/$config/$run_name"
 rm -rf "$run"; mkdir -p "$run/outputs"
@@ -26,14 +28,15 @@ rm -f "$run/start-index"
 
 blocked=()
 if [ "$config" = without_skill ]; then
-  denied="Skill($skill)"
+  names=("$skill")
   if [ "$skill" = non-starter ]; then
-    # Skill(dido-*) non vale come pattern: servono i nomi, uno per uno, separati da virgole.
-    denied=""
-    for skill_dir in "$(dirname "$EVALS")"/skills/dido-*/; do
-      denied="$denied${denied:+,}Skill($(basename "$skill_dir"))"
-    done
+    names=()
+    for skill_dir in "$PLUGIN"/skills/dido-*/; do names+=("$(basename "$skill_dir")"); done
   fi
+  # Skill(dido-*) non vale come pattern: servono i nomi, uno per uno, separati da virgole. Una
+  # skill del plugin si chiama dido:<nome> ma si carica anche con il nome nudo: si bloccano i due.
+  denied=""
+  for name in "${names[@]}"; do denied="$denied${denied:+,}Skill($name),Skill(dido:$name)"; done
   blocked=(--disallowedTools "$denied")
 fi
 
@@ -53,9 +56,13 @@ fi
 # settings.json accanto a prompt.md, che prende il posto di quello comune.
 settings="$BIN/settings.json"
 [ -f "$case_dir/settings.json" ] && settings="$case_dir/settings.json"
+# --setting-sources project lascia fuori impostazioni, skill e plugin dell'utente (anche il plugin
+# dido installato) e con loro ~/.claude/CLAUDE.md: le regole di scrittura e di codice che ogni
+# persona ha nel suo CLAUDE.md arrivano da claude/CLAUDE.md di questo repo.
 common=(--model claude-opus-5-5 --output-format stream-json --verbose
   --permission-mode acceptEdits --allowedTools "Bash,Read,Edit,Write,Glob,Grep,Skill,Agent"
-  --settings "$settings")
+  --settings "$settings" --setting-sources project --plugin-dir "$PLUGIN"
+  --append-system-prompt-file "$PLUGIN/claude/CLAUDE.md")
 # MAX_BUDGET_USD mette un tetto alla spesa di ogni sessione (un'analisi completa può costare molto).
 [ -n "${MAX_BUDGET_USD:-}" ] && common+=(--max-budget-usd "$MAX_BUDGET_USD")
 # Senza, claude -p ferma il lavoro in background (un Workflow, un subagente) 10 minuti dopo l'ultimo

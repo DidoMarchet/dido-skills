@@ -5,7 +5,7 @@ description: Usare ogni volta che si scrive, modifica, rifattorizza, corregge o 
 
 # Metodo di lavoro sul codice
 
-Prima di toccare il codice carica dido-understand: cosa leggere, l'obiettivo, il perimetro, quando chiedere e quando fermarsi. Per un frontend o un backend carica anche la skill dello stack (dido-frontend, dido-backend); per un lavoro di più passi o sessioni, dido-planning. Per analizzare un repo, un modulo o una cartella leggi `analisi.md`; prima di usare una skill che non è `dido-*`, `riferimento/skill-di-terzi.md` e quello della skill dello stack.
+Prima di toccare il codice carica dido-understand (`dido:dido-understand` dal plugin): cosa leggere, l'obiettivo, il perimetro, quando chiedere e quando fermarsi. Per un frontend o un backend carica anche la skill dello stack (dido-frontend, dido-backend; dal plugin `dido:dido-frontend`, `dido:dido-backend`); per un lavoro di più passi o sessioni, dido-planning (`dido:dido-planning`). Per analizzare un repo, un modulo o una cartella leggi `analisi.md`; prima di usare una skill che non è `dido-*`, `riferimento/skill-di-terzi.md` e quello della skill dello stack.
 
 ## Chi decide cosa
 
@@ -58,13 +58,13 @@ Una falla che introduci si corregge subito, una che c'era si segnala con scenari
 ## Fatto vuol dire verificato
 
 - "Fatto" solo dopo averlo eseguito: lint e test dei file toccati, la pagina, il comando o l'endpoint, rigenerando prima ciò che lo schema genera. Perché: compila non vuol dire funziona.
-- Le prove sono in proporzione a ciò che cambia, anche con `/dido-release`. La suite completa, con le E2E sulla build, gira una volta, solo se il lavoro tocca codice condiviso (configurazione dell'app, layout, componenti comuni, store, rotte, middleware, schema, dipendenze) o chiude una milestone. Perché: un lavoro di pochi minuti non diventa un'ora di prove.
+- Le prove sono in proporzione a ciò che cambia, anche con `/dido:dido-release`. La suite completa, con le E2E sulla build, gira una volta, solo se il lavoro tocca codice condiviso (configurazione dell'app, layout, componenti comuni, store, rotte, middleware, schema, dipendenze) o chiude una milestone. Perché: un lavoro di pochi minuti non diventa un'ora di prove.
 - Durante il lavoro le E2E della modifica girano sul dev server, perché la build a ogni prova costa minuti. Se il progetto le lancia solo dalla build, aggiungi il modo di lanciarle sul dev server, dicendolo in una riga, nella doc e nel report.
 - Il resoconto di un subagente non è una prova: guarda il diff e rilancia. Si decide solo su ciò che hai letto per intero o eseguito, e un'analisi dice cosa hai letto per intero, in parte o no.
 
 ## Commit
 
-Solo quando lo chiede chi lavora con te, a parole o con `/dido-release`, e gli altri agenti sul repo hanno finito. Con il via libera a commit e push di un lavoro li fai tu. Più sessioni sullo stesso repo: un worktree ciascuna. `git add` per nome dei soli file del tuo lavoro; il push solo con il suo ok. Perché: un commit non prende mai a metà il lavoro di un altro.
+Solo quando lo chiede chi lavora con te, a parole o con `/dido:dido-release`, e gli altri agenti sul repo hanno finito. Con il via libera a commit e push di un lavoro li fai tu. Più sessioni sullo stesso repo: un worktree ciascuna. `git add` per nome dei soli file del tuo lavoro; il push solo con il suo ok. Perché: un commit non prende mai a metà il lavoro di un altro.
 
 ## Il report
 

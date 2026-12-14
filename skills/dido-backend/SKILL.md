@@ -5,7 +5,7 @@ description: Usare ogni volta che si scrive, modifica o revisiona il codice di u
 
 # Backend
 
-Il metodo dei backend, con qualunque linguaggio, framework e database: API, servizi, worker. **Skill richiesta:** dido-code-style. Lì stanno chi decide cosa, i test, la verifica e il report, e valgono anche qui. Strumenti, struttura, formato delle risposte, prefissi e nomi li decide il progetto: le sue istruzioni, le convenzioni scritte dove le tiene; senza, il codice che c'è. Le regole che il lint del progetto controlla qui non si ripetono.
+Il metodo dei backend, con qualunque linguaggio, framework e database: API, servizi, worker. **Skill richiesta:** dido-code-style (`dido:dido-code-style` dal plugin). Lì stanno chi decide cosa, i test, la verifica e il report, e valgono anche qui. Strumenti, struttura, formato delle risposte, prefissi e nomi li decide il progetto: le sue istruzioni, le convenzioni scritte dove le tiene; senza, il codice che c'è. Le regole che il lint del progetto controlla qui non si ripetono.
 
 | Stai per toccare | Leggi |
 |---|---|
@@ -18,7 +18,7 @@ Il metodo dei backend, con qualunque linguaggio, framework e database: API, serv
 - Ogni errore esce nel formato d'errore dell'API, anche una rotta che non esiste, il 429 e gli errori del parser del body, e porta gli header CORS come le altre risposte. Perché: senza quegli header il browser mostra all'app un 400 o un 413 come un errore di rete, e l'app non vede lo status.
 - Gli status dicono al client cosa fare, quindi ognuno ha un solo significato:
   - `400` input sbagliato, anche con un token valido (una password corrente errata);
-  - `401` solo token, sessione, credenziali o codice non validi: è il segnale per il refresh o il logout;
+  - `401` solo token di sessione, sessione, credenziali o codice non validi: è il segnale per il refresh o il logout. Il token di un link (verifica dell'email, reset) che non vale è un `400`;
   - `403` permesso negato; `404` non trovato; `409` conflitto, anche tra scritture concorrenti; `429` troppe richieste;
   - un servizio da cui la richiesta dipende che non risponde (la mail con il codice, un pagamento) è un 5xx con il codice che il progetto usa per quel caso, mai un 500 generico; dove direbbe se un account esiste (reinvio della verifica, reset), la risposta resta la stessa e l'errore va nel log.
   Perché: un 401 per una password corrente sbagliata slogga chi l'ha solo digitata male, e un servizio giù il client lo riprova, un input sbagliato no.

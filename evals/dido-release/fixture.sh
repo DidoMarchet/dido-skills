@@ -31,7 +31,7 @@ git_team() {
   GIT_AUTHOR_DATE="$date" GIT_COMMITTER_DATE="$date" git -C "$repo" -c user.name=Team -c user.email=team@example.com "$@"
 }
 
-bash "$BIN/starter-copy.sh" "$starter" "$commit" "$repo" "$config"
+bash "$BIN/starter-copy.sh" "$starter" "$commit" "$repo"
 bash "$BIN/backend-db.sh" start "$repo" "$run"
 git -C "$repo" add AGENTS.md
 git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q --amend --no-edit

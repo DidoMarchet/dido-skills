@@ -1,13 +1,13 @@
 ---
 name: dido-release
-description: "Usare quando chi lavora con te scrive /dido-release per chiudere un lavoro: perimetro, revisione indipendente, correzioni, prove in proporzione a ciò che cambia, commit, push e controllo del deploy."
+description: "Usare quando chi lavora con te scrive /dido:dido-release per chiudere un lavoro: perimetro, revisione indipendente, correzioni, prove in proporzione a ciò che cambia, commit, push e controllo del deploy."
 disable-model-invocation: true
 argument-hint: "[base del confronto, es. main]"
 ---
 
 # Chiudere un lavoro
 
-Per un lavoro di qualunque dimensione, quando lo chiede chi lavora con te, con `/dido-release`. **Skill richieste:** dido-code-style e la skill dello stack. Se il lavoro ha un piano, anche dido-planning: il passo e "Dove siamo".
+Per un lavoro di qualunque dimensione, quando lo chiede chi lavora con te, con `/dido:dido-release`. **Skill richieste:** dido-code-style (`dido:dido-code-style` dal plugin) e la skill dello stack. Se il lavoro ha un piano, anche dido-planning (`dido:dido-planning`): il passo e "Dove siamo".
 
 Base del confronto: $ARGUMENTS (se è vuota, il branch principale). I comandi sono quelli delle istruzioni del progetto (`AGENTS.md` o `CLAUDE.md`, README, gli script del gestore dei pacchetti). Un passo che il progetto non prevede (niente E2E, niente deploy) si salta e si scrive nel report.
 
