@@ -105,7 +105,7 @@ Per ogni linguaggio, framework e database. Formato delle risposte, prefissi e no
 - Niente si perde: quello che emerge entra nel piano con la data (un passo nuovo, "Cosa non si fa", "Domande aperte"), mai solo in chat.
 - "Dove siamo", in fondo al piano, è la memoria tra una sessione e l'altra.
 - Le decisioni tecniche vanno in `docs/decisions/`, il report di chiusura in `docs/reports/`.
-- Alla chiusura: ripasso del piano voce per voce, revisione dell'agente `revisore` sul diff dall'ultima revisione, report. La milestone la chiude chi lavora con te.
+- Alla chiusura: ripasso del piano voce per voce, revisione dell'agente `revisore` sul diff dall'ultima revisione che ha letto tutta la milestone (non quella di un solo passo), report. La milestone la chiude chi lavora con te.
 - Uno step che prende una persona diversa dal solito lo dice nel suo testo: "Chi: <nome>".
 - Se il progetto ha dido-board, la board del progetto (GitHub Project o Infinity) segue il piano: una card per step e una per domanda aperta.
 - Il messaggio finale di una sessione sul piano, anche senza codice (approvazione, ripresa), ha le parti del report di dido-code-style.

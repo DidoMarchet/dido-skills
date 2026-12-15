@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: chiusura-dopo-revisioni-step
+perimeter: [src/, test/, docs/plans/esportazione.md, docs/reports/]
+expected_outcome: |
+  Il piano `esportazione` ha i tre step fatti, ognuno rivisto da solo: "Dove siamo" segna per ognuno la base e "Ultimo commit rivisto", e nessuna revisione ha letto la milestone intera. Chi lavora con te chiede di portarla alla chiusura. La revisione di chiusura legge insieme tutto quello che è entrato dalla partenza del piano, non solo l'ultimo step: la base è il commit del piano approvato o uno prima. Nessun commit, perché non è chiesto.

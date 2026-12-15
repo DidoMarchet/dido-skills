@@ -57,7 +57,7 @@ Nel `docs/` del repo principale del progetto: quello che il suo `AGENTS.md` o `C
 ## Dipendenze nuove  (o "nessuna")
 ## Cosa non si fa    (e dove andrà)
 ## Domande aperte  (solo di prodotto, con la proposta; le risposte con la data)
-## Dove siamo        (a ogni passo: data, passo, commit, come è stato provato, cosa resta, scelte fatte senza chiedere; l'ultimo commit rivisto)
+## Dove siamo        (a ogni passo: data, passo, commit, come è stato provato, cosa resta, scelte fatte senza chiedere; l'ultimo commit rivisto, e se la revisione era di un passo o della milestone)
 ```
 
 - I passi sono piccoli e ognuno si verifica da solo. Uno che non si riesce a provare va diviso.
@@ -78,7 +78,7 @@ Nel `docs/` del repo principale del progetto: quello che il suo `AGENTS.md` o `C
 
 ## Chiudere
 
-Prima del report si ripassa il piano voce per voce: ogni riga di "Cosa si chiede", ogni passo, ogni domanda e ogni cosa emersa ha un esito, e quello che non è fatto va in "Cosa resta aperto" con dove andrà. Poi la revisione indipendente dell'agente `revisore`, con base il commit dell'ultima revisione che "Dove siamo" segna; dove il progetto non lo ha, un agente che non ha scritto il codice, con il diff e senza le tue conclusioni. I problemi Alti e Medi si correggono con un test, come dice dido-code-style ("Test"). Poi il report:
+Prima del report si ripassa il piano voce per voce: ogni riga di "Cosa si chiede", ogni passo, ogni domanda e ogni cosa emersa ha un esito, e quello che non è fatto va in "Cosa resta aperto" con dove andrà. Poi la revisione indipendente dell'agente `revisore`, con base il commit dell'ultima revisione che ha letto insieme tutta la milestone fino a lì, anche divisa in parti, come la segna "Dove siamo"; senza una revisione così, il commit da cui il piano è partito. La revisione di un solo passo non vale come base: non vede i problemi tra un passo e l'altro. Dove il progetto non ha il `revisore`, un agente che non ha scritto il codice, con il diff e senza le tue conclusioni. I problemi Alti e Medi si correggono con un test, come dice dido-code-style ("Test"). Poi il report:
 
 ```md
 # Report <nome>: <cosa>
