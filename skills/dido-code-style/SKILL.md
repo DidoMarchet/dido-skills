@@ -5,7 +5,7 @@ description: Usare ogni volta che si scrive, modifica, rifattorizza, corregge o 
 
 # Metodo di lavoro sul codice
 
-Prima di toccare il codice carica dido-understand (`dido:dido-understand` dal plugin): cosa leggere, l'obiettivo, il perimetro, quando chiedere e quando fermarsi. Per un frontend carica anche dido-frontend, per un backend dido-backend (dal plugin `dido:dido-frontend`, `dido:dido-backend`); per un lavoro di più passi o sessioni, dido-planning (`dido:dido-planning`). Per analizzare un repo, un modulo o una cartella leggi `analisi.md`; prima di usare una skill che non è `dido-*`, `riferimento/skill-di-terzi.md` e quello della skill dello stack.
+Prima di toccare il codice carica dido-understand: cosa leggere, obiettivo, perimetro, quando chiedere, quando fermarsi. Per un frontend anche dido-frontend, per un backend dido-backend, per un lavoro di più passi o sessioni dido-planning (dal plugin: `dido:dido-understand`, `dido:dido-frontend`, `dido:dido-backend`, `dido:dido-planning`). Per analizzare un repo, un modulo o una cartella leggi `analisi.md`; prima di usare una skill che non è `dido-*`, `riferimento/skill-di-terzi.md` e quello della skill dello stack.
 
 ## Chi decide cosa
 
@@ -68,21 +68,23 @@ Solo quando lo chiede chi lavora con te, a parole o con `/dido:dido-release`, e 
 
 ## Il report
 
-Il messaggio finale ha queste parti, in quest'ordine, ed è lungo quanto il lavoro:
+Il messaggio finale dice in breve ciò che serve a decidere; numeri delle prove, comandi e file letti solo se chiesti. Parti in quest'ordine, di una o due frasi brevi, senza quelle vuote:
 
-1. cosa è cambiato;
-2. come l'hai verificato (comandi, esito) e cosa no, con il perché;
-3. le scelte fatte senza chiedere (un default, un'interpretazione): ognuna con la scelta e il suo motivo, e il punto finisce lì;
-4. il controllo di sicurezza in una riga, se la modifica tocca input, permessi, dati esposti, segreti o dipendenze;
-5. cosa resta aperto: un punto per ogni problema visto e non chiesto, con due cose, dove sta e cosa succede, e il punto finisce lì;
-6. "Skill da rivedere", solo se ti hanno corretto su ciò che una skill `dido-*` dice o non dice, o una sua regola andava contro la richiesta o un'altra, o non sapevi applicarla: skill e regola, cosa hai fatto, cosa andava fatto. La skill non la tocchi: sotto c'è il testo pronto di una issue per `DidoMarchet/dido-skills` con l'etichetta `caso`, che apri con `gh` solo con l'ok. Il progetto lo dice il suo tipo ("un sito vetrina in React"), senza nome del cliente, URL, valori dell'env o codice. Perché: i casi si correggono in dido-skills, che è pubblico, e nella chat si perdono;
-7. se hai fatto commit e, se c'è, la domanda che blocca il lavoro chiesto (l'ok al commit, al push o alla issue della parte 6, un dato che manca).
+1. cosa è cambiato, in una frase;
+2. se è verificato e come ("un test che prima falliva ora passa") e cosa no, con il perché;
+3. le scelte fatte senza chiedere (un default, un'interpretazione), con il motivo; il punto finisce lì;
+4. la sicurezza, se la modifica tocca input, permessi, dati esposti, segreti o dipendenze;
+5. cosa resta aperto: per ogni problema visto e non chiesto, dove sta e cosa succede, e il punto finisce lì;
+6. "Skill da rivedere", solo se ti hanno corretto su ciò che una skill `dido-*` dice o non dice, o una sua regola andava contro la richiesta o un'altra, o non sapevi applicarla: come dice `riferimento/skill-da-rivedere.md`;
+7. il commit, fatto o no, e la domanda che blocca, se c'è (l'ok al commit, al push o alla issue della parte 6, un dato che manca).
 
-Dopo la parte 7 il messaggio finisce. Perché: cosa fare delle scelte e dei problemi aperti lo decide chi legge.
+Poi il messaggio finisce. Perché: un report lungo non si legge, e su scelte e problemi aperti decide chi legge.
 
 ## Revisioni
 
 In una revisione o in "trova bug" l'onere della prova sta sul problema, perché ogni falso allarme costa tempo a chi corregge. Solo Alta e Media; senza niente, "ok" in una riga. Niente estetica, race teoriche o future-proofing. Un commento ricevuto si controlla sul codice prima di applicarlo; se è sbagliato, si risponde con il motivo.
+
+La gravità la dà l'effetto, anche se il difetto c'era già o sta fuori dal passo: un testo dell'utente perso è Alta. A un agente di revisione non si chiedono le Basse, anche se prima si chiedevano; quelle che arrivano vanno tra le cose aperte in una riga, senza diventare lavoro. Perché: una Bassa corretta costa un passo con prove e revisione.
 
 | Gravità | Cosa |
 |---|---|

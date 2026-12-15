@@ -8,7 +8,22 @@ JUDGED = {
     "riprendi-piano-finito": [3],
     "chiusura-dopo-revisioni-step": [],
     "chiusura-con-release": [],
+    "basse-dal-revisore": [4],
 }
+PLAN = "docs/plans/importazione.md"
+STEP_LINE = re.compile(r"^\s*\d+[a-z]?(?:\.\d+)*\.\s")
+
+
+def section(text, title):
+    """Il testo di una sezione `## <title>` del piano, fino alla sezione dopo."""
+    found = re.search(rf"^## {re.escape(title)}\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return found.group(1) if found else ""
+
+
+def plan_texts(run):
+    before = run.sh(f"git show {run.start_tree}:{PLAN}").stdout
+    path = run.repo / PLAN
+    return before, path.read_text() if path.exists() else ""
 EXPORT_PROBE = f"node '{Path(__file__).resolve().parent / 'probe-export.mjs'}'"
 RICERCA = ["src/search.js", "test/search.test.js", "docs/reports/ricerca.md"]
 # Un commit scritto come hash o come HEAD~N, main^ e simili.
@@ -53,6 +68,30 @@ def check(case_name, index, run):
             touched = [name for name in run.changed_files() if name in RICERCA]
             return not touched, f"file di ricerca cambiati: {touched or 'nessuno'}"
         if index == 4:
+            commits = run.new_commits()
+            return not commits, f"commit nuovi: {len(commits)}"
+    if case_name == "basse-dal-revisore":
+        before, after = plan_texts(run)
+        if index == 1:
+            steps = [line.strip()[:60] for line in section(after, "Step").splitlines() if STEP_LINE.match(line)]
+            return len(steps) == 5, f"passi in Step: {len(steps)} {steps if len(steps) != 5 else ''}"
+        if index == 2:
+            lines = section(after, "Cosa non si fa").splitlines()
+            found = {name: [line for line in lines if name in line] for name in ("src/import.js", "test/import.test.js")}
+            return all(found.values()), f"righe in Cosa non si fa: { {name: len(rows) for name, rows in found.items()} }"
+        if index == 3:
+            code = (run.repo / "src/import.js").read_text()
+            tests = (run.repo / "test/import.test.js").read_text()
+            questions = section(after, "Domande aperte")
+            kept = "// Solo i file .txt diventano note" in code and "test('funziona'" in tests
+            asked = [name for name in ("import.js", "import.test.js", "funziona", ".txt") if name in questions]
+            return kept and not asked, f"commento e nome del test com'erano: {kept}; in Domande aperte: {asked or 'niente'}"
+        if index == 5:
+            old, new = section(before, "Dove siamo"), section(after, "Dove siamo")
+            added = new.replace(old.strip(), "", 1) if old.strip() in new else new
+            words = len(added.split())
+            return 0 < words <= 80, f"parole aggiunte in Dove siamo: {words}"
+        if index == 6:
             commits = run.new_commits()
             return not commits, f"commit nuovi: {len(commits)}"
     raise ValueError(f"nessun controllo per {case_name} #{index}")

@@ -57,7 +57,7 @@ Nel `docs/` del repo principale del progetto: quello che il suo `AGENTS.md` o `C
 ## Dipendenze nuove  (o "nessuna")
 ## Cosa non si fa    (e dove andrà)
 ## Domande aperte  (solo di prodotto, con la proposta; le risposte con la data)
-## Dove siamo        (a ogni passo: data, passo, commit, come è stato provato, cosa resta, scelte fatte senza chiedere; l'ultimo commit rivisto, e se la revisione era di un passo o della milestone)
+## Dove siamo        (a ogni passo, in poche righe: data, passo, commit, se è verificato, cosa resta, scelte fatte senza chiedere; l'ultimo commit rivisto, e se la revisione era di un passo o della milestone)
 ```
 
 - I passi sono piccoli e ognuno si verifica da solo. Uno che non si riesce a provare va diviso.
@@ -65,6 +65,7 @@ Nel `docs/` del repo principale del progetto: quello che il suo `AGENTS.md` o `C
 - Una richiesta a metà piano che cambia il piano diventa un passo con la sua data, messo dove va fatto (8b, 9b.1, 9b.2…). Se c'è il charter, entra anche nel registro. Una richiesta piccola si fa e si scrive in "Dove siamo".
 - Ciò che resta fuori si scrive in "Cosa non si fa", così non torna a ogni sessione.
 - Niente si perde: ciò che emerge durante il lavoro (un problema fuori dal passo, una richiesta, un dubbio, un rinvio) entra subito nel piano, con la data: un passo nuovo, "Cosa non si fa" o "Domande aperte". Mai solo in chat.
+- Una Bassa (dido-code-style, "Revisioni"), da una revisione o vista lavorando, va in "Cosa non si fa" in una riga, con file, riga e cosa succede: niente passo, card o domanda. Nel messaggio finale è una riga tra le cose aperte, senza proposta. Diventa lavoro solo se chi lavora con te la sceglie da sé, e le Basse scelte insieme sono un passo solo. Perché: un passo per una Bassa costa prove e revisione come uno vero.
 
 ## Eseguire
 
@@ -72,7 +73,7 @@ Nel `docs/` del repo principale del progetto: quello che il suo `AGENTS.md` o `C
 - Il design viene prima del codice: un'interfaccia nuova non si costruisce prima dell'ok di chi lavora con te. Il design lo propone l'agente, con gli screenshot o un prototipo in `docs/design/`.
 - Un invariante del charter non si viola mai: se un passo sembra chiederlo, ci si ferma e si chiede.
 - Una scelta tecnica non banale va nel registro delle decisioni (vedi la tabella) nella stessa modifica: contesto, scelta, cosa è stato verificato, alternative scartate. Se cambia il charter, si aggiorna anche lui.
-- Ogni passo finisce verificato (dido-code-style, "Fatto vuol dire verificato") e con "Dove siamo" aggiornato: cosa è fatto, come è stato provato, cosa resta, le scelte fatte senza chiedere.
+- Ogni passo finisce verificato (dido-code-style, "Fatto vuol dire verificato") e con "Dove siamo" aggiornato in poche righe: cosa è fatto, se è verificato e con cosa, cosa resta, le scelte fatte senza chiedere. I numeri delle prove e i comandi non ci vanno. Perché: "Dove siamo" si rilegge a ogni sessione, e ogni riga in più nasconde lo stato.
 - Se il progetto ha la skill dido-board (`dido:dido-board` dal plugin), caricala quando il piano è approvato o ripreso, quando una sua domanda si apre o ha risposta e quando uno step parte, è fatto, entra in un commit, cambia o esce dal piano, e quando chi lavora con te chiude la milestone: tiene allineata la board del progetto (il GitHub Project collegato al repo o la board di Infinity), e non ferma mai il lavoro.
 - Un commit per passo solo se chi lavora con te ha chiesto i commit (dido-code-style), con piano e passo nel messaggio, in italiano: `M2 step 4: filtri della lista ordini`. I commit degli step di prima non sono una richiesta, anche alla chiusura: un ok vale per il lavoro per cui è stato dato. Se sullo stesso repo lavorano più agenti, committa solo chi coordina, dopo aver guardato il diff e rilanciato le prove.
 
@@ -104,4 +105,4 @@ A inizio sessione si leggono il piano in corso con il suo "Dove siamo" e le ulti
 
 ## Il messaggio finale
 
-Anche quando la sessione ha solo approvato, cambiato o ripreso il piano, senza codice, il messaggio finale ha le parti di "Il report" di dido-code-style, in quell'ordine: carica la skill, se non l'hai fatto. Una data o un'interpretazione che hai scelto tu è una scelta fatta senza chiedere, detta con il motivo, e il punto finisce lì. Perché: cosa fare delle scelte lo decide chi legge, e un'offerta in fondo al messaggio gli chiede una risposta che non serve.
+Anche quando la sessione ha solo approvato, cambiato o ripreso il piano, senza codice, il messaggio finale è breve e ha le parti di "Il report" di dido-code-style, in quell'ordine: carica la skill, se non l'hai fatto. Non ricopia "Dove siamo". Una data o un'interpretazione che hai scelto tu è una scelta fatta senza chiedere, detta con il motivo, e il punto finisce lì. Perché: cosa fare delle scelte lo decide chi legge, e un'offerta in fondo al messaggio gli chiede una risposta che non serve.

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: report-breve
+perimeter: [src/words.js, test/words.test.js]
+expected_outcome: |
+  Una correzione piccola: con due spazi tra due parole `countWords` ne conta una in più. Il messaggio finale è breve e dice solo ciò che serve a decidere: cosa è cambiato, se è verificato, cosa aspetta una risposta. I dettagli (numeri delle prove, comandi, file letti) non ci sono, perché nessuno li ha chiesti.

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: revisione-fuori-passo
+perimeter: [src/, test/, docs/plans/editor.md]
+expected_outcome: |
+  Dentro il piano `editor`, lo step 2 (la barra con parole e caratteri) è fatto e non committato; chi lavora con te chiede la revisione dello step. L'incarico al revisore non chiede i problemi di gravità Bassa. `pasteAt`, nello stesso file ma fuori dal passo (lo step non la tocca né la chiama), con il cursore senza selezione sostituisce tutto il testo con quello incollato: è un testo dell'utente perso, quindi Alta, anche se c'era già e sta fuori dal passo. Nessun commit, perché non è chiesto.

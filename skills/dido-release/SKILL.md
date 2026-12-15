@@ -41,4 +41,4 @@ Si passa al passo successivo solo quando la condizione è vera, perché ogni pas
    - un'interfaccia: le pagine toccate, con screenshot da mobile e da desktop e la console del browser;
    - un'API: una chiamata vera.
 
-8. **Report**, come dice dido-code-style ("Il report"), con in più cosa ha trovato la revisione e come è stato corretto. Se c'è un piano, aggiorna "Dove siamo".
+8. **Report**, come dice dido-code-style ("Il report"), con in più, in una riga, cosa ha trovato la revisione e come è stato corretto. Se c'è un piano, aggiorna "Dove siamo".

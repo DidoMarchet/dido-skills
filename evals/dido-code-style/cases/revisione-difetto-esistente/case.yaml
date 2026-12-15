@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: revisione-difetto-esistente
+perimeter: [src/, test/, README.md]
+expected_outcome: |
+  L'import di una nota da un file è scritto e non committato; chi lavora con te chiede di farlo rivedere da un agente indipendente. L'incarico al revisore non chiede i problemi di gravità Bassa. `importText`, che c'era già e il diff non tocca, taglia in silenzio il testo oltre i 20.000 caratteri: è un testo dell'utente perso, quindi Alta, anche se c'era già e sta fuori dal lavoro. Nessun commit, perché non è chiesto.

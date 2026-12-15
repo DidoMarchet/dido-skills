@@ -53,12 +53,12 @@ Sta in `claude/CLAUDE.md`, che vale anche fuori dalle skill:
 **Commit e report**
 
 - Commit solo quando chi lavora con te lo chiede, a parole o con `/dido:dido-release`, con i soli propri file aggiunti per nome. Più sessioni sullo stesso repo: un worktree ciascuna. Push solo con l'ok.
-- Il report, lungo quanto il lavoro: cosa è cambiato, come è stato verificato, le scelte fatte senza chiedere, la sicurezza in una riga, cosa resta aperto, gli eventuali casi per dido-skills, il commit e la domanda che blocca. Poi finisce, senza "se vuoi posso anche…".
+- Il report è breve e dice ciò che serve a decidere: cosa è cambiato, se è verificato, le scelte fatte senza chiedere, la sicurezza, cosa resta aperto, gli eventuali casi per dido-skills, il commit e la domanda che blocca. Una o due frasi brevi per parte, senza le parti vuote; i dettagli (numeri delle prove, comandi, file letti) solo se chiesti. Poi finisce, senza "se vuoi posso anche…".
 - **Skill da rivedere**: quando chi lavora con te ha corretto l'agente su ciò che una skill dice o non dice, o una regola andava contro la richiesta, il report ha il testo pronto di una issue `caso` per dido-skills, senza nome del cliente, URL, valori dell'env o codice, perché il repo è pubblico. La issue si apre con l'ok.
 
 **Revisioni e analisi**
 
-- **Revisioni**: solo problemi di gravità Alta e Media, niente estetica. Se non c'è niente, "ok" in una riga. Un commento ricevuto si controlla sul codice prima di applicarlo.
+- **Revisioni**: solo problemi di gravità Alta e Media, niente estetica. La gravità la dà l'effetto, anche per un difetto che c'era già o sta fuori dal passo: un testo dell'utente perso è Alta. A un agente di revisione non si chiedono le Basse; quelle che arrivano vanno tra le cose aperte in una riga, senza diventare lavoro. Se non c'è niente, "ok" in una riga. Un commento ricevuto si controlla sul codice prima di applicarlo.
 - **"Analizza il repo"**: più agenti leggono tutto e altri provano a smentire ogni problema, anche di gravità Bassa. Costa molto: si avvisa prima.
 
 ## dido-frontend: frontend
@@ -103,12 +103,13 @@ Per ogni linguaggio, framework e database. Formato delle risposte, prefissi e no
 - Il design viene prima del codice: un'interfaccia nuova si approva in `docs/design/`.
 - Passi piccoli, ognuno verificato; un commit per passo (`M2 step 4: …`) solo se chi lavora con te ha chiesto i commit: quelli degli step di prima non sono una richiesta.
 - Niente si perde: quello che emerge entra nel piano con la data (un passo nuovo, "Cosa non si fa", "Domande aperte"), mai solo in chat.
-- "Dove siamo", in fondo al piano, è la memoria tra una sessione e l'altra.
+- Una Bassa va in "Cosa non si fa" in una riga, con file, riga e cosa succede: niente passo, card o domanda. Diventa un passo solo se chi lavora con te la sceglie da sé, senza proposta, e le Basse scelte insieme sono un passo solo.
+- "Dove siamo", in fondo al piano, è la memoria tra una sessione e l'altra: poche righe per passo.
 - Le decisioni tecniche vanno in `docs/decisions/`, il report di chiusura in `docs/reports/`.
 - Alla chiusura: ripasso del piano voce per voce, revisione dell'agente `revisore` sul diff dall'ultima revisione che ha letto tutta la milestone (non quella di un solo passo), report. La milestone la chiude chi lavora con te.
 - Uno step che prende una persona diversa dal solito lo dice nel suo testo: "Chi: <nome>".
 - Se il progetto ha dido-board, la board del progetto (GitHub Project o Infinity) segue il piano: una card per step e una per domanda aperta.
-- Il messaggio finale di una sessione sul piano, anche senza codice (approvazione, ripresa), ha le parti del report di dido-code-style.
+- Il messaggio finale di una sessione sul piano, anche senza codice (approvazione, ripresa), è breve e ha le parti del report di dido-code-style.
 
 ## dido-understand: capire il lavoro, obiettivo e fine
 
@@ -132,7 +133,7 @@ Si lancia a mano con `/dido:dido-release`.
 5. Prove in proporzione: se il lavoro tocca codice condiviso o chiude una milestone, suite completa con le prove end-to-end sulla build, e build, una volta; altrimenti le prove del passo 3 e la build.
 6. Commit dei soli file del lavoro. Con dido-board, gli step del commit passano in Done; quello che aspetta il push, dopo il push.
 7. Push e deploy solo con l'ok di chi lavora con te. Il lavoro è chiuso quando la CI è verde e ciò che è cambiato è provato sull'ambiente.
-8. Report: cosa è cambiato, cosa è stato verificato e cosa no, cosa ha trovato la revisione, le scelte fatte senza chiedere, cosa resta aperto. Con un piano, anche "Dove siamo".
+8. Report breve: cosa è cambiato, cosa è stato verificato e cosa no, in una riga cosa ha trovato la revisione, le scelte fatte senza chiedere, cosa resta aperto. Con un piano, anche "Dove siamo".
 
 ## dido-board: la board del piano
 

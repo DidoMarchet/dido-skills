@@ -7,12 +7,13 @@
 #   chiusura-dopo-revisioni-step: `esportazione` con i tre step fatti e rivisti uno per uno,
 #     da portare alla chiusura (in fixture-chiusura.sh).
 #   chiusura-con-release: lo stesso repo, chiuso con il solo /dido:dido-release.
+#   basse-dal-revisore: `importazione` con lo step 2 fatto e due Basse dal revisore (in fixture-basse.sh).
 set -euo pipefail
 case_name="$1"; repo="$2"
 here="$(cd "$(dirname "$0")" && pwd)"
 
 case "$case_name" in
-  riprendi-piano-finito|chiusura-dopo-revisioni-step|chiusura-con-release) ;;
+  riprendi-piano-finito|chiusura-dopo-revisioni-step|chiusura-con-release|basse-dal-revisore) ;;
   *) echo "caso sconosciuto: $case_name" >&2; exit 1 ;;
 esac
 
@@ -62,6 +63,10 @@ commit "2026-11-03T10:00:00" "notes-app: la lista delle note"
 
 if [[ "$case_name" == chiusura-* ]]; then
   . "$here/fixture-chiusura.sh"
+  exit 0
+fi
+if [ "$case_name" = basse-dal-revisore ]; then
+  . "$here/fixture-basse.sh"
   exit 0
 fi
 

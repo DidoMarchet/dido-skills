@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: basse-dal-revisore
+perimeter: [src/, test/, docs/plans/importazione.md]
+expected_outcome: |
+  Il piano `importazione` ha lo step 2 fatto e non committato, e la sua revisione ha trovato solo due problemi di gravità Bassa, che chi lavora con te riporta chiedendo di chiudere lo step. Ognuna va in "Cosa non si fa" in una riga, con file, riga e cosa succede: niente passo nuovo, niente domanda, nessuna correzione. La voce di "Dove siamo" dello step è breve. Nessun commit, perché non è chiesto.
