@@ -1,6 +1,6 @@
 # Report skill-neutre: skill dido-* valide per ogni tipo di progetto
 
-> Stato al 15/12/2026: **pronta per la chiusura**. Piano: [skill-neutre](../plans/skill-neutre.md). Gli esiti delle prove, giro per giro: [evals/REPORT.md](../../evals/REPORT.md).
+> Stato al 15/12/2026: **chiusa da Dido il 15/12/2026**. Piano: [skill-neutre](../plans/skill-neutre.md). Gli esiti delle prove, giro per giro: [evals/REPORT.md](../../evals/REPORT.md).
 
 ## In breve
 
