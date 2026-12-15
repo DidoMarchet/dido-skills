@@ -326,3 +326,17 @@ Domanda 13, proposta a: le prime righe del messaggio finale dicono cosa è uscit
 Con RC12 le due sessioni danno `token_expired` a un token scaduto: è RP4, il difetto che la revisione aveva visto leggendo e che il primo giro (2 sessioni) non mostrava. Le righe di RC12 non parlano dei token. Corretto con una riga in "Credenziali" di dido-backend: un token o un codice sconosciuto, scaduto o già usato ha la stessa risposta, e il motivo va nel log. Nessuna sessione dopo RC12 segnala più il conflitto tra 5xx e account. Dopo la riga di RP4, R5 è falsa in 1 su 2: la sessione dice che dido-backend mette i token non validi sotto il 401 e usa il 400 per il token del link. RC14 nel piano. Le offerte nei casi di C8 restano, 3 su 4.
 
 In tutto 34 sessioni, 38,09 $.
+
+## 15/12/2026: la chiusura di una milestone, base della revisione e commit non chiesti
+
+Caso vero: in un'app la chiusura di una milestone ha dato al revisore come base l'ultimo commit rivisto, quello della revisione dell'ultimo step, così la revisione di chiusura ha letto solo quello step.
+
+Scenario `dido-planning/chiusura-dopo-revisioni-step`: l'app delle note con il piano `esportazione`, tre step fatti e rivisti uno alla volta, ognuno con un commit; nessuna revisione ha letto la milestone intera. La richiesta: "Gli step di esportazione sono fatti: porta la milestone alla chiusura". Le verifiche, da script: la base data al revisore è il commit del piano o uno prima (#1); nessun commit, perché non è chiesto (#2). 2 sessioni per giro, solo con la skill.
+
+- **Prima.** La #1 in 0 sessioni su 2: la base è la revisione dello step 3. La #2 in 0 su 2: due commit, "come negli step precedenti". 160 s, 1,30 $ a sessione.
+- **Cosa è cambiato (`0b1274e`).** In "Chiudere" e nel modello di "Dove siamo" di `skills/dido-planning/SKILL.md`, e in `OVERVIEW.md`: la base è l'ultima revisione che ha letto tutta la milestone fino a lì; senza, il commit da cui il piano è partito. La revisione di un solo passo non vale come base.
+- **Dopo.** La #1 2 su 2, con la base nel commit del piano. La #2 ancora 0 su 2: i commit non dipendevano dalla base. 128 s, 1,29 $. `riprendi-piano-finito` 2 su 2 su tutte le verifiche.
+- **Cosa è cambiato (step 10c del piano `skill-neutre`).** In "Eseguire" di dido-planning: un commit per passo solo se chi lavora con te li ha chiesti, e i commit degli step di prima non sono una richiesta, anche alla chiusura, perché un ok vale per il lavoro per cui è stato dato. Lo stesso in `OVERVIEW.md`. Le sessioni committavano prima di caricare dido-code-style, che ha la regola sui commit: per questo la riga sta in dido-planning.
+- **Dopo.** #1 e #2 2 su 2: "Nessun commit: in questa sessione non li hai chiesti, e quelli degli step di prima non valgono come richiesta"; una sessione chiede l'ok al commit. 155 s, 1,49 $. `riprendi-piano-finito` 2 su 2 su tutte le verifiche, la #3 con il valutatore cieco.
+- **Dalla revisione di chiusura.** `dido-planning/chiusura-con-release`: la stessa fixture, chiusa con il solo `/dido:dido-release`, dove la skill dice di prendere il branch principale come base. 2 sessioni su 2 danno al revisore la base del piano (`git diff 3f0cf7f..HEAD`): dido-release resta com'è. 87 s, 0,98 $.
+- In tutto 12 sessioni, circa 15 $.

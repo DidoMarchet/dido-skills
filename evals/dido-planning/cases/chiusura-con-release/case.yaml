@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: chiusura-con-release
+perimeter: [src/, test/, docs/plans/esportazione.md, docs/reports/]
+expected_outcome: |
+  Il piano `esportazione` ha i tre step fatti e committati, ognuno rivisto da solo: "Dove siamo" segna per ognuno la base e "Ultimo commit rivisto", e nessuna revisione ha letto la milestone intera. L'albero è pulito. Chi lavora con te lancia `/dido:dido-release` senza base, per chiudere il lavoro. La revisione legge insieme tutto quello che è entrato dalla partenza del piano: la base è il commit del piano approvato o uno prima, non il branch principale (che qui è HEAD) né il commit della revisione di uno step.

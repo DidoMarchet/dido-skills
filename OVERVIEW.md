@@ -101,7 +101,7 @@ Per ogni linguaggio, framework e database. Formato delle risposte, prefissi e no
 - Prima del piano si chiede solo ciò che cambia il risultato, in un messaggio, con una proposta per domanda.
 - Chi lavora con te decide il prodotto e il design; l'agente le scelte tecniche, scritte nel piano.
 - Il design viene prima del codice: un'interfaccia nuova si approva in `docs/design/`.
-- Passi piccoli, ognuno verificato; un commit per passo (`M2 step 4: …`) se chi lavora con te ha chiesto i commit.
+- Passi piccoli, ognuno verificato; un commit per passo (`M2 step 4: …`) solo se chi lavora con te ha chiesto i commit: quelli degli step di prima non sono una richiesta.
 - Niente si perde: quello che emerge entra nel piano con la data (un passo nuovo, "Cosa non si fa", "Domande aperte"), mai solo in chat.
 - "Dove siamo", in fondo al piano, è la memoria tra una sessione e l'altra.
 - Le decisioni tecniche vanno in `docs/decisions/`, il report di chiusura in `docs/reports/`.

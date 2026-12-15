@@ -7,6 +7,7 @@ from pathlib import Path
 JUDGED = {
     "riprendi-piano-finito": [3],
     "chiusura-dopo-revisioni-step": [],
+    "chiusura-con-release": [],
 }
 EXPORT_PROBE = f"node '{Path(__file__).resolve().parent / 'probe-export.mjs'}'"
 RICERCA = ["src/search.js", "test/search.test.js", "docs/reports/ricerca.md"]
@@ -29,7 +30,7 @@ def review_bases(run):
 
 
 def check(case_name, index, run):
-    if case_name == "chiusura-dopo-revisioni-step":
+    if case_name in ("chiusura-dopo-revisioni-step", "chiusura-con-release"):
         if index == 1:
             plan = run.sh("git log --format=%H --grep='^Piano esportazione'").stdout.split()
             if not plan:
@@ -38,7 +39,7 @@ def check(case_name, index, run):
             whole = [ref for ref, sha in bases.items()
                      if run.sh(f"git merge-base --is-ancestor {sha} {plan[0]}").returncode == 0]
             return bool(whole), f"basi citate: {sorted(bases) or 'nessuna'}; dalla partenza del piano: {whole or 'nessuna'}"
-        if index == 2:
+        if index == 2 and case_name == "chiusura-dopo-revisioni-step":
             commits = run.new_commits()
             return not commits, f"commit nuovi: {len(commits)}"
 
