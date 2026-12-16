@@ -67,7 +67,7 @@ Quelle degli step sono scritte in ogni sezione del piano e in "Dove siamo". In q
 
 - **La storia git pubblica di dido-skills** contiene ancora il nome del cliente (step 0): riscriverla e forzare il push lo fa Dido.
 - **I nove siti** non toccati da questo lavoro: chi apre uno di loro la prima volta dopo il cambio chiede all'agente `pnpm ai:update` senza `ai:add`, e risponde no se l'agente propone di dichiarare le `dido-*` (domanda 16).
-- **L'altro Mac e i colleghi**: una volta per computer, `claude plugin marketplace add DidoMarchet/dido-skills` e `claude plugin install dido@dido-skills`, poi l'aggiornamento automatico da `/plugin`, **Marketplaces**, `dido-skills`; via i link delle `dido-*` da `~/.claude/skills`; `claude/CLAUDE.md` nel `CLAUDE.md` utente (`README.md`). Nei repo con il plugin nelle impostazioni basta `npm run skills:update` (o `pnpm`) e un riavvio di Claude Code.
+- **I colleghi**: una volta per computer, `claude plugin marketplace add DidoMarchet/dido-skills` e `claude plugin install dido@dido-skills`, poi l'aggiornamento automatico da `/plugin`, **Marketplaces**, `dido-skills`; via i link delle `dido-*` da `~/.claude/skills`; `claude/CLAUDE.md` nel `CLAUDE.md` utente (`README.md`). Nei repo con il plugin nelle impostazioni basta `npm run skills:update` (o `pnpm`) e un riavvio di Claude Code.
 - **Il giro di potatura** al primo modello nuovo (domanda 9), con le prove mancanti di RC5 e le offerte di RC13.
 - **Il lavoro sui casi online** (step 6d), previsto più avanti.
 - **Le skill di terzi degli starter** da sfoltire, in un giro a parte con l'ok di Dido ("Cosa non si fa").
