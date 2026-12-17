@@ -127,7 +127,7 @@ const fieldValuesFields = `fieldValues(first: 30) {
 const itemsQuery = `query BoardItems($project: ID!, $after: String) {
   node(id: $project) {
     ... on ProjectV2 {
-      items(first: 100, after: $after) {
+      items(first: 100, after: $after, orderBy: { field: POSITION, direction: ASC }) {
         pageInfo { hasNextPage endCursor }
         nodes {
           id
@@ -293,6 +293,10 @@ const setFieldsMutation = (count) => {
 
 const unarchiveMutation = `mutation BoardUnarchive($project: ID!, $item: ID!) {
   unarchiveProjectV2Item(input: { projectId: $project, itemId: $item }) { item { id } }
+}`
+
+const moveItemMutation = `mutation BoardMoveItem($project: ID!, $item: ID!, $after: ID) {
+  updateProjectV2ItemPosition(input: { projectId: $project, itemId: $item, afterId: $after }) { clientMutationId }
 }`
 
 const archiveMutation = `mutation BoardArchive($project: ID!, $item: ID!) {
@@ -511,6 +515,9 @@ export const openGithubBoard = async (config) => {
     Object.assign(card, { state: 'OPEN', stateReason: 'REOPENED' })
   }
 
+  // Gli elementi del Project nell'ordine dell'ultima loadCards, anche quelli che non sono della skill.
+  let itemOrder = []
+
   // Le issue del repo, lette solo quando serve ritrovare una card.
   let repoIssues = null
   const loadRepoIssues = () => {
@@ -557,10 +564,12 @@ export const openGithubBoard = async (config) => {
     loadCards: async () => {
       const cards = []
       let after = null
+      itemOrder = []
       for (let page = 0; page < maxItemPages; page += 1) {
         const { items } = graphql(itemsQuery, { project: project.id, after }).node
         for (const item of items.nodes) {
           const { content } = item
+          if (!item.isArchived) itemOrder.push(item.id)
           // Solo bozze e issue del repo: pull request e issue di altri repo non sono della skill.
           if (content?.__typename !== 'DraftIssue' && !(content?.__typename === 'Issue' && sameName(content.repository.nameWithOwner, repositoryName))) continue
           // La lista non dà le card archiviate: quelle si ritrovano tra le issue del repo.
@@ -698,6 +707,16 @@ export const openGithubBoard = async (config) => {
     },
 
     moveCard: async (card, column) => setFields(card, [statusUpdate(column)]),
+
+    // La posizione vale per tutto il Project, e la vista board la segue in ogni colonna. "Prima di
+    // una card" vuol dire dopo l'elemento che le sta sopra adesso, anche se non è della skill:
+    // itemOrder segue gli spostamenti di questa sync.
+    placeCard: async (card, { after, before }) => {
+      itemOrder = itemOrder.filter((id) => id !== card.itemId)
+      const afterId = after ? after.itemId : (itemOrder[itemOrder.indexOf(before.itemId) - 1] ?? null)
+      graphql(moveItemMutation, { project: project.id, item: card.itemId, after: afterId })
+      itemOrder.splice(afterId ? itemOrder.indexOf(afterId) + 1 : 0, 0, card.itemId)
+    },
 
     archiveCard: async (card) => {
       if (card.kind === 'issue' && card.state === 'OPEN') closeIssue(card, 'NOT_PLANNED')

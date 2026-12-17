@@ -32,7 +32,7 @@ Di base la board è il GitHub Project collegato al repo. Se il repo ha `docs/pla
 | Uno step finisce in "Cosa non si fa" | `archive` |
 | Chi lavora con te chiude la milestone del piano | `close-milestone <piano>` |
 
-Uno step è **deciso** quando il piano è approvato, nessuna domanda aperta lo riguarda e non aspetta l'ok di chi lavora con te: allora sta in Ready, anche se nell'ordine del piano viene dopo. In Backlog restano gli step che aspettano una risposta o un ok, e le domande aperte. L'ordine lo dà il piano, non la colonna.
+Uno step è **deciso** quando il piano è approvato, nessuna domanda aperta lo riguarda e non aspetta l'ok di chi lavora con te: allora sta in Ready, anche se nell'ordine del piano viene dopo. In Backlog restano gli step che aspettano una risposta o un ok, e le domande aperte. L'ordine lo dà il piano, non la colonna: su GitHub, dopo ogni `sync`, lo script mette le card di ogni colonna, tranne Done, nell'ordine del piano, così in cima c'è quella che viene dopo.
 
 ## Cosa risponde lo script
 

@@ -365,6 +365,52 @@ test('archive chiude la issue come non pianificata e la toglie dalla board; lo s
   assert.equal(board.items().length, 3)
 })
 
+test('sync rimette le card di ogni colonna nell\'ordine del piano: piani per entrata, prima le domande, poi gli step in ordine naturale; Done resta com\'è', () => {
+  const draft = (number, title, line, status = 'Backlog') => ({ id: `PVTI_${number}`, kind: 'DraftIssue', contentId: `DI_${number}`, title, body: `Testo.\n\n${line}`, status })
+  const manual = { id: 'PVTI_9', kind: 'DraftIssue', contentId: 'DI_9', title: 'Scritta a mano', body: 'Senza step.', status: 'Ready' }
+  const items = [
+    draft(7, 'Fatto dopo', 'Step 3 del piano M0', 'Done'),
+    draft(1, 'Chiusura', 'Step 10 del piano M1'),
+    draft(8, 'Fatto prima', 'Step 1 del piano M0', 'Done'),
+    draft(2, 'Primo del secondo piano', 'Step 1 del piano M2'),
+    manual,
+    draft(3, 'Backend', 'Step 2 del piano M1'),
+    draft(4, 'Quale database', 'Domanda 2 del piano M1'),
+    draft(5, 'Design', 'Step 1 del piano M1'),
+    draft(6, 'Le prove', 'Step 3 del piano M1'),
+  ]
+  const board = session({ state: { items, nextId: 10 } })
+  const result = syncPlan(board, [{ key: 'M1 step 2b', title: 'Aggiunto dopo', body: `Uno step entrato dopo.\n\nRepo: app\n${planLink}` }])
+  assert.equal(result.lines.at(-2), 'board: 4 card rimesse nell\'ordine del piano')
+  const lineOf = (item) => item.body.split('\n').at(-1)
+  assert.deepEqual(board.items().filter((item) => item.id !== 'PVTI_9' && item.status !== 'Done').map(lineOf), [
+    'Domanda 2 del piano M1',
+    'Step 1 del piano M1',
+    'Step 2 del piano M1',
+    'Step 2b del piano M1',
+    'Step 3 del piano M1',
+    'Step 10 del piano M1',
+    'Step 1 del piano M2',
+  ])
+  // In Done l'ordine non dice cosa viene dopo: le card restano dove sono.
+  assert.deepEqual(board.items().filter((item) => item.status === 'Done').map(lineOf), ['Step 3 del piano M0', 'Step 1 del piano M0'])
+  // Solo le card fuori posto si spostano, e quella scritta a mano resta com'è.
+  assert.equal(board.calls().filter((call) => call.operation === 'BoardMoveItem').length, 4)
+  assert.deepEqual(board.items().find((item) => item.id === 'PVTI_9'), manual)
+  // Già in ordine, la sync dopo non sposta niente.
+  const movesBefore = board.calls().filter((call) => call.operation === 'BoardMoveItem').length
+  syncPlan(board, [{ key: 'M1 step 1', status: 'Ready' }])
+  assert.equal(board.calls().filter((call) => call.operation === 'BoardMoveItem').length, movesBefore)
+})
+
+test('la card che va in cima alla colonna sale sopra le altre e resta sotto quella scritta a mano', () => {
+  const draft = (number, line) => ({ id: `PVTI_${number}`, kind: 'DraftIssue', contentId: `DI_${number}`, title: `Card ${number}`, body: `Testo.\n\n${line}`, status: 'Ready' })
+  const manual = { id: 'PVTI_9', kind: 'DraftIssue', contentId: 'DI_9', title: 'Scritta a mano', body: 'Senza step.', status: 'Ready' }
+  const board = session({ state: { items: [manual, draft(2, 'Step 2 del piano M1'), draft(3, 'Step 3 del piano M1'), draft(1, 'Step 1 del piano M1')], nextId: 10 } })
+  assert.ok(syncPlan(board, [{ key: 'M1 step 2', status: 'Ready' }]).lines.includes('board: 1 card rimessa nell\'ordine del piano'))
+  assert.deepEqual(board.items().map((item) => item.id), ['PVTI_9', 'PVTI_1', 'PVTI_2', 'PVTI_3'])
+})
+
 test('le issue senza la riga di uno step e le pull request del Project non si toccano', () => {
   const issue = {
     id: 'PVTI_99', kind: 'Issue', contentId: 'I_99', number: 99, title: 'M1 step 1: una issue', body: 'Scritta a mano.', status: 'Done',

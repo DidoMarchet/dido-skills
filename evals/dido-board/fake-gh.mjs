@@ -387,6 +387,15 @@ const answers = {
     save()
     return { linkProjectV2ToRepository: { repository: { id: state.repository.id } } }
   },
+  // L'ordine di state.items è la posizione nel Project: la card va subito dopo afterId, o in cima.
+  BoardMoveItem: () => {
+    const item = findItem((candidate) => candidate.id === variables.item)
+    state.items.splice(state.items.indexOf(item), 1)
+    const after = variables.after ? state.items.indexOf(findItem((candidate) => candidate.id === variables.after)) : -1
+    state.items.splice(after + 1, 0, item)
+    save()
+    return { updateProjectV2ItemPosition: { clientMutationId: null } }
+  },
   BoardArchive: () => {
     const item = findItem((candidate) => candidate.id === variables.item)
     item.archived = true

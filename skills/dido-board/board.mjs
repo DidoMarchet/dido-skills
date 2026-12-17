@@ -21,7 +21,8 @@
 // solo con il title. show risponde con le card (tutte, di un piano o una) nella stessa forma:
 // { key, title, body, todo, status }, senza key le card che non sono della skill. Tutti gli altri
 // comandi rispondono con righe "board:". sync scrive una card per volta: quella che la board rifiuta
-// è "non scritta", con il motivo, e le altre si scrivono lo stesso.
+// è "non scritta", con il motivo, e le altre si scrivono lo stesso. Alla fine sync mette le card della
+// skill di ogni colonna, tranne Done, nell'ordine del piano, dove la board sa spostarle (GitHub).
 //
 // docs/plans/board.json (facoltativo; senza, la board è il GitHub Project):
 //   { "service": "github" | "infinity" | "none", "url": "<board di Infinity>",
@@ -185,6 +186,66 @@ const findCard = (cards, key) => {
 // Il piano della key, che di base è anche la milestone: "M5 step 3" è del piano M5.
 const planOf = (key) => key.match(/^(.+) (?:step|domanda) \S+$/i)?.[1]
 
+// L'ordine del piano: i piani nell'ordine in cui sono entrati sulla board (dalla loro prima card),
+// in ogni piano prima le domande, poi gli step con i numeri in ordine naturale (6, 6b, 6h.1, 7, 10),
+// come li numera dido-planning.
+const naturalOrder = new Intl.Collator('it', { numeric: true, sensitivity: 'base' })
+const planPosition = (key) => {
+  const [, plan, kind, number] = key.match(/^(.+) (step|domanda) (\S+)$/i)
+  return { plan: plan.toLowerCase(), isStep: sameName(kind, 'step'), number }
+}
+
+// Le card che restano ferme: la fila più lunga già nell'ordine del piano. Spostando solo le altre,
+// la board fa il minimo delle chiamate e chi la guarda vede muoversi solo quelle fuori posto.
+const cardsInPlace = (ranks) => {
+  const length = ranks.map(() => 1)
+  const previous = ranks.map(() => -1)
+  for (let index = 0; index < ranks.length; index += 1) {
+    for (let before = 0; before < index; before += 1) {
+      if (ranks[before] < ranks[index] && length[before] + 1 > length[index]) {
+        length[index] = length[before] + 1
+        previous[index] = before
+      }
+    }
+  }
+  const kept = new Set()
+  for (let index = length.indexOf(Math.max(0, ...length)); index !== -1; index = previous[index]) kept.add(index)
+  return kept
+}
+
+// In ogni colonna le card della skill nell'ordine del piano, così in cima c'è quella che viene dopo.
+// Done no: non dice cosa viene dopo, e in un progetto lungo ha centinaia di card da spostare.
+// Le card senza key restano dove sono. Una board che non sa spostare le card (Infinity) le lascia.
+const sortCards = async (context) => {
+  const { board } = context
+  if (!board.placeCard) return
+  const doneColumn = findColumn(context, doneStatus).column
+  const current = (await board.loadCards())
+    .map((card) => ({ card, key: keyOf(card) }))
+    .filter(({ key }) => key && /^.+ (step|domanda) \S+$/i.test(key))
+    .map((entry) => ({ ...entry, ...planPosition(entry.key) }))
+  const plans = [...new Set(current.map((entry) => entry.plan))]
+  const compare = (first, second) =>
+    plans.indexOf(first.plan) - plans.indexOf(second.plan) ||
+    Number(first.isStep) - Number(second.isStep) ||
+    naturalOrder.compare(first.number, second.number)
+  let moved = 0
+  const columns = [...new Set(current.map((entry) => entry.card.column ?? ''))].filter((column) => !doneColumn || !sameName(column, doneColumn))
+  for (const column of columns) {
+    const inColumn = current.filter((entry) => (entry.card.column ?? '') === column)
+    const wanted = inColumn.toSorted(compare)
+    const kept = new Set([...cardsInPlace(inColumn.map((entry) => wanted.indexOf(entry)))].map((index) => inColumn[index]))
+    // La prima card della colonna va sopra la prima che resta ferma; le altre dopo quella che le precede.
+    const firstKept = inColumn.find((entry) => kept.has(entry))
+    for (const [index, entry] of wanted.entries()) {
+      if (kept.has(entry)) continue
+      await board.placeCard(entry.card, index ? { after: wanted[index - 1].card } : { before: firstKept.card })
+      moved += 1
+    }
+  }
+  if (moved) say(`${moved} card rimess${moved === 1 ? 'a' : 'e'} nell'ordine del piano`)
+}
+
 const check = async () => {
   const context = await openBoard()
   const { config, board } = context
@@ -338,6 +399,13 @@ const sync = async (source) => {
       sameReason = reason === lastReason ? sameReason + 1 : 1
       lastReason = reason
     }
+  }
+  // L'ordine non ferma la sync: se la board non lo prende, le card restano scritte.
+  try {
+    await sortCards(context)
+  } catch (error) {
+    const reason = error instanceof BoardExit ? error.message.replace(/^non aggiornata: /, '') : `errore dello script (${String(error?.message).slice(0, 160)})`
+    say(`ordine non aggiornato: ${reason}`)
   }
   const missing = counts.missing ? `, ${counts.missing} mancanti` : ''
   const failed = notWritten.length ? `, ${notWritten.length} non scritte: rimanda una volta solo queste` : ''
