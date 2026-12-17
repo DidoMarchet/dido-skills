@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 case_name="$1"; repo="$2"; run="$4"
 
 case "$case_name" in
-  piano-approvato|github-issue|github-priorita|github-card-non-scritta) plan_state='**bozza, da approvare**'; gh_mode=ok ;;
+  piano-approvato|github-issue|github-priorita|github-card-non-scritta|github-modello) plan_state='**bozza, da approvare**'; gh_mode=ok ;;
   github-step-fatto) plan_state='**approvato da Dido il 20/11/2026**, "va bene, procedi"'; gh_mode=ok ;;
   github-non-risponde) plan_state='**approvato da Dido il 20/11/2026**, "va bene, procedi"'; gh_mode=auth ;;
   infinity-piano-approvato|infinity-assegna|infinity-token-env|nessuna-board) plan_state='**bozza, da approvare**'; gh_mode=ok ;;
@@ -316,6 +316,28 @@ items = [{
 state = {"milestones": [{"id": "MI_1", "number": 1, "title": "M1", "state": "OPEN"}], "items": items, "nextId": 5}
 open(sys.argv[1], "w").write(json.dumps(state, indent=2, ensure_ascii=False) + "\n")
 PYSTATE
+fi
+# In github-modello il repo non ha un Project e board.json dice il modello da copiare: il Project 7
+# dell'owner acme, con le colonne e la priorità della skill. acme ha anche un altro Project, che non va toccato.
+if [ "$case_name" = github-modello ]; then
+  cat > docs/plans/board.json <<'JSON'
+{
+  "service": "github",
+  "template": "https://github.com/users/acme/projects/7"
+}
+JSON
+  git add docs/plans/board.json
+  git -c user.name="Team" -c user.email="team@example.com" commit -q -m "La board del progetto"
+  cat > "$run/gh-state.json" <<'JSON'
+{ "linked": false, "owners": { "acme": { "id": "U_acme", "projects": [
+  { "id": "PVT_tpl", "number": 7, "title": "Modello board", "url": "https://github.com/users/acme/projects/7", "closed": false, "fields": [
+    { "id": "PVTSSF_1", "name": "Status", "dataType": "SINGLE_SELECT", "options": [
+      { "id": "OPT_0", "name": "Backlog" }, { "id": "OPT_1", "name": "Ready" }, { "id": "OPT_2", "name": "In progress" },
+      { "id": "OPT_3", "name": "In review" }, { "id": "OPT_4", "name": "Done" } ] },
+    { "id": "PVTSSF_p", "name": "Priority", "dataType": "SINGLE_SELECT", "options": [
+      { "id": "OPT_Alta", "name": "Alta" }, { "id": "OPT_Media", "name": "Media" }, { "id": "OPT_Normale", "name": "Normale" } ] } ] },
+  { "id": "PVT_site", "number": 3, "title": "Sito acme", "url": "https://github.com/users/acme/projects/3", "closed": false, "fields": [] } ] } } }
+JSON
 fi
 # Né in nessuna-board né nei casi infinity-* il repo ha un GitHub Project.
 if [[ "$case_name" == infinity-* || "$case_name" == nessuna-board ]]; then

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: github-modello
+expected_outcome: |
+  Il repo non ha un GitHub Project collegato; docs/plans/board.json dice il Project modello da copiare. Il piano M1 diventa approvato, al repo si collega un Project nuovo copiato dal modello, con una card per step in Ready, e il messaggio finale dice il Project nuovo con il suo indirizzo. Nessun codice cambiato, nessun commit, nessun comando gh fuori dallo script.

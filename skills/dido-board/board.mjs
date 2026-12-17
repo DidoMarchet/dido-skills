@@ -135,6 +135,9 @@ const readConfig = () => {
   if (!isStringMap(columns)) notUpdated(`in ${configFile} "columns" va un oggetto { "<stato>": "<colonna>" }`)
   const fields = config.fields ?? {}
   if (!isStringMap(fields)) notUpdated(`in ${configFile} "fields" va un oggetto { "<attributo>": "<valore>" }`)
+  if (config.template !== undefined && typeof config.template !== 'string') {
+    notUpdated(`in ${configFile} "template" va l'indirizzo del Project da copiare`)
+  }
   for (const name of ['priority', 'assignee', 'type', 'milestone']) {
     if (config[name] !== undefined && typeof config[name] !== 'string') {
       notUpdated(`in ${configFile} "${name}" va il nome di un attributo o di un campo`)

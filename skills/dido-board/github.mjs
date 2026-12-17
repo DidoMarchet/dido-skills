@@ -4,11 +4,13 @@
 // il repo non ha quel tipo), la milestone quella del repo, gli altri campi di board.json i campi
 // del Project con lo stesso nome. Le cose da fare stanno nel testo, come lista con le caselle, che
 // GitHub mostra spuntabile. In Done e in archivio la issue è chiusa, negli altri stati aperta.
+// Un repo senza Project, con un modello in board.json, prende il Project del suo prodotto o una
+// copia del modello.
 // Le bozze del Project con la riga di uno step, scritte dalla versione di prima, diventano issue
 // alla prima sync.
 
 import { execFileSync } from 'node:child_process'
-import { finish, notUpdated, sameName, timeoutMs } from './output.mjs'
+import { finish, notUpdated, sameName, say, timeoutMs } from './output.mjs'
 
 // Le prove fingono gh con DIDO_BOARD_GH.
 const ghCommand = process.env.DIDO_BOARD_GH || 'gh'
@@ -155,6 +157,61 @@ const repoIssuesQuery = `query BoardRepoIssues($owner: String!, $name: String!, 
   }
 }`
 
+// Il modello di board.json: https://github.com/users/<login>/projects/<numero>, o orgs/<login>.
+const templatePattern = /github\.com\/(?:users|orgs)\/([^/]+)\/projects\/(\d+)/
+// Il nome del prodotto: il nome del repo senza la parte che dice quale pezzo è, così i repo di un
+// prodotto (notes-frontend, notes-admin, notes-backend) stanno sullo stesso Project.
+const partSuffix = /-(?:frontend|backend|admin|platform|api|app|web|site)$/i
+const productName = (name) => name.replace(partSuffix, '') || name
+
+const ownerProjectQuery = `query BoardOwnerProject($login: String!, $number: Int!) {
+  repositoryOwner(login: $login) {
+    id
+    ... on ProjectV2Owner { projectV2(number: $number) { id title url closed } }
+  }
+}`
+
+const ownerProjectsQuery = `query BoardOwnerProjects($login: String!, $title: String!) {
+  repositoryOwner(login: $login) {
+    id
+    ... on ProjectV2Owner { projectsV2(first: 20, query: $title) { nodes { id title url closed } } }
+  }
+}`
+
+const copyProjectMutation = `mutation BoardCopyProject($owner: ID!, $project: ID!, $title: String!, $drafts: Boolean!) {
+  copyProjectV2(input: { ownerId: $owner, projectId: $project, title: $title, includeDraftIssues: $drafts }) {
+    projectV2 { id title url }
+  }
+}`
+
+const linkProjectMutation = `mutation BoardLinkProject($project: ID!, $repository: ID!) {
+  linkProjectV2ToRepository(input: { projectId: $project, repositoryId: $repository }) { repository { id } }
+}`
+
+// Il repo non ha un Project e board.json ha un modello: se l'owner del repo ha già il Project del
+// prodotto (lo ha creato un altro repo dello stesso prodotto) lo collega, se no copia il modello,
+// con colonne, campi, viste e automazioni ma senza card, e collega la copia.
+const linkProductProject = (template, repository, repositoryId) => {
+  const match = template.match(templatePattern)
+  if (!match) notUpdated('in docs/plans/board.json "template" va l\'indirizzo di un Project, come https://github.com/users/<login>/projects/<numero>')
+  const title = productName(repository.name)
+  const owner = graphql(ownerProjectsQuery, { login: repository.owner, title }).repositoryOwner
+  if (!owner) notUpdated(`gh non vede ${repository.owner}, l'owner del repo`)
+  const existing = (owner.projectsV2?.nodes ?? []).find((project) => project && !project.closed && sameName(project.title, title))
+  let project = existing
+  if (!project) {
+    const response = graphqlResponse(ownerProjectQuery, { login: match[1], number: Number(match[2]) })
+    const source = response.data?.repositoryOwner?.projectV2
+    if (!source || source.closed) notUpdated(`il Project modello ${template} non si apre: non c'è, è chiuso o questo account GitHub non lo vede`)
+    project = graphql(copyProjectMutation, { owner: owner.id, project: source.id, title, drafts: false }).copyProjectV2.projectV2
+  }
+  graphql(linkProjectMutation, { project: project.id, repository: repositoryId })
+  const repositoryName = `${repository.owner}/${repository.name}`
+  say(existing
+    ? `${repositoryName} collegato al Project "${title}" del prodotto, che c'era già: ${project.url}`
+    : `Project "${title}" creato copiando il modello ${template}, e collegato a ${repositoryName}: ${project.url}`)
+}
+
 const assignableQuery = `query BoardAssignable($owner: String!, $name: String!, $login: String!) {
   repository(owner: $owner, name: $name) {
     assignableUsers(query: $login, first: 10) { nodes { id login } }
@@ -267,9 +324,14 @@ const fieldsOf = (fieldValues) =>
 
 export const openGithubBoard = async (config) => {
   const repository = originRepository()
-  const data = graphql(contextQuery, repository)
+  const openProjects = (data) => (data.repository?.projectsV2?.nodes ?? []).filter((project) => project && !project.closed)
+  let data = graphql(contextQuery, repository)
+  if (!openProjects(data).length && config.template && data.repository) {
+    linkProductProject(config.template, repository, data.repository.id)
+    data = graphql(contextQuery, repository)
+  }
   const repo = data.repository
-  const projects = (repo?.projectsV2?.nodes ?? []).filter((project) => project && !project.closed)
+  const projects = openProjects(data)
   // Senza Project e senza docs/plans/board.json nessuno ha ancora detto quale board ha il progetto.
   const noFile = config.hasFile ? '' : ' e nessun docs/plans/board.json'
   if (!projects.length) finish(`nessun Project collegato a ${repository.owner}/${repository.name}${noFile}`)

@@ -132,6 +132,67 @@ test('con docs/plans/board.json la riga senza Project non chiede più quale boar
   assert.equal(none.calls().length + none.infinity.calls().length, 0)
 })
 
+// Il modello da copiare: il Project 7 di acme, con le colonne della skill. ownerProjects sono gli
+// altri Project di acme.
+const templateUrl = 'https://github.com/users/acme/projects/7'
+const templateFields = [
+  { id: 'PVTSSF_1', name: 'Status', dataType: 'SINGLE_SELECT', options: ['Backlog', 'Ready', 'In progress', 'In review', 'Done'].map((name, index) => ({ id: `OPT_${index}`, name })) },
+]
+const templateState = (ownerProjects = [], name = 'notes-app') => ({
+  linked: false,
+  repository: { id: 'R_1', owner: 'acme', name },
+  owners: { acme: { id: 'U_acme', projects: [{ id: 'PVT_tpl', number: 7, title: 'Modello', url: templateUrl, closed: false, fields: templateFields }, ...ownerProjects] } },
+})
+const projectState = (board) => JSON.parse(readFileSync(board.statePath, 'utf8'))
+
+test('senza Project e con un modello in board.json copia il modello, senza card, con il nome del prodotto, e lo collega', () => {
+  const board = session({ state: templateState([], 'notes-frontend'), origin: 'https://github.com/acme/notes-frontend.git', config: { service: 'github', template: templateUrl } })
+  const result = syncPlan(board, plan.map((entry) => ({ ...entry, status: 'Ready' })))
+  assert.equal(result.status, 0)
+  assert.equal(result.lines[0], `board: Project "notes" creato copiando il modello ${templateUrl}, e collegato a acme/notes-frontend: https://github.com/users/acme/projects/8`)
+  const copy = board.calls().find((call) => call.operation === 'BoardCopyProject')
+  assert.deepEqual(copy.variables, { owner: 'U_acme', project: 'PVT_tpl', title: 'notes', drafts: false })
+  assert.equal(projectState(board).project.copiedFrom, 'PVT_tpl')
+  assert.deepEqual(plan.map((entry) => board.card(entry.key)?.status), ['Ready', 'Ready', 'Ready'])
+  // La volta dopo il Project è collegato: niente copie.
+  syncPlan(board)
+  assert.equal(board.calls().filter((call) => call.operation === 'BoardCopyProject').length, 1)
+})
+
+test('con il Project del prodotto già creato da un altro repo lo collega e non copia il modello', () => {
+  const product = { id: 'PVT_notes', number: 8, title: 'notes', url: 'https://github.com/users/acme/projects/8', closed: false, fields: templateFields }
+  const board = session({ state: templateState([product], 'notes-admin'), origin: 'https://github.com/acme/notes-admin.git', config: { service: 'github', template: templateUrl } })
+  const result = board.run(['check'])
+  assert.equal(result.lines[0], 'board: acme/notes-admin collegato al Project "notes" del prodotto, che c\'era già: https://github.com/users/acme/projects/8')
+  assert.equal(board.calls().some((call) => call.operation === 'BoardCopyProject'), false)
+  assert.equal(projectState(board).project.id, 'PVT_notes')
+})
+
+test('un Project chiuso del prodotto non si riprende, e un nome che lo contiene non basta', () => {
+  const closed = { id: 'PVT_old', number: 4, title: 'notes', url: 'https://github.com/users/acme/projects/4', closed: true, fields: templateFields }
+  const longer = { id: 'PVT_long', number: 5, title: 'notes legacy', url: 'https://github.com/users/acme/projects/5', closed: false, fields: templateFields }
+  const board = session({ state: templateState([closed, longer]), config: { service: 'github', template: templateUrl } })
+  board.run(['check'])
+  assert.equal(projectState(board).project.copiedFrom, 'PVT_tpl')
+})
+
+test('un modello che non si apre o scritto male lo dice in una riga e non crea niente', () => {
+  const missing = session({ state: templateState(), config: { service: 'github', template: 'https://github.com/users/acme/projects/99' } })
+  assert.deepEqual(missing.run(['check']).lines, ['board: non aggiornata: il Project modello https://github.com/users/acme/projects/99 non si apre: non c\'è, è chiuso o questo account GitHub non lo vede'])
+  assert.deepEqual(missing.writes(), missing.writes().filter((call) => call.operation.startsWith('BoardOwner')))
+  const wrong = session({ state: templateState(), config: { service: 'github', template: 'Modello' } })
+  assert.match(wrong.run(['check']).lines[0], /^board: non aggiornata: in docs\/plans\/board.json "template" va l'indirizzo di un Project/)
+  const notText = session({ state: templateState(), config: { service: 'github', template: 7 } })
+  assert.match(notText.run(['check']).lines[0], /"template" va l'indirizzo del Project da copiare/)
+  assert.equal(notText.calls().length, 0)
+})
+
+test('con un Project già collegato il modello non si guarda', () => {
+  const board = session({ config: { service: 'github', template: templateUrl } })
+  board.run(['check'])
+  assert.deepEqual(board.calls().map((call) => call.operation), ['BoardContext'])
+})
+
 test('senza remote origin, fuori da git o con origin fuori da GitHub non chiama gh', () => {
   for (const options of [{ origin: null }, { git: false }, { origin: 'https://gitlab.com/acme/notes-app.git' }]) {
     const board = session(options)

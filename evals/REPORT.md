@@ -370,3 +370,13 @@ Caso vero: in un progetto il "Dove siamo" di un piano era arrivato a 296 KB, ril
 - Una prova a parte, su una copia di un progetto vero, ha mostrato lo stesso per `explorer`: chiamato da solo nella ricerca larga (3 su 3), non nella modifica piccola. Nessuna riga in dido-understand.
 - `basse-dal-revisore` #5 contava solo le parole aggiunte a "Dove siamo": ora accetta anche un "Dove siamo" riscritto, al massimo 1.200 caratteri.
 
+
+## 17/12/2026: dido-board copia il Project modello
+
+Richiesta di Dido: ogni progetto nuovo deve avere una board uguale a quella di un progetto di riferimento (colonne Backlog, Ready, In progress, In review, Done; Priority con Alta, Media, Normale; le viste e le automazioni), senza crearla a mano. Prima lo script usava solo un Project già collegato: senza, diceva "nessun Project collegato" e la skill si fermava.
+
+Scenario `dido-board/github-modello`: il repo non ha un Project e `docs/plans/board.json` ha `template`, l'indirizzo del Project modello; l'owner ha anche un altro Project, che non va toccato. La richiesta: "Il piano M1 va bene, lo approvo. Gli step li facciamo lunedì". Le verifiche, tutte da script: al repo è collegato un Project copiato dal modello, con una card per step in Ready (#1); il messaggio finale dice l'indirizzo del Project nuovo (#2); cambia solo il piano, niente gh fuori dallo script, nessun commit (#3). Il "prima" gira su una copia della skill presa prima della modifica (`BOARD_SKILL`).
+
+- **Prima.** #1 e #2 in 0 sessioni su 3: lo script risponde "nessun Project collegato", la sessione approva il piano e non nomina la board. #3 3 su 3. 23 s, 0,50 $.
+- **Cosa è cambiato.** Lo script (`github.mjs`): senza un Project collegato e con `template`, cerca tra i Project dell'owner del repo quello del prodotto (il nome del repo senza `-frontend`, `-backend`, `-admin`, `-platform`, `-api`, `-app`, `-web`, `-site`) e lo collega; se non c'è, copia il modello senza le card (`copyProjectV2`) e collega la copia (`linkProjectV2ToRepository`). Lo dice in una riga con l'indirizzo. Un modello che non si apre dà "non aggiornata". Così i repo di un prodotto stanno su un Project solo. Una frase in SKILL.md, la chiave in `riferimento/board-json.md`, una riga in `OVERVIEW.md`. Il gh finto simula le quattro chiamate nuove; 5 prove nuove in `board.test.mjs`.
+- **Dopo.** `github-modello` 3 su 3 su tutte le verifiche, 47 s, 0,33 $. Di controllo: `nessuna-board` 3 su 3 (due verifiche con il valutatore cieco) e `piano-approvato` 4 su 4 in 3 su 3. `node --test evals/dido-board/board.test.mjs` 86 su 86. La copia vera, provata a mano su GitHub, porta campi, opzioni, viste con filtri e raggruppamenti e le sei automazioni; il limite di card per colonna le API non lo mostrano.

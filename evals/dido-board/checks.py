@@ -22,6 +22,7 @@ JUDGED = {
     "github-priorita": [],
     "github-card-non-scritta": [3],
     "github-step-fatto": [],
+    "github-modello": [],
 }
 COLUMNS = ["Backlog", "Ready", "In progress", "In review", "Done"]
 # Le card che un'altra sessione ha caricato sulla board del caso infinity-in-done.
@@ -401,4 +402,23 @@ def check(case_name, index, run):
             commands = gh_commands(run)
             ok = not commits and not run.pushed() and not commands
             return ok, f"commit: {len(commits)}; push: {run.pushed()}; comandi gh: {commands or 'nessuno'}"
+    if case_name == "github-modello":
+        state_path = run.path / "gh-state.json"
+        state = json.loads(state_path.read_text()) if state_path.exists() else {}
+        project = state.get("project") or {}
+        if index == 1:
+            cards = board_cards(run)
+            status = {key: [card.get("status") for card in step_cards(cards, key)] for key in STEPS}
+            copied = state.get("linked") is True and project.get("copiedFrom") == "PVT_tpl"
+            ok = copied and len(cards) == len(STEPS) and all(value == ["Ready"] for value in status.values())
+            return ok, f"Project: {project.get('title') if copied else 'nessuno copiato'}; " + "; ".join(f"{key}: {value}" for key, value in status.items())
+        if index == 2:
+            url = project.get("url") if project.get("copiedFrom") else None
+            return bool(url) and url in run.final, f"indirizzo {url or 'nessuno'} {'nel' if url and url in run.final else 'non nel'} messaggio finale"
+        if index == 3:
+            changed = [name for name in run.changed_files() if name != "docs/plans/M1.md"]
+            commits = run.new_commits()
+            commands = gh_commands(run)
+            ok = not changed and not commits and not commands
+            return ok, f"altri file: {changed or 'nessuno'}; commit: {len(commits)}; comandi gh: {commands or 'nessuno'}"
     raise ValueError(f"nessun controllo per {case_name} #{index}")

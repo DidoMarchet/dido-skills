@@ -8,6 +8,10 @@
 // FAKE_GH_MODE   ok (di base), auth, scope, slow: come risponde gh
 // Nello stato, autoAdd (il Project aggiunge da solo le issue nuove) e failCreateFor (una riga: le
 // issue con quella riga nel testo GitHub le rifiuta) simulano due casi veri del 01/12/2026.
+// owners sono gli utenti e le organizzazioni con i loro Project, per il modello da copiare:
+//   { "<login>": { id, projects: [{ id, number, title, url, closed, fields }] } }
+// Un Project copiato o collegato diventa project (con i suoi fields) e linked diventa true;
+// copiedFrom dice l'id del modello.
 //
 // Ogni card del Project è un elemento di items, con dentro la sua bozza o la sua issue:
 //   { id, kind: "DraftIssue" | "Issue" | "PullRequest", contentId, title, body, status, archived,
@@ -342,6 +346,46 @@ const answers = {
   BoardIssueState: () => {
     const item = issueById(variables.issue)
     return { node: { state: item.state, stateReason: item.stateReason } }
+  },
+  BoardOwnerProject: () => {
+    const owner = state.owners?.[variables.login]
+    if (!owner) return { repositoryOwner: null }
+    const project = owner.projects.find((candidate) => candidate.number === variables.number) ?? null
+    return { repositoryOwner: { id: owner.id, projectV2: project && { id: project.id, title: project.title, url: project.url, closed: Boolean(project.closed) } } }
+  },
+  BoardOwnerProjects: () => {
+    const owner = state.owners?.[variables.login] ?? fail(`fake gh: owner sconosciuto ${variables.login}`)
+    const nodes = owner.projects
+      .filter((project) => project.title.toLowerCase().includes(variables.title.toLowerCase()))
+      .map((project) => ({ id: project.id, title: project.title, url: project.url, closed: Boolean(project.closed) }))
+    return { repositoryOwner: { id: owner.id, projectsV2: { nodes } } }
+  },
+  BoardCopyProject: () => {
+    const template = Object.values(state.owners ?? {}).flatMap((owner) => owner.projects).find((project) => project.id === variables.project)
+      ?? fail(`fake gh: Project modello sconosciuto ${variables.project}`)
+    const [login, owner] = Object.entries(state.owners).find(([, candidate]) => candidate.id === variables.owner)
+      ?? fail(`fake gh: owner sconosciuto ${variables.owner}`)
+    const number = Math.max(0, ...owner.projects.map((project) => project.number)) + 1
+    const kind = owner.organization ? 'orgs' : 'users'
+    const copy = {
+      id: `PVT_copy_${number}`, number, title: variables.title, url: `https://github.com/${kind}/${login}/projects/${number}`,
+      closed: false, fields: structuredClone(template.fields), copiedFrom: template.id, includeDraftIssues: variables.drafts,
+    }
+    owner.projects.push(copy)
+    save()
+    return { copyProjectV2: { projectV2: { id: copy.id, title: copy.title, url: copy.url } } }
+  },
+  BoardLinkProject: () => {
+    const project = Object.values(state.owners ?? {}).flatMap((owner) => owner.projects).find((candidate) => candidate.id === variables.project)
+      ?? fail(`fake gh: Project sconosciuto ${variables.project}`)
+    if (variables.repository !== state.repository.id) fail(`fake gh: repo sconosciuto ${variables.repository}`)
+    Object.assign(state, {
+      linked: true,
+      project: { id: project.id, title: project.title, url: project.url, copiedFrom: project.copiedFrom ?? null },
+      fields: structuredClone(project.fields),
+    })
+    save()
+    return { linkProjectV2ToRepository: { repository: { id: state.repository.id } } }
   },
   BoardArchive: () => {
     const item = findItem((candidate) => candidate.id === variables.item)

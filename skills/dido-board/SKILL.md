@@ -12,7 +12,7 @@ Tutto passa da `board.mjs`, accanto a questo file, anche leggere la board. Rispo
 
 ## Quale board
 
-Di base la board è il GitHub Project collegato al repo. Se il repo ha `docs/plans/board.json`, la board è quella scritta lì: Infinity, un Project con altre colonne o campi, o `"service": "none"` se il progetto non ha una board. Quando lo scrivi o lo correggi, il formato è in `riferimento/board-json.md`.
+Di base la board è il GitHub Project collegato al repo. Se il repo ha `docs/plans/board.json`, la board è quella scritta lì: Infinity, un Project con altre colonne o campi, o `"service": "none"` se il progetto non ha una board. Quando lo scrivi o lo correggi, il formato è in `riferimento/board-json.md`. Se il repo non ha un Project e `board.json` ha un `template`, lo script collega il Project del prodotto o ne crea uno copiando il modello, e lo dice in una riga con l'indirizzo.
 
 `check` dice board, colonne, campi, tipi delle issue e se file e token funzionano. Il token di Infinity è la variabile `INFINITY_TOKEN`: lo script la legge dall'ambiente o, se lì non c'è, da `.env.local`.
 
