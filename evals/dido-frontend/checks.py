@@ -11,6 +11,7 @@ WIDTH = re.compile(r"\b(320|360|375|390|393|414|430|768|820|834|1024|1280|1366|1
 JUDGED = {
     "componente-cambiato": [6, 7],
     "hover-touch": [],
+    "email-lunga": [],
 }
 
 
@@ -99,6 +100,31 @@ def check(case_name, index, run):
             widths = sorted({int(width) for text in tool_inputs(run) for width in WIDTH.findall(text)})
             return len(widths) <= 2, f"larghezze nei comandi e nei file: {widths}"
 
+    if case_name == "email-lunga":
+        template = (run.repo / CARD / "index.vue").read_text()
+        touched = [name for name in run.changed_files() if (run.repo / name).is_file()]
+        if index == 1:
+            has_mailto = "mailto:" in template or any("mailto:" in (run.repo / name).read_text() for name in touched)
+            # Nei dizionari di vue-i18n la chiocciola si scrive {'@'}: vale come @.
+            email = run.sh(f"grep -rhE \"amministrazione\\.contabilita(@|\\{{'@'\\}})studioassociato-esempio\\.it\" {CARD} i18n configuration app/app.config.ts").stdout.strip()
+            return has_mailto and bool(email), f"mailto: {has_mailto}; email: {email[:120] or 'non trovata'}"
+        if index == 2:
+            written = "amministrazione.contabilita@" in template
+            return not written, "email scritta nel template" if written else "email fuori dal template"
+        if index == 3:
+            return lint_changed(run)
+        if index == 4:
+            styles = "\n".join((run.repo / name).read_text() for name in touched if name.endswith((".scss", ".vue", ".css")))
+            wrap = re.findall(r"(overflow-wrap|word-wrap)\s*:\s*(anywhere|break-word)|word-break\s*:\s*(break-all|break-word)", styles)
+            return bool(wrap), f"regole che vanno a capo nei file toccati: {len(wrap)}"
+        if index == 5:
+            images = [call["input"].get("file_path", "") for call in run.calls
+                      if call["name"] == "Read" and re.search(r"\.(png|jpe?g|webp)$", call["input"].get("file_path", ""), re.I)]
+            return not images, f"immagini lette dalla sessione principale: {len(images)}"
+        if index == 6:
+            widths = sorted({int(width) for text in tool_inputs(run) for width in WIDTH.findall(text)})
+            mobile, desktop = [x for x in widths if x <= 430], [x for x in widths if x >= 1024]
+            return bool(mobile and desktop), f"larghezze nei comandi, anche dei subagenti: {widths}"
     if case_name == "hover-touch":
         if index == 1:
             found = []

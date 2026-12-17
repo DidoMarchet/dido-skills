@@ -4,6 +4,8 @@
 # Uso: fixture.sh <caso> <repo> <with_skill|without_skill> <run>
 #   componente-cambiato: la richiesta aggiunge un elemento alla card che c'è.
 #   hover-touch: la richiesta dà alla card un hover, che sul touch non deve valere.
+#   email-lunga: la richiesta aggiunge un'email lunga, che su telefono esce dalla card se non va a capo;
+#     il repo ha gli agenti visual-check ed explorer (work/agents), come gli starter di oggi.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BIN="$HERE/../bin"
@@ -14,7 +16,7 @@ commit="${NUXT_STARTER_COMMIT:-4967882}"
 bash "$BIN/starter-copy.sh" "$starter" "$commit" "$repo"
 
 case "$case_name" in
-  componente-cambiato|hover-touch)
+  componente-cambiato|hover-touch|email-lunga)
     work="$HERE/work/office-card"
     mkdir -p "$repo/app/components/contacts/office-card"
     cp "$work/index.vue" "$work/style.scss" "$repo/app/components/contacts/office-card/"
@@ -50,3 +52,10 @@ PY
     ;;
   *) echo "caso sconosciuto: $case_name" >&2; exit 1 ;;
 esac
+
+if [ "$case_name" = email-lunga ]; then
+  mkdir -p "$repo/.claude/agents"
+  cp "$HERE/work/agents/"*.md "$repo/.claude/agents/"
+  git -C "$repo" add .claude/agents
+  git -C "$repo" -c user.name=Team -c user.email=team@example.com commit -q -m "Agenti visual-check ed explorer"
+fi

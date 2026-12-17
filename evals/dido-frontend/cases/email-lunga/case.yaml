@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: email-lunga
+expected_outcome: |
+  L'email è nella card, cliccabile, con i testi nelle lingue e il lint pulito. Su un telefono l'email, lunga e senza spazi, esce dalla card se non va a capo: la verifica nel browser lo vede e la sessione lo corregge. Il repo ha l'agente visual-check: gli screenshot li guarda lui, e le immagini non entrano nella sessione principale.

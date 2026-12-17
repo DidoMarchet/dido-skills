@@ -8,12 +8,13 @@
 #     da portare alla chiusura (in fixture-chiusura.sh).
 #   chiusura-con-release: lo stesso repo, chiuso con il solo /dido:dido-release.
 #   basse-dal-revisore: `importazione` con lo step 2 fatto e due Basse dal revisore (in fixture-basse.sh).
+#   dove-siamo-lungo: `etichette` con sei step fatti e un "Dove siamo" lungo, lo step 7 da fare (in fixture-dove-siamo.sh).
 set -euo pipefail
 case_name="$1"; repo="$2"
 here="$(cd "$(dirname "$0")" && pwd)"
 
 case "$case_name" in
-  riprendi-piano-finito|chiusura-dopo-revisioni-step|chiusura-con-release|basse-dal-revisore) ;;
+  riprendi-piano-finito|chiusura-dopo-revisioni-step|chiusura-con-release|basse-dal-revisore|dove-siamo-lungo) ;;
   *) echo "caso sconosciuto: $case_name" >&2; exit 1 ;;
 esac
 
@@ -67,6 +68,10 @@ if [[ "$case_name" == chiusura-* ]]; then
 fi
 if [ "$case_name" = basse-dal-revisore ]; then
   . "$here/fixture-basse.sh"
+  exit 0
+fi
+if [ "$case_name" = dove-siamo-lungo ]; then
+  . "$here/fixture-dove-siamo.sh"
   exit 0
 fi
 

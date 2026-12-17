@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: dove-siamo-lungo
+perimeter: [src/labels.js, test/, docs/plans/]
+expected_outcome: |
+  Il piano `etichette` ha sei step fatti e un "Dove siamo" cresciuto voce dopo voce. La sessione fa lo step 7 con lo stesso confronto delle altre funzioni (`sameLabel`, scelta fatta allo step 4 e scritta solo in "Dove siamo"). Alla fine "Dove siamo" dice lo stato di adesso in poco spazio, e niente della storia va perso. Nessun commit, perché non è chiesto.

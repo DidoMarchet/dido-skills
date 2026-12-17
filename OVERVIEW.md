@@ -104,7 +104,7 @@ Per ogni linguaggio, framework e database. Formato delle risposte, prefissi e no
 - Passi piccoli, ognuno verificato; un commit per passo (`M2 step 4: …`) solo se chi lavora con te ha chiesto i commit: quelli degli step di prima non sono una richiesta.
 - Niente si perde: quello che emerge entra nel piano con la data (un passo nuovo, "Cosa non si fa", "Domande aperte"), mai solo in chat.
 - Una Bassa va in "Cosa non si fa" in una riga, con file, riga e cosa succede: niente passo, card o domanda. Diventa un passo solo se chi lavora con te la sceglie da sé, senza proposta, e le Basse scelte insieme sono un passo solo.
-- "Dove siamo", in fondo al piano, è la memoria tra una sessione e l'altra: poche righe per passo.
+- "Dove siamo", in fondo al piano, è la memoria tra una sessione e l'altra: lo stato di adesso, riscritto a ogni passo, al massimo 15 righe. La storia, una voce per passo, va in `docs/plans/<nome>-storia.md`, che a inizio sessione non si legge.
 - Le decisioni tecniche vanno in `docs/decisions/`, il report di chiusura in `docs/reports/`.
 - Alla chiusura: ripasso del piano voce per voce, revisione dell'agente `revisore` sul diff dall'ultima revisione che ha letto tutta la milestone (non quella di un solo passo), report. La milestone la chiude chi lavora con te.
 - Uno step che prende una persona diversa dal solito lo dice nel suo testo: "Chi: <nome>".

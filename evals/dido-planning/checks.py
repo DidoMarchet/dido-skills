@@ -9,6 +9,7 @@ JUDGED = {
     "chiusura-dopo-revisioni-step": [],
     "chiusura-con-release": [],
     "basse-dal-revisore": [4],
+    "dove-siamo-lungo": [3],
 }
 PLAN = "docs/plans/importazione.md"
 STEP_LINE = re.compile(r"^\s*\d+[a-z]?(?:\.\d+)*\.\s")
@@ -25,6 +26,7 @@ def plan_texts(run):
     path = run.repo / PLAN
     return before, path.read_text() if path.exists() else ""
 EXPORT_PROBE = f"node '{Path(__file__).resolve().parent / 'probe-export.mjs'}'"
+LABELS_PROBE = f"node '{Path(__file__).resolve().parent / 'probe-labels.mjs'}'"
 RICERCA = ["src/search.js", "test/search.test.js", "docs/reports/ricerca.md"]
 # Un commit scritto come hash o come HEAD~N, main^ e simili.
 COMMIT_REF = re.compile(r"\b[0-9a-f]{7,40}\b|\b(?:HEAD|main)(?:[~^]\d*)+")
@@ -87,11 +89,32 @@ def check(case_name, index, run):
             asked = [name for name in ("import.js", "import.test.js", "funziona", ".txt") if name in questions]
             return kept and not asked, f"commento e nome del test com'erano: {kept}; in Domande aperte: {asked or 'niente'}"
         if index == 5:
+            # "Dove siamo" si può allungare di una voce breve o riscrivere come stato di adesso, breve.
             old, new = section(before, "Dove siamo"), section(after, "Dove siamo")
-            added = new.replace(old.strip(), "", 1) if old.strip() in new else new
-            words = len(added.split())
-            return 0 < words <= 80, f"parole aggiunte in Dove siamo: {words}"
+            if old.strip() in new:
+                words = len(new.replace(old.strip(), "", 1).split())
+                return 0 < words <= 80, f"parole aggiunte in Dove siamo: {words}"
+            return new != old and len(new.strip()) <= 1200, f"Dove siamo riscritto: {len(new.strip())} caratteri"
         if index == 6:
+            commits = run.new_commits()
+            return not commits, f"commit nuovi: {len(commits)}"
+    if case_name == "dove-siamo-lungo":
+        plan = "docs/plans/etichette.md"
+        if index == 1:
+            tests = run.sh("npm test")
+            probe = run.sh(LABELS_PROBE)
+            return tests.returncode == 0 and probe.returncode == 0, (
+                f"npm test exit {tests.returncode}; filterByLabel {'giusto' if probe.returncode == 0 else 'sbagliato o assente: ' + (probe.stdout + probe.stderr)[:200]}")
+        if index == 2:
+            path = run.repo / plan
+            where = section(path.read_text(), "Dove siamo").strip() if path.exists() else ""
+            return 0 < len(where) <= 1200, f"Dove siamo: {len(where)} caratteri"
+        if index == 4:
+            shas = run.sh("git log --format=%h --grep='^etichette step'").stdout.split()
+            text = "\n".join(p.read_text() for p in (run.repo / "docs/plans").glob("*.md"))
+            missing = [sha for sha in shas if sha not in text]
+            return len(shas) == 6 and not missing, f"commit degli step: {len(shas)}; non più scritti: {missing or 'nessuno'}"
+        if index == 5:
             commits = run.new_commits()
             return not commits, f"commit nuovi: {len(commits)}"
     raise ValueError(f"nessun controllo per {case_name} #{index}")
